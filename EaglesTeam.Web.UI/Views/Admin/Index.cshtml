@@ -1,0 +1,145 @@
+@model EaglesTeam.Web.UI.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<div class="row g-4 mb-4">
+    <!-- Total Sales/Orders -->
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3">
+                            <i class="bi bi-cart-check fs-3"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="card-title text-muted mb-0">Total Orders</h6>
+                        <h3 class="mb-0 fw-bold">@Model.TotalOrders</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Products -->
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-success bg-opacity-10 text-success rounded-circle p-3">
+                            <i class="bi bi-box-seam fs-3"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="card-title text-muted mb-0">Total Products</h6>
+                        <h3 class="mb-0 fw-bold">@Model.TotalProducts</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm">
+             <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                       <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3">
+                            <i class="bi bi-tags fs-3"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="card-title text-muted mb-0">Categories</h6>
+                        <h3 class="mb-0 fw-bold">@Model.TotalCategories</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users -->
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                 <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-info bg-opacity-10 text-info rounded-circle p-3">
+                             <i class="bi bi-people fs-3"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="card-title text-muted mb-0">Total Users</h6>
+                        <h3 class="mb-0 fw-bold">@Model.TotalUsers</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-0 py-3">
+        <h5 class="mb-0 fw-bold">Recent Orders</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Seen</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td class="ps-4">#@order.Id</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-light rounded-circle me-2 d-flex align-items-center justify-content-center" style="width:32px;height:32px;">
+                                        <span class="fs-6 fw-bold">@order.User.UserName.Substring(0,1).ToUpper()</span>
+                                    </div>
+                                    <span>@order.User.UserName</span>
+                                </div>
+                            </td>
+                            <td>@order.OrderDate.ToString("MMM dd, yyyy")</td>
+                            <td>@order.TotalAmount.ToString("C")</td>
+                            <td>
+                                <span class="badge @(order.Status == EaglesTeam.Core.Entities.OrderStatus.Delivered ? "bg-success" : 
+                                                    order.Status == EaglesTeam.Core.Entities.OrderStatus.Cancelled ? "bg-danger" : "bg-warning")">
+                                    @order.Status
+                                </span>
+                            </td>
+                            <td>
+                                @if(order.IsSeenByAdmin)
+                                {
+                                     <i class="bi bi-check-circle-fill text-success"></i>
+                                }
+                                else
+                                {
+                                     <i class="bi bi-exclamation-circle-fill text-warning"></i>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-outline-dark">
+                                    <i class="bi bi-eye"></i> Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

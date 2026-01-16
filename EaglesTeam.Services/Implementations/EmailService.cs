@@ -9,7 +9,7 @@ namespace EaglesTeam.Services.Implementations
         private readonly string _email = "aldevssoft@gmail.com";
         private readonly string _password = "zxze tbim vyni kbgq"; // Gmail App Password
 
-        public async Task SendAsync(string subject, string body)
+        public async Task SendAsync(string to, string subject, string body)
         {
             var smtp = new SmtpClient("smtp.gmail.com", 587)
             {
@@ -25,7 +25,7 @@ namespace EaglesTeam.Services.Implementations
                 IsBodyHtml = true
             };
 
-            msg.To.Add(_email);
+            msg.To.Add(to);
 
             await smtp.SendMailAsync(msg);
         }

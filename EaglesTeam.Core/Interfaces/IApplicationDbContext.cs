@@ -5,9 +5,13 @@ namespace EaglesTeam.Core.Interfaces
 {
     public interface IApplicationDbContext
     {
-        // Add DbSets here as needed, e.g.
-        // DbSet<SomeEntity> SomeEntities { get; }
+        DbSet<Category> Categories { get; }
+        DbSet<Product> Products { get; }
+        DbSet<CartItem> CartItems { get; }
+        DbSet<Order> Orders { get; }
+        DbSet<OrderItem> OrderItems { get; }
 
         int SaveChanges();
+        Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
 }

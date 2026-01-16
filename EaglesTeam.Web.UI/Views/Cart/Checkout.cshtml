@@ -1,0 +1,72 @@
+@model IEnumerable<EaglesTeam.Core.Entities.CartItem>
+
+@{
+    ViewData["Title"] = "Checkout";
+    var total = Model.Sum(i => i.Quantity * i.Product.Price);
+}
+
+<h2 class="mb-4">Checkout</h2>
+
+<div class="row g-5">
+    <!-- Order Summary -->
+    <div class="col-md-5 col-lg-4 order-md-last">
+        <h4 class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-primary">Your cart</span>
+             <span class="badge bg-primary rounded-pill">@Model.Sum(x => x.Quantity)</span>
+        </h4>
+        <ul class="list-group mb-3 shadow-sm">
+            @foreach (var item in Model)
+            {
+                <li class="list-group-item d-flex justify-content-between lh-sm">
+                    <div>
+                        <h6 class="my-0">@item.Product.Name</h6>
+                         <small class="text-muted">Qty: @item.Quantity</small>
+                    </div>
+                     <span class="text-muted">@((item.Quantity * item.Product.Price).ToString("C"))</span>
+                </li>
+            }
+            <li class="list-group-item d-flex justify-content-between bg-light">
+                <span class="fw-bold">Total (EGP)</span>
+                <strong class="fw-bold">@total.ToString("C")</strong>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Billing/Delivery Details -->
+    <div class="col-md-7 col-lg-8">
+        <h4 class="mb-3">Delivery Information</h4>
+        <form asp-action="Checkout" method="post" class="needs-validation">
+             <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Delivery Address</label>
+                        <textarea name="address" class="form-control" rows="3" required placeholder="1234 Main St, Apartment, Studio, or Floor"></textarea>
+                        <div class="form-text">Please provide full address details to ensure accurate delivery.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                         <label class="form-label">Phone Number</label>
+                         <input type="text" name="phoneNumber" class="form-control" required placeholder="+20 1xx xxx xxxx" />
+                    </div>
+
+                    <hr class="my-4">
+
+                     <h4 class="mb-3">Payment</h4>
+                    <div class="my-3">
+                        <div class="form-check">
+                          <input id="cod" name="paymentMethod" type="radio" class="form-check-input" checked required>
+                          <label class="form-check-label" for="cod">Cash on Delivery</label>
+                           <div class="form-text">Pay securely when your order arrives.</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    
+                     <button type="submit" class="w-100 btn btn-dark btn-lg">Place Order</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

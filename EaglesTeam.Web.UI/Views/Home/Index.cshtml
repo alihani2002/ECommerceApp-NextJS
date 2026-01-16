@@ -1,8 +1,119 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Hero Section -->
+<div class="p-5 mb-4 rounded-3 text-center text-white-all" style="background: linear-gradient(135deg, #000000 0%, #333333 100%);">
+    <div class="container-fluid py-5">
+        <h1 class="display-4 fw-bold">Upgrade Your Lifestyle</h1>
+        <p class="col-md-8 fs-4 mx-auto text-white-50">Discover premium products selected just for you. From latest tech to fashion trends.</p>
+        <a asp-controller="Shop" asp-action="Index" class="btn btn-light btn-lg fw-bold px-4 mt-3">Shop Now</a>
+    </div>
+</div>
+
+<!-- Features -->
+<div class="row g-4 py-5 row-cols-1 row-cols-lg-3 text-center border-bottom">
+    <div class="col">
+        <div class="mb-3 text-primary">
+            <i class="bi bi-truck fs-1" style="color: var(--accent-color)"></i>
+        </div>
+        <h3 class="fw-bold">Free Shipping</h3>
+        <p class="text-secondary">On all orders over $50. We deliver worldwide with speed.</p>
+    </div>
+    <div class="col">
+         <div class="mb-3">
+            <i class="bi bi-shield-check fs-1" style="color: var(--accent-color)"></i>
+        </div>
+        <h3 class="fw-bold">Secure Payment</h3>
+        <p class="text-secondary">100% secure payment processing for your peace of mind.</p>
+    </div>
+    <div class="col">
+         <div class="mb-3">
+             <i class="bi bi-headset fs-1" style="color: var(--accent-color)"></i>
+        </div>
+        <h3 class="fw-bold">24/7 Support</h3>
+        <p class="text-secondary">Dedicated support team ready to help you anytime.</p>
+    </div>
+</div>
+
+<!-- Featured Products (Static) -->
+<div class="py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Featured Products</h2>
+        <a asp-controller="Shop" asp-action="Index" class="text-decoration-none">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        <!-- Static Product 1 -->
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="badge bg-danger mb-2">Sale</span>
+                    <h5 class="card-title">Wireless Headphones</h5>
+                    <p class="card-text small">Premium noise cancellation with 30-hour battery life.</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-bold">$199.99</span>
+                        <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-dark">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Static Product 2 -->
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <span class="badge bg-success mb-2">New</span>
+                    <h5 class="card-title">Smart Watch Pro</h5>
+                    <p class="card-text small">Track your fitness and health with precision.</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-bold">$299.99</span>
+                        <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-dark">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Static Product 3 -->
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Ergonomic Chair</h5>
+                    <p class="card-text small">Work in comfort with our top-rated office chair.</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-bold">$149.99</span>
+                         <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-dark">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         <!-- Static Product 4 -->
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Gaming Laptop</h5>
+                    <p class="card-text small">High performance gaming rig for ultimate experience.</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-bold">$1,299.00</span>
+                         <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-dark">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Newsletter -->
+<div class="py-5 bg-light rounded-3 mt-4" style="background-color: var(--bg-secondary) !important;">
+    <div class="row justify-content-center text-center">
+        <div class="col-lg-6">
+            <h3 class="fw-bold">Subscribe to our Newsletter</h3>
+            <p class="text-secondary">Get the latest updates, promotions, and news.</p>
+            <form class="d-flex gap-2">
+                <input type="email" class="form-control" placeholder="Enter your email">
+                <button class="btn btn-dark" type="submit">Subscribe</button>
+            </form>
+        </div>
+    </div>
 </div>

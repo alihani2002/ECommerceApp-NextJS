@@ -1,15 +1,25 @@
 using Microsoft.Extensions.DependencyInjection;
 using EaglesTeam.Services.Interfaces;
 using EaglesTeam.Services.Implementations;
+using EaglesTeam.Services.DTOs;
 
 namespace EaglesTeam.Services
 {
     public static class ServiceRegistration
     {
-        public static void AddApplicationServices(this IServiceCollection services)
+        public static void AddApplicationServices(this IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
         {
-            services.AddScoped<IEmailService, EmailService>();
-            // services.AddScoped<ICloudinaryService, CloudinaryService>(); 
+            // Options
+            services.Configure<MailjetSettings>(configuration.GetSection("MailjetSettings"));
+            services.Configure<CloudinarySettings>(configuration.GetSection("CloudinarySettings"));
+
+            // Services
+            services.AddScoped<IEmailService, MailjetService>();
+            services.AddScoped<ICloudinaryService, CloudinaryService>(); 
+            services.AddScoped<ICategoryService, CategoryService>();
+            services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<ICartService, CartService>();
+            services.AddScoped<IOrderService, OrderService>(); 
         }
     }
 }
