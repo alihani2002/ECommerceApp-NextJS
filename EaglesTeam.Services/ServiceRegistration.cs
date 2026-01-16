@@ -15,7 +15,7 @@ namespace EaglesTeam.Services
 
             // Services
             services.AddScoped<IEmailService, MailjetService>();
-            services.AddScoped<ICloudinaryService, CloudinaryService>(); 
+            services.AddScoped<ICloudinaryService, LocalStorageService>(); 
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IProductService, ProductService>();
             services.AddScoped<ICartService, CartService>();

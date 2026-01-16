@@ -21,6 +21,12 @@ namespace EaglesTeam.Services.Implementations
             await _context.SaveChangesAsync();
         }
 
+        public async Task UpdateCategoryAsync(Category category)
+        {
+            _context.Categories.Update(category);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task DeleteCategoryAsync(int id)
         {
             var category = await _context.Categories.FindAsync(id);

@@ -3,9 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EaglesTeam.Core.Entities
 {
-    public class Product
+    public class Product : Common.BaseEntity
     {
-        public int Id { get; set; }
         [Required]
         public string Name { get; set; }
         public string? Description { get; set; }
@@ -13,7 +12,6 @@ namespace EaglesTeam.Core.Entities
         public decimal Price { get; set; }
         public string? ImageUrl { get; set; }
         public int Stock { get; set; }
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public int CategoryId { get; set; }
         [ForeignKey("CategoryId")]

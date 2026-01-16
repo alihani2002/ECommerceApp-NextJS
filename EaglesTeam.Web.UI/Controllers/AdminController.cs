@@ -141,5 +141,84 @@ namespace EaglesTeam.Web.UI.Controllers
              }
              return RedirectToAction(nameof(ManageUsers));
         }
+
+        [HttpPost]
+        public async Task<IActionResult> ToggleUserConfirmation(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user != null)
+            {
+                user.EmailConfirmed = !user.EmailConfirmed;
+                await _userManager.UpdateAsync(user);
+            }
+            return RedirectToAction(nameof(ManageUsers));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ToggleUserSoftDelete(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user != null)
+            {
+                user.IsDeleted = !user.IsDeleted;
+                await _userManager.UpdateAsync(user);
+            }
+            return RedirectToAction(nameof(ManageUsers));
+        }
+
+        // --- Edit Methods ---
+
+        [HttpGet]
+        public async Task<IActionResult> EditCategory(int id)
+        {
+            var category = await _categoryService.GetCategoryByIdAsync(id);
+            if (category == null) return NotFound();
+            return View(category);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditCategory(Category category, IFormFile? imageFile)
+        {
+            if (ModelState.IsValid)
+            {
+                if (imageFile != null)
+                {
+                    category.ImageUrl = await _cloudinaryService.UploadImageAsync(imageFile, "categories");
+                }
+                
+                await _categoryService.UpdateCategoryAsync(category);
+                return RedirectToAction(nameof(ManageCategories));
+            }
+            return View(category);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditProduct(int id)
+        {
+            var product = await _productService.GetProductByIdAsync(id);
+            if (product == null) return NotFound();
+            ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
+            return View(product);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditProduct(Product product, IFormFile? imageFile)
+        {
+            // Remove validation on Category navigation property
+            ModelState.Remove("Category");
+
+            if (ModelState.IsValid)
+            {
+                if (imageFile != null)
+                {
+                    product.ImageUrl = await _cloudinaryService.UploadImageAsync(imageFile, "products");
+                }
+                
+                await _productService.UpdateProductAsync(product);
+                return RedirectToAction(nameof(ManageProducts));
+            }
+            ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
+            return View(product);
+        }
     }
 }

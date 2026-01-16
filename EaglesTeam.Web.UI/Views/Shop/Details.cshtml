@@ -14,14 +14,23 @@
             <h3 class="text-secondary">@Model.Price.ToString("C")</h3>
             <p class="mt-3">@Model.Description</p>
             
-            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="mt-4">
-                <input type="hidden" name="productId" value="@Model.Id" />
-                <div class="input-group mb-3" style="max-width: 200px;">
-                    <span class="input-group-text">Qty</span>
-                    <input type="number" name="quantity" class="form-control" value="1" min="1" max="@Model.Stock">
+            @if (User.Identity.IsAuthenticated)
+            {
+                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="mt-4">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <div class="input-group mb-3" style="max-width: 200px;">
+                        <span class="input-group-text">Qty</span>
+                        <input type="number" name="quantity" class="form-control" value="1" min="1" max="@Model.Stock">
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-lg w-100">Add to Cart</button>
+                </form>
+            }
+            else
+            {
+                <div class="mt-4">
+                     <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path" class="btn btn-warning btn-lg w-100">Login to Add to Cart</a>
                 </div>
-                <button type="submit" class="btn btn-dark btn-lg w-100">Add to Cart</button>
-            </form>
+            }
         </div>
     </div>
 </div>

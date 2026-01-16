@@ -61,6 +61,19 @@ namespace EaglesTeam.Web.UI
             services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, Services.EmailSenderAdapter>();
 
             // MVC
+            // ==============================================
+            services.AddScoped<ICloudinaryService, LocalStorageService>();
+            // Note: ICloudinaryService is also registered in Services layer. 
+            // Ensuring UI layer wins or matches is important, but preventing duplicate registration is better.
+            // However, for now, let's keep consistency.
+            // actually, let's just remove this block or comment it out if the Service layer handles it.
+            // But Program.cs calls AddWebUIServices BEFORE AddApplicationServices.
+            // So AddApplicationServices will overwrite this anyway.
+            // Leaving it effectively does nothing, but removing it is cleaner.
+            // Let's remove the block I added previously.
+            
+            // Cloudinary Settings (Optional if not using CloudinaryService)
+            // services.Configure<CloudinarySettings>(builder.Configuration.GetSection("CloudinarySettings"));
             services.AddControllersWithViews(options =>
             {
                 options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());

@@ -21,6 +21,12 @@ namespace EaglesTeam.Services.Implementations
             await _context.SaveChangesAsync();
         }
 
+        public async Task UpdateProductAsync(Product product)
+        {
+            _context.Products.Update(product);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task DeleteProductAsync(int id)
         {
             var product = await _context.Products.FindAsync(id);
