@@ -15,9 +15,21 @@ namespace EaglesTeam.Web.UI.Controllers
             _categoryService = categoryService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? categoryId)
         {
-            var products = await _productService.GetAllProductsAsync();
+            var categories = await _categoryService.GetAllCategoriesAsync();
+            ViewBag.Categories = categories;
+
+            IEnumerable<Product> products;
+            if (categoryId.HasValue)
+            {
+                products = await _productService.GetProductsByCategoryAsync(categoryId.Value);
+            }
+            else
+            {
+                products = await _productService.GetAllProductsAsync();
+            }
+
             return View(products);
         }
 

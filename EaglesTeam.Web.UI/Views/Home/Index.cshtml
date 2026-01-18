@@ -4,36 +4,53 @@
 }
 
 <!-- Hero Section -->
-<div class="p-5 mb-4 rounded-3 text-center text-white-all" style="background: linear-gradient(135deg, #000000 0%, #333333 100%);">
-    <div class="container-fluid py-5">
-        <h1 class="display-4 fw-bold">Upgrade Your Lifestyle</h1>
-        <p class="col-md-8 fs-4 mx-auto text-white-50">Discover premium products selected just for you. From latest tech to fashion trends.</p>
-        <a asp-controller="Shop" asp-action="Index" class="btn btn-light btn-lg fw-bold px-4 mt-3">Shop Now</a>
+<div class="position-relative overflow-hidden p-0 text-center bg-dark mb-4 rounded-3 shadow-lg" style="height: 500px;">
+    <!-- Background Image -->
+    <div style="background-image: url('/images/hero_ecommerce_lifestyle.png'); background-size: cover; background-position: center; position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.8;"></div>
+    
+    <!-- Gradient Overlay -->
+    <div style="background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%); position: absolute; top: 0; left: 0; right: 0; bottom: 0;"></div>
+
+    <!-- Content -->
+    <div class="col-md-8 p-lg-5 mx-auto my-5 position-relative text-white d-flex flex-column justify-content-center h-100">
+        <h1 class="display-3 fw-bold mb-3">Elevate Your Lifestyle</h1>
+        <p class="lead fw-normal mb-4 text-light opacity-75">Curated collection of premium products for the modern individual. Experience quality and style like never before.</p>
+        <div>
+            <a asp-controller="Shop" asp-action="Index" class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-bold shadow-sm hover-scale">Shop Collection</a>
+        </div>
     </div>
 </div>
 
 <!-- Features -->
-<div class="row g-4 py-5 row-cols-1 row-cols-lg-3 text-center border-bottom">
-    <div class="col">
-        <div class="mb-3 text-primary">
-            <i class="bi bi-truck fs-1" style="color: var(--accent-color)"></i>
+<div class="container mb-5">
+    <div class="row g-4 py-4 row-cols-1 row-cols-lg-3 text-center">
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm hover-lift p-4">
+                <div class="mb-3 text-primary">
+                    <i class="bi bi-truck fs-1"></i>
+                </div>
+                <h4 class="fw-bold">Fast & Free Shipping</h4>
+                <p class="text-muted small">Free delivery on all orders over $50. We ensure your package arrives safely and quickly.</p>
+            </div>
         </div>
-        <h3 class="fw-bold">Free Shipping</h3>
-        <p class="text-secondary">On all orders over $50. We deliver worldwide with speed.</p>
-    </div>
-    <div class="col">
-         <div class="mb-3">
-            <i class="bi bi-shield-check fs-1" style="color: var(--accent-color)"></i>
+        <div class="col">
+             <div class="card h-100 border-0 shadow-sm hover-lift p-4">
+                <div class="mb-3 text-success">
+                    <i class="bi bi-shield-check fs-1"></i>
+                </div>
+                <h4 class="fw-bold">Secure Transactions</h4>
+                <p class="text-muted small">Your security is our priority. All payments are processed with end-to-end encryption.</p>
+            </div>
         </div>
-        <h3 class="fw-bold">Secure Payment</h3>
-        <p class="text-secondary">100% secure payment processing for your peace of mind.</p>
-    </div>
-    <div class="col">
-         <div class="mb-3">
-             <i class="bi bi-headset fs-1" style="color: var(--accent-color)"></i>
+        <div class="col">
+             <div class="card h-100 border-0 shadow-sm hover-lift p-4">
+                <div class="mb-3 text-warning">
+                     <i class="bi bi-headset fs-1"></i>
+                </div>
+                <h4 class="fw-bold">Premium Support</h4>
+                <p class="text-muted small">Our dedicated support team is available 24/7 to assist you with any inquiries.</p>
+            </div>
         </div>
-        <h3 class="fw-bold">24/7 Support</h3>
-        <p class="text-secondary">Dedicated support team ready to help you anytime.</p>
     </div>
 </div>
 

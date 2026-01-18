@@ -1,0 +1,65 @@
+@model EaglesTeam.Core.Entities.Order
+
+@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<div class="text-center mt-5">
+    <div class="mb-4">
+        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+    </div>
+    <h1 class="display-4">Thank You!</h1>
+    <p class="lead">Your order has been placed successfully.</p>
+    <p class="text-muted">Order ID: <strong>#@Model.Id</strong></p>
+</div>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Order Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Order Date</div>
+                    <div class="col-sm-8">@Model.OrderDate.ToString("f")</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Status</div>
+                    <div class="col-sm-8"><span class="badge bg-warning text-dark">@Model.Status</span></div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Total Amount</div>
+                    <div class="col-sm-8 fw-bold">@Model.TotalAmount.ToString("C")</div>
+                </div>
+                 <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Delivery Address</div>
+                    <div class="col-sm-8">@Model.RequiredAddress</div>
+                </div>
+                 <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Phone Number</div>
+                    <div class="col-sm-8">@Model.RequiredPhoneNumber</div>
+                </div>
+
+                <hr />
+
+                <h6 class="mb-3">Items</h6>
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <h6 class="my-0">@item.ProductName</h6>
+                                <small class="text-muted">Qty: @item.Quantity</small>
+                            </div>
+                            <span class="text-muted">@item.Price.ToString("C")</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+            <div class="card-footer bg-light text-center">
+                <a asp-controller="Shop" asp-action="Index" class="btn btn-outline-dark">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+</div>

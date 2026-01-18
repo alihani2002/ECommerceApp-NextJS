@@ -5,6 +5,7 @@ namespace EaglesTeam.Services.Interfaces
     public interface IOrderService
     {
         Task<Order> CreateOrderAsync(string userId, string address, string phoneNumber);
+        Task<Order> CreateOrderFromProductAsync(string? userId, int productId, int quantity, string address, string phoneNumber);
         Task<IEnumerable<Order>> GetUserOrdersAsync(string userId);
         Task<IEnumerable<Order>> GetAllOrdersAsync(); // For Admin
         Task<Order?> GetOrderByIdAsync(int id);

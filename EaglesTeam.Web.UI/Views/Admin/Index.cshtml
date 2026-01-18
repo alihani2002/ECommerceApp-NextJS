@@ -108,9 +108,11 @@
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="avatar-sm bg-light rounded-circle me-2 d-flex align-items-center justify-content-center" style="width:32px;height:32px;">
-                                        <span class="fs-6 fw-bold">@order.User.UserName.Substring(0,1).ToUpper()</span>
+                                        <span class="fs-6 fw-bold">
+                                            @(order.User != null ? order.User.UserName.Substring(0, 1).ToUpper() : "G")
+                                        </span>
                                     </div>
-                                    <span>@order.User.UserName</span>
+                                    <span>@(order.User != null ? order.User.UserName : "Guest")</span>
                                 </div>
                             </td>
                             <td>@order.OrderDate.ToString("MMM dd, yyyy")</td>

@@ -61,6 +61,43 @@ namespace EaglesTeam.Services.Implementations
             return order;
         }
 
+        public async Task<Order> CreateOrderFromProductAsync(string? userId, int productId, int quantity, string address, string phoneNumber)
+        {
+            var product = await _context.Products.FindAsync(productId);
+            if (product == null)
+            {
+                throw new InvalidOperationException("Product not found");
+            }
+
+            var order = new Order
+            {
+                UserId = userId,
+                RequiredAddress = address,
+                RequiredPhoneNumber = phoneNumber,
+                Status = OrderStatus.Pending,
+                TotalAmount = product.Price * quantity,
+                IsSeenByAdmin = false,
+                OrderDate = DateTime.Now
+            };
+
+            _context.Orders.Add(order);
+            await _context.SaveChangesAsync(); // generate Order Id
+
+            var orderItem = new OrderItem
+            {
+                OrderId = order.Id,
+                ProductId = product.Id,
+                ProductName = product.Name,
+                Price = product.Price,
+                Quantity = quantity
+            };
+            _context.OrderItems.Add(orderItem);
+
+            await _context.SaveChangesAsync();
+
+            return order;
+        }
+
         public async Task<IEnumerable<Order>> GetAllOrdersAsync()
         {
             return await _context.Orders

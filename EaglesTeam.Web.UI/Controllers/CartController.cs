@@ -12,12 +12,14 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly ICartService _cartService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IOrderService _orderService;
+        private readonly IProductService _productService;
 
-        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService)
+        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService)
         {
             _cartService = cartService;
             _userManager = userManager;
             _orderService = orderService;
+            _productService = productService;
         }
 
         private string GetUserId() => _userManager.GetUserId(User);
@@ -70,6 +72,62 @@ namespace EaglesTeam.Web.UI.Controllers
                 ModelState.AddModelError("", ex.Message);
                 return View(await _cartService.GetCartItemsAsync(GetUserId()));
             }
+        }
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> BuyNow(int productId)
+        {
+            var product = await _productService.GetProductByIdAsync(productId);
+            if (product == null) return NotFound();
+            return View(product); 
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        public async Task<IActionResult> BuyNow(int productId, string address, string phoneNumber)
+        {
+            if (string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(phoneNumber))
+            {
+                ModelState.AddModelError("", "Address and Phone Number are required.");
+                var product = await _productService.GetProductByIdAsync(productId);
+                return View(product);
+            }
+
+            try
+            {
+                // GetUserId() returns null if not logged in
+                var userId = GetUserId();
+                var order = await _orderService.CreateOrderFromProductAsync(userId, productId, 1, address, phoneNumber);
+                
+                if (userId == null)
+                {
+                    return RedirectToAction("OrderConfirmation", new { id = order.Id });
+                }
+                return RedirectToAction("Details", "Orders", new { id = order.Id });
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                var product = await _productService.GetProductByIdAsync(productId);
+                return View(product);
+            }
+        }
+
+        [AllowAnonymous]
+        public async Task<IActionResult> OrderConfirmation(int id)
+        {
+            var order = await _orderService.GetOrderByIdAsync(id);
+            if (order == null) return NotFound();
+            
+            // Security check: if order belongs to a user, don't show it here (or require login)
+            // But if user is logged in and views it, it's fine.
+            // If order has no user, it's a guest order, allow viewing.
+            if (order.UserId != null && order.UserId != GetUserId())
+            {
+                 return RedirectToAction("Login", "Account"); // Or Forbidden
+            }
+
+            return View(order);
         }
     }
 }
