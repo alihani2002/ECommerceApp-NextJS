@@ -77,7 +77,11 @@ namespace EaglesTeam.Web.UI
             services.AddControllersWithViews(options =>
             {
                 options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
-            });
+            })
+            .AddViewLocalization()
+            .AddDataAnnotationsLocalization();
+
+            services.AddLocalization(options => options.ResourcesPath = "Resources");
         }
     }
 }

@@ -15,19 +15,31 @@ namespace EaglesTeam.Web.UI.Controllers
             _categoryService = categoryService;
         }
 
-        public async Task<IActionResult> Index(int? categoryId)
+        public async Task<IActionResult> Index(List<int>? categoryIds, decimal? minPrice, decimal? maxPrice)
         {
             var categories = await _categoryService.GetAllCategoriesAsync();
             ViewBag.Categories = categories;
 
-            IEnumerable<Product> products;
-            if (categoryId.HasValue)
+            // Preserve filter state
+            ViewBag.SelectedCategoryIds = categoryIds ?? new List<int>();
+            ViewBag.MinPrice = minPrice;
+            ViewBag.MaxPrice = maxPrice;
+
+            var products = await _productService.GetAllProductsAsync();
+
+            if (categoryIds != null && categoryIds.Any())
             {
-                products = await _productService.GetProductsByCategoryAsync(categoryId.Value);
+                products = products.Where(p => categoryIds.Contains(p.CategoryId));
             }
-            else
+
+            if (minPrice.HasValue)
             {
-                products = await _productService.GetAllProductsAsync();
+                products = products.Where(p => p.Price >= minPrice.Value);
+            }
+
+            if (maxPrice.HasValue)
+            {
+                products = products.Where(p => p.Price <= maxPrice.Value);
             }
 
             return View(products);
