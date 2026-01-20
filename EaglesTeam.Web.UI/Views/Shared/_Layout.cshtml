@@ -7,104 +7,166 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - EaglesTeam</title>
-    <link id="bootstrap-theme" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/EaglesTeam.Web.UI.styles.css" asp-append-version="true" />
-    <!-- Icons -->
+    <!-- Furni CSS -->
+    <link rel="stylesheet" href="~/assests/css/bootstrap.min.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/assests/css/tiny-slider.css" />
+    <link rel="stylesheet" href="~/assests/css/style.css" />
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Custom site CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light box-shadow mb-3 py-3">
-            <div class="container-fluid px-4 px-lg-5">
-                <a class="navbar-brand fw-bold fs-4 me-auto" asp-area="" asp-controller="Home" asp-action="Index">
-                    EaglesTeam
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex">
-                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-4 gap-lg-5 fw-bold text-uppercase small">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">@Localizer["Home"]</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Shop" asp-action="Index">@Localizer["Shop"]</a>
-                        </li>
-                        @if (User.Identity.IsAuthenticated)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Cart" asp-action="Index">
-                                    <i class="bi bi-cart"></i> @Localizer["Cart"]
-                                </a>
-                            </li>
-                        }
-                        @if (User.Identity.IsAuthenticated && !User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Orders" asp-action="Index">@Localizer["My Orders"]</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-primary fw-bold" asp-area="" asp-controller="Admin" asp-action="Index">@Localizer["Admin Panel"]</a>
-                            </li>
-                        }
-                    </ul>
-                    
-                    <div class="d-flex align-items-center gap-3">
-                         <!-- Theme Toggle -->
-                        <button class="btn btn-sm btn-outline-secondary border-0" onclick="toggleTheme()" title="Toggle Theme">
-                            <i class="bi bi-moon-stars"></i>
-                        </button>
-                        
-                        <!-- Language Toggle -->
-                        <button class="btn btn-sm btn-outline-secondary border-0" onclick="toggleLanguage()" title="Toggle Language">
-                           <i class="bi bi-translate"></i>
-                        </button>
 
+    <!-- Start Header/Navigation -->
+    <nav class="custom-navbar navbar navbar navbar-expand-md navbar-dark" style="background-color: #3b5d50 !important;" aria-label="EaglesTeam navigation bar">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <img src="~/assests/images/logo.png" alt="EaglesTeam" style="height: 60px;">
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsEagles" aria-controls="navbarsEagles" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarsEagles">
+                <ul class="custom-navbar-nav navbar-nav ms-auto mb-2 mb-md-0">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">@Localizer["Home"]</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Shop" asp-action="Index">@Localizer["Shop"]</a>
+                    </li>
+                    @if (User.Identity.IsAuthenticated && !User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Orders" asp-action="Index">@Localizer["My Orders"]</a>
+                        </li>
+                    }
+                    else if (!User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Orders" asp-action="GuestTrack">@Localizer["My Orders"]</a>
+                        </li>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Admin" asp-action="Index">@Localizer["Admin Panel"]</a>
+                        </li>
+                    }
+                </ul>
+
+                <ul class="custom-navbar-cta navbar-nav mb-2 mb-md-0 ms-5">
+                    <li>
                         <partial name="_LoginPartial" />
+                    </li>
+                    <li><a class="nav-link" asp-controller="Cart" asp-action="Index"><img src="~/assests/images/cart.svg" alt="Cart"></a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- End Header/Navigation -->
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- Start Footer Section -->
+    <footer class="footer-section">
+        <div class="container relative">
+
+
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="subscription-form">
+                        <h3 class="d-flex align-items-center"><span class="me-1"><img src="~/assests/images/envelope-outline.svg" alt="Image" class="img-fluid"></span><span>@Localizer["Subscribe to Newsletter"]</span></h3>
+                        <form action="#" class="row g-3">
+                            <div class="col-auto">
+                                <input type="text" class="form-control" placeholder="@Localizer["Enter your name"]">
+                            </div>
+                            <div class="col-auto">
+                                <input type="email" class="form-control" placeholder="@Localizer["Enter your email"]">
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-primary">
+                                    <span class="fa fa-paper-plane"></span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <img src="~/assests/images/bedfooter.png" alt="Image" class="img-fluid">
+                </div>
+            </div>
+
+            <div class="row g-5 mb-5">
+                <div class="col-lg-4">
+                    <div class="mb-4 footer-logo-wrap"><a asp-controller="Home" asp-action="Index" class="footer-logo"><img src="~/assests/images/logo.png" alt="Logo" style="height: 50px;"></a></div>
+                    <p class="mb-4">@Localizer["Premium E-Commerce Experience. Quality products delivered to your doorstep."]</p>
+
+                    <ul class="list-unstyled custom-social">
+                        <li><a href="#"><span class="fa fa-brands fa-facebook-f"></span></a></li>
+                        <li><a href="#"><span class="fa fa-brands fa-twitter"></span></a></li>
+                        <li><a href="#"><span class="fa fa-brands fa-instagram"></span></a></li>
+                        <li><a href="#"><span class="fa fa-brands fa-linkedin"></span></a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="row links-wrap">
+                        <div class="col-6 col-sm-6 col-md-3">
+                            <ul class="list-unstyled">
+                                <li><a asp-controller="Home" asp-action="Index">@Localizer["Home"]</a></li>
+                                <li><a asp-controller="Shop" asp-action="Index">@Localizer["Shop"]</a></li>
+                                <li><a asp-controller="Cart" asp-action="Index">@Localizer["Cart"]</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-md-3">
+                            <ul class="list-unstyled">
+                                <li><a href="#">@Localizer["Support"]</a></li>
+                                <li><a href="#">@Localizer["FAQ"]</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-md-3">
+                            <ul class="list-unstyled">
+                                <li><a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy Policy"]</a></li>
+                                <li><a href="#">@Localizer["Terms of Service"]</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="border-top copyright">
+                <div class="row pt-4">
+                    <div class="col-lg-6">
+                        <p class="mb-2 text-center text-lg-start">Copyright &copy; @DateTime.Now.Year. All Rights Reserved.</p>
+                    </div>
+
+                    <div class="col-lg-6 text-center text-lg-end">
+                        <ul class="list-unstyled d-inline-flex ms-auto">
+                            <li class="me-4"><a href="#">@Localizer["Terms & Conditions"]</a></li>
+                            <li><a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy Policy"]</a></li>
+                        </ul>
                     </div>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="footer border-top text-muted mt-5 py-4">
-        <div class="container text-center">
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <h5>EaglesTeam</h5>
-                    <p class="small">Premium E-Commerce Experience.</p>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <h5>@Localizer["Links"]</h5>
-                    <ul class="list-unstyled">
-                        <li><a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy Policy"]</a></li>
-                        <li><a href="#">Terms of Service</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <h5>@Localizer["Social"]</h5>
-                    <a href="#" class="me-2"><i class="bi bi-facebook"></i></a>
-                    <a href="#" class="me-2"><i class="bi bi-twitter"></i></a>
-                    <a href="#"><i class="bi bi-instagram"></i></a>
-                </div>
-            </div>
-            <div class="mt-3">
-                &copy; 2026 - EaglesTeam.Web.UI
-            </div>
         </div>
     </footer>
+    <!-- End Footer Section -->
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assests/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assests/js/tiny-slider.js"></script>
+    <script src="~/assests/js/custom.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

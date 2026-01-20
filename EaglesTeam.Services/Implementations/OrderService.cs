@@ -15,10 +15,10 @@ namespace EaglesTeam.Services.Implementations
             _context = context;
         }
 
-        public async Task<Order> CreateOrderAsync(string userId, string address, string phoneNumber)
+        public async Task<Order> CreateOrderAsync(string cartIdentifier, string? userId, string address, string phoneNumber)
         {
             var cartItems = await _context.CartItems
-                .Where(c => c.UserId == userId)
+                .Where(c => c.UserId == cartIdentifier)
                 .Include(c => c.Product)
                 .ToListAsync();
 
@@ -138,6 +138,12 @@ namespace EaglesTeam.Services.Implementations
                 order.Status = OrderStatus.Seen;
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task UpdateOrderAsync(Order order)
+        {
+            _context.Orders.Update(order);
+            await _context.SaveChangesAsync();
         }
     }
 }

@@ -1,65 +1,109 @@
 @model EaglesTeam.Core.Entities.Order
 
 @{
-    ViewData["Title"] = "Order Confirmation";
+    ViewData["Title"] = "Thank You";
 }
 
-<div class="text-center mt-5">
-    <div class="mb-4">
-        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
-    </div>
-    <h1 class="display-4">Thank You!</h1>
-    <p class="lead">Your order has been placed successfully.</p>
-    <p class="text-muted">Order ID: <strong>#@Model.Id</strong></p>
-</div>
-
-<div class="row justify-content-center mt-5">
-    <div class="col-md-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">Order Details</h5>
+<!-- Start Hero Section -->
+<div class="hero">
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-lg-5">
+                <div class="intro-excerpt">
+                    <h1>Thank You</h1>
+                </div>
             </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Order Date</div>
-                    <div class="col-sm-8">@Model.OrderDate.ToString("f")</div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Status</div>
-                    <div class="col-sm-8"><span class="badge bg-warning text-dark">@Model.Status</span></div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Total Amount</div>
-                    <div class="col-sm-8 fw-bold">@Model.TotalAmount.ToString("C")</div>
-                </div>
-                 <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Delivery Address</div>
-                    <div class="col-sm-8">@Model.RequiredAddress</div>
-                </div>
-                 <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Phone Number</div>
-                    <div class="col-sm-8">@Model.RequiredPhoneNumber</div>
-                </div>
-
-                <hr />
-
-                <h6 class="mb-3">Items</h6>
-                <ul class="list-group list-group-flush">
-                    @foreach (var item in Model.OrderItems)
-                    {
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <div>
-                                <h6 class="my-0">@item.ProductName</h6>
-                                <small class="text-muted">Qty: @item.Quantity</small>
-                            </div>
-                            <span class="text-muted">@item.Price.ToString("C")</span>
-                        </li>
-                    }
-                </ul>
-            </div>
-            <div class="card-footer bg-light text-center">
-                <a asp-controller="Shop" asp-action="Index" class="btn btn-outline-dark">Continue Shopping</a>
+            <div class="col-lg-7">
             </div>
         </div>
     </div>
 </div>
+<!-- End Hero Section -->
+
+<div class="untree_co-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 text-center pt-5">
+                <span class="display-3 thankyou-icon text-primary">
+                    <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-cart-check mb-5" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M11.354 5.646a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L8 8.293l2.646-2.647a.5.5 0 0 1 .708 0z"/>
+                        <path fill-rule="evenodd" d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm7 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+                    </svg>
+                </span>
+                <h2 class="display-3 text-black">Thank you!</h2>
+                <p class="lead mb-3">Your order was successfully completed.</p>
+                <p class="text-muted mb-5">Order ID: <strong>#@Model.Id</strong></p>
+                
+                <div class="row justify-content-center mb-5">
+                    <div class="col-md-6">
+                        <div class="border p-4 bg-white text-start">
+                            <h5 class="text-black mb-3">Order Details</h5>
+                            <div class="row mb-2">
+                                <div class="col-sm-5 text-muted">Order Date</div>
+                                <div class="col-sm-7">@Model.OrderDate.ToString("f")</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-sm-5 text-muted">Status</div>
+                                <div class="col-sm-7"><span class="badge bg-warning text-dark">@Model.Status</span></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-sm-5 text-muted">Total Amount</div>
+                                <div class="col-sm-7 fw-bold">@Model.TotalAmount.ToString("C")</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-sm-5 text-muted">Delivery Address</div>
+                                <div class="col-sm-7">@Model.RequiredAddress</div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.FirstName))
+                            {
+                                <div class="row mb-2">
+                                    <div class="col-sm-5 text-muted">Name</div>
+                                    <div class="col-sm-7">@Model.FirstName @Model.LastName</div>
+                                </div>
+                            }
+                            <hr />
+                            <h6 class="text-black mb-2">Items</h6>
+                            <ul class="list-unstyled">
+                                @foreach (var item in Model.OrderItems)
+                                {
+                                    <li class="d-flex justify-content-between">
+                                        <span>@item.ProductName x @item.Quantity</span>
+                                        <span>@item.Price.ToString("C")</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <p><a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-outline-black">Back to shop</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var orderId = @Model.Id;
+            var orderData = {
+                id: @Model.Id,
+                date: '@Model.OrderDate.ToString("yyyy-MM-dd HH:mm")',
+                total: '@Model.TotalAmount.ToString("F2")',
+                status: '@Model.Status',
+                address: '@Model.RequiredAddress'
+            };
+
+            var guestOrders = JSON.parse(localStorage.getItem('guest_orders') || '[]');
+            
+            // Check if order already exists
+            var exists = guestOrders.some(function(o) { return o.id === orderId; });
+            
+            if (!exists) {
+                guestOrders.unshift(orderData); // Add to beginning
+                localStorage.setItem('guest_orders', JSON.stringify(guestOrders));
+                console.log('Order #' + orderId + ' saved to guest history.');
+            }
+        });
+    </script>
+}

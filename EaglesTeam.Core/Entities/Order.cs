@@ -27,8 +27,18 @@ namespace EaglesTeam.Core.Entities
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
 
         // User Details for this specific order
-        public string RequiredAddress { get; set; }
-        public string RequiredPhoneNumber { get; set; }
+        public string RequiredAddress { get; set; } // Maps to Address
+        public string RequiredPhoneNumber { get; set; } // Maps to Phone
+
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+        public string? CompanyName { get; set; }
+        public string? Country { get; set; }
+        public string? AddressLine2 { get; set; }
+        public string? State { get; set; }
+        public string? PostZip { get; set; }
+        public string? Email { get; set; }
+        public string? OrderNotes { get; set; }
 
         // Admin Interaction
         public bool IsSeenByAdmin { get; set; }

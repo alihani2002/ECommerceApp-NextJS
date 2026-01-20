@@ -18,6 +18,12 @@ namespace EaglesTeam.Web.UI.Controllers
             _userManager = userManager;
         }
 
+        [AllowAnonymous]
+        public IActionResult GuestTrack()
+        {
+            return View();
+        }
+
         public async Task<IActionResult> Index()
         {
             var userId = _userManager.GetUserId(User);

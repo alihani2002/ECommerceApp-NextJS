@@ -3,153 +3,165 @@
     ViewData["Title"] = "Home";
 }
 
-<!-- Hero Section -->
-<div class="position-relative overflow-hidden p-0 text-center bg-dark mb-4 rounded-3 shadow-lg" style="height: 500px;">
-    <!-- Background Image -->
-    <div style="background-image: url('/images/hero_ecommerce_lifestyle.png'); background-size: cover; background-position: center; position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.8;"></div>
-    
-    <!-- Gradient Overlay -->
-    <div style="background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%); position: absolute; top: 0; left: 0; right: 0; bottom: 0;"></div>
-
-    <!-- Content -->
-    <div class="col-md-8 p-lg-5 mx-auto my-5 position-relative text-white d-flex flex-column justify-content-center h-100">
-        <h1 class="display-3 fw-bold mb-3 text-white" style="color: #fff !important;">Elevate Your Lifestyle</h1>
-        <p class="lead fw-normal mb-4 text-white opacity-75" style="color: #fff !important;">Curated collection of premium products for the modern individual. Experience quality and style like never before.</p>
-        <div>
-            <a asp-controller="Shop" asp-action="Index" class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-bold shadow-sm hover-scale">Shop Collection</a>
-        </div>
-    </div>
-</div>
-
-<!-- Features -->
-<div class="container mb-5">
-    <div class="row g-4 py-4 row-cols-1 row-cols-lg-3 text-center">
-        <div class="col">
-            <div class="card h-100 border-0 shadow-sm hover-lift p-4">
-                <div class="mb-3 text-primary">
-                    <i class="bi bi-truck fs-1"></i>
+<!-- Start Hero Section -->
+<div class="hero">
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-lg-5">
+                <div class="intro-excerpt">
+                    <h1>Modern Interior <span class="d-block">Design Studio</span></h1>
+                    <p class="mb-4">Premium E-Commerce Experience. Quality products delivered to your doorstep with excellence and care.</p>
+                    <p><a asp-controller="Shop" asp-action="Index" class="btn btn-secondary me-2">Shop Now</a><a asp-controller="Shop" asp-action="Index" class="btn btn-white-outline">Explore</a></p>
                 </div>
-                <h4 class="fw-bold">Fast & Free Shipping</h4>
-                <p class="text-muted small">Free delivery on all orders over $50. We ensure your package arrives safely and quickly.</p>
             </div>
-        </div>
-        <div class="col">
-             <div class="card h-100 border-0 shadow-sm hover-lift p-4">
-                <div class="mb-3 text-success">
-                    <i class="bi bi-shield-check fs-1"></i>
+            <div class="col-lg-7">
+                <div class="hero-img-wrap">
+                    <img src="~/assests/images/bed.png" class="img-fluid">
                 </div>
-                <h4 class="fw-bold">Secure Transactions</h4>
-                <p class="text-muted small">Your security is our priority. All payments are processed with end-to-end encryption.</p>
-            </div>
-        </div>
-        <div class="col">
-             <div class="card h-100 border-0 shadow-sm hover-lift p-4">
-                <div class="mb-3 text-warning">
-                     <i class="bi bi-headset fs-1"></i>
-                </div>
-                <h4 class="fw-bold">Premium Support</h4>
-                <p class="text-muted small">Our dedicated support team is available 24/7 to assist you with any inquiries.</p>
             </div>
         </div>
     </div>
 </div>
+<!-- End Hero Section -->
 
-<!-- Browse Categories -->
-<div class="py-5 bg-light" style="background-color: var(--bg-secondary) !important;">
-    <div class="container text-center">
-        <div class="mb-5">
-            <h2 class="fw-bold">Browse Categories</h2>
-            <p class="text-secondary">Select a category to view products</p>
+<!-- Start Product Section -->
+<div class="product-section">
+    <div class="container">
+        <div class="row">
+
+            <!-- Start Column 1 -->
+            <div class="col-md-12 col-lg-3 mb-5 mb-lg-0">
+                <h2 class="mb-4 section-title">Crafted with excellent material.</h2>
+                <p class="mb-4">Explore our collection of quality products designed to elevate your lifestyle.</p>
+                <p><a asp-controller="Shop" asp-action="Index" class="btn">Explore</a></p>
+            </div> 
+            <!-- End Column 1 -->
+
+            @{
+                var allProducts = Model.SelectMany(c => c.Products ?? new List<EaglesTeam.Core.Entities.Product>()).Take(3).ToList();
+                int productIndex = 0;
+            }
+
+            @foreach(var product in allProducts)
+            {
+                productIndex++;
+                <div class="col-12 col-md-4 col-lg-3 mb-5 mb-md-0">
+                    <a class="product-item" asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">
+                        @if(!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" class="img-fluid product-thumbnail">
+                        }
+                        else
+                        {
+                            <img src="~/assests/images/product-@(productIndex).png" class="img-fluid product-thumbnail">
+                        }
+                        <h3 class="product-title">@product.Name</h3>
+                        <strong class="product-price">@product.Price.ToString("C")</strong>
+
+                        <span class="icon-cross">
+                            <img src="~/assests/images/cross.svg" class="img-fluid">
+                        </span>
+                    </a>
+                </div>
+            }
+
         </div>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 justify-content-center">
+    </div>
+</div>
+<!-- End Product Section -->
+
+<!-- Start Why Choose Us Section -->
+<div class="why-choose-section">
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-lg-6">
+                <h2 class="section-title">Why Choose Us</h2>
+                <p>Experience the difference with our premium service and quality products.</p>
+
+                <div class="row my-5">
+                    <div class="col-6 col-md-6">
+                        <div class="feature">
+                            <div class="icon">
+                                <img src="~/assests/images/truck.svg" alt="Image" class="imf-fluid">
+                            </div>
+                            <h3>Fast &amp; Free Shipping</h3>
+                            <p>Free delivery on orders over $50. Quick and reliable shipping to your doorstep.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-6">
+                        <div class="feature">
+                            <div class="icon">
+                                <img src="~/assests/images/bag.svg" alt="Image" class="imf-fluid">
+                            </div>
+                            <h3>Easy to Shop</h3>
+                            <p>Simple and intuitive shopping experience. Find what you need in seconds.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-6">
+                        <div class="feature">
+                            <div class="icon">
+                                <img src="~/assests/images/support.svg" alt="Image" class="imf-fluid">
+                            </div>
+                            <h3>24/7 Support</h3>
+                            <p>Our dedicated team is available around the clock to assist you.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-6">
+                        <div class="feature">
+                            <div class="icon">
+                                <img src="~/assests/images/return.svg" alt="Image" class="imf-fluid">
+                            </div>
+                            <h3>Hassle Free Returns</h3>
+                            <p>Easy returns within 30 days. No questions asked.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="img-wrap">
+                    <img src="~/assests/images/why-choose-us-img.jpg" alt="Image" class="img-fluid">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- End Why Choose Us Section -->
+
+<!-- Start Browse Categories Section -->
+<div class="product-section pt-0">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-md-12">
+                <h2 class="section-title">Browse Categories</h2>
+            </div>
+        </div>
+        <div class="row">
             @foreach(var category in Model)
             {
-                <div class="col">
-                    <a asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id" class="text-decoration-none text-dark">
-                        <div class="card h-100 shadow-sm border-0 hover-effect">
-                            @if(!string.IsNullOrEmpty(category.ImageUrl))
-                            {
-                                <img src="@category.ImageUrl" class="card-img-top" alt="@category.Name" style="height: 150px; object-fit: cover;">
-                            }
-                            else
-                            {
-                                <div class="card-img-top bg-white d-flex align-items-center justify-content-center" style="height: 150px;">
-                                    <i class="bi bi-tags text-muted fs-1"></i>
-                                </div>
-                            }
-                            <div class="card-body">
-                                <h5 class="card-title fw-bold mb-0">@category.Name</h5>
-                                <p class="card-text small text-muted mt-1">@category.Products?.Count() Products</p>
+                <div class="col-12 col-md-4 col-lg-3 mb-5">
+                    <a class="product-item" asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id">
+                        @if(!string.IsNullOrEmpty(category.ImageUrl))
+                        {
+                            <img src="@category.ImageUrl" class="img-fluid product-thumbnail" style="height: 200px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <div class="product-thumbnail bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-tags fs-1 text-muted"></i>
                             </div>
-                        </div>
+                        }
+                        <h3 class="product-title">@category.Name</h3>
+                        <strong class="product-price">@(category.Products?.Count() ?? 0) Products</strong>
                     </a>
                 </div>
             }
         </div>
     </div>
 </div>
-
-<!-- Shop by Category -->
-<div class="py-5">
-    <div class="mb-5 text-center">
-        <h2 class="fw-bold">Shop by Category</h2>
-        <p class="text-secondary">Explore our wide range of products</p>
-    </div>
-
-    @foreach(var category in Model)
-    {
-        if(category.Products != null && category.Products.Any())
-        {
-            <div class="mb-5 border-bottom pb-5">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h3 class="fw-bold">@category.Name</h3>
-                    <a asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id" class="text-decoration-none">
-                        View All @category.Name <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-                    @foreach(var product in category.Products.Take(4))
-                    {
-                        <div class="col">
-                            <div class="card h-100 shadow-sm border-0">
-                                @if(!string.IsNullOrEmpty(product.ImageUrl))
-                                {
-                                    <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;">
-                                }
-                                else
-                                {
-                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
-                                        <i class="bi bi-image text-muted fs-1"></i>
-                                    </div>
-                                }
-                                <div class="card-body">
-                                    <h5 class="card-title text-truncate">@product.Name</h5>
-                                    <p class="card-text small text-muted text-truncate">@product.Description</p>
-                                    <div class="d-flex justify-content-between align-items-center mt-3">
-                                        <span class="fw-bold fs-5">@product.Price.ToString("C")</span>
-                                        <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-outline-dark">View Details</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-        }
-    }
-</div>
-
-<!-- Newsletter -->
-<div class="py-5 bg-light rounded-3 mt-4" style="background-color: var(--bg-secondary) !important;">
-    <div class="row justify-content-center text-center">
-        <div class="col-lg-6">
-            <h3 class="fw-bold">Subscribe to our Newsletter</h3>
-            <p class="text-secondary">Get the latest updates, promotions, and news.</p>
-            <form class="d-flex gap-2">
-                <input type="email" class="form-control" placeholder="Enter your email">
-                <button class="btn btn-dark" type="submit">Subscribe</button>
-            </form>
-        </div>
-    </div>
-</div>
+<!-- End Browse Categories Section -->

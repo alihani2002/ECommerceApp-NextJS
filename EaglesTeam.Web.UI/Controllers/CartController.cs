@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EaglesTeam.Web.UI.Controllers
 {
-    [Authorize]
+    // [Authorize] removed to allow guest access
     public class CartController : Controller
     {
         private readonly ICartService _cartService;
@@ -22,18 +22,41 @@ namespace EaglesTeam.Web.UI.Controllers
             _productService = productService;
         }
 
-        private string GetUserId() => _userManager.GetUserId(User);
+        private string? GetAuthenticatedUserId() => _userManager.GetUserId(User);
+
+        private string GetCartIdentifier()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                return _userManager.GetUserId(User);
+            }
+
+            if (Request.Cookies.TryGetValue("GuestId", out string guestId))
+            {
+                return guestId;
+            }
+
+            guestId = Guid.NewGuid().ToString();
+            var cookieOptions = new CookieOptions
+            {
+                Expires = DateTime.Now.AddDays(30),
+                HttpOnly = true,
+                IsEssential = true
+            };
+            Response.Cookies.Append("GuestId", guestId, cookieOptions);
+            return guestId;
+        }
 
         public async Task<IActionResult> Index()
         {
-            var items = await _cartService.GetCartItemsAsync(GetUserId());
+            var items = await _cartService.GetCartItemsAsync(GetCartIdentifier());
             return View(items);
         }
 
         [HttpPost]
         public async Task<IActionResult> AddToCart(int productId, int quantity = 1)
         {
-            await _cartService.AddToCartAsync(GetUserId(), productId, quantity);
+            await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity);
             return RedirectToAction(nameof(Index));
         }
 
@@ -47,30 +70,60 @@ namespace EaglesTeam.Web.UI.Controllers
         [HttpGet]
         public async Task<IActionResult> Checkout()
         {
-            var items = await _cartService.GetCartItemsAsync(GetUserId());
+            var items = await _cartService.GetCartItemsAsync(GetCartIdentifier());
             if (!items.Any()) return RedirectToAction(nameof(Index));
             
             return View(items); // Just show items and logic for address form
         }
 
         [HttpPost]
-        public async Task<IActionResult> Checkout(string address, string phoneNumber)
+        public async Task<IActionResult> Checkout(
+            string address, 
+            string phoneNumber,
+            string? FirstName,
+            string? LastName,
+            string? CompanyName,
+            string? Country,
+            string? AddressLine2,
+            string? State,
+            string? PostZip,
+            string? Email,
+            string? OrderNotes)
         {
             if(string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(phoneNumber))
             {
                 ModelState.AddModelError("", "Address and Phone Number are required.");
-                return View(await _cartService.GetCartItemsAsync(GetUserId()));
+                return View(await _cartService.GetCartItemsAsync(GetCartIdentifier()));
             }
 
             try
             {
-                var order = await _orderService.CreateOrderAsync(GetUserId(), address, phoneNumber);
+                var userId = GetAuthenticatedUserId();
+                var order = await _orderService.CreateOrderAsync(GetCartIdentifier(), userId, address, phoneNumber);
+
+                // Update order with additional fields
+                order.FirstName = FirstName;
+                order.LastName = LastName;
+                order.CompanyName = CompanyName;
+                order.Country = Country;
+                order.AddressLine2 = AddressLine2;
+                order.State = State;
+                order.PostZip = PostZip;
+                order.Email = Email;
+                order.OrderNotes = OrderNotes;
+
+                await _orderService.UpdateOrderAsync(order);
+
+                if (userId == null)
+                {
+                    return RedirectToAction("OrderConfirmation", new { id = order.Id });
+                }
                 return RedirectToAction("Details", "Orders", new { id = order.Id });
             }
             catch (Exception ex)
             {
                 ModelState.AddModelError("", ex.Message);
-                return View(await _cartService.GetCartItemsAsync(GetUserId()));
+                return View(await _cartService.GetCartItemsAsync(GetCartIdentifier()));
             }
         }
         [AllowAnonymous]
@@ -95,8 +148,7 @@ namespace EaglesTeam.Web.UI.Controllers
 
             try
             {
-                // GetUserId() returns null if not logged in
-                var userId = GetUserId();
+                var userId = GetAuthenticatedUserId();
                 var order = await _orderService.CreateOrderFromProductAsync(userId, productId, 1, address, phoneNumber);
                 
                 if (userId == null)
@@ -120,11 +172,9 @@ namespace EaglesTeam.Web.UI.Controllers
             if (order == null) return NotFound();
             
             // Security check: if order belongs to a user, don't show it here (or require login)
-            // But if user is logged in and views it, it's fine.
-            // If order has no user, it's a guest order, allow viewing.
-            if (order.UserId != null && order.UserId != GetUserId())
+            if (order.UserId != null && order.UserId != GetAuthenticatedUserId())
             {
-                 return RedirectToAction("Login", "Account"); // Or Forbidden
+                 return RedirectToAction("Login", "Account");
             }
 
             return View(order);

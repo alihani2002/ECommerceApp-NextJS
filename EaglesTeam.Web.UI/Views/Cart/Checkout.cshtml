@@ -2,69 +2,175 @@
 
 @{
     ViewData["Title"] = "Checkout";
-    var total = Model.Sum(i => i.Quantity * i.Product.Price);
+    var subtotal = Model.Sum(i => i.Quantity * i.Product.Price);
+    var total = subtotal;
 }
 
-<h2 class="mb-4">Checkout</h2>
-
-<div class="row g-5">
-    <!-- Order Summary -->
-    <div class="col-md-5 col-lg-4 order-md-last">
-        <h4 class="d-flex justify-content-between align-items-center mb-3">
-            <span class="text-primary">Your cart</span>
-             <span class="badge bg-primary rounded-pill">@Model.Sum(x => x.Quantity)</span>
-        </h4>
-        <ul class="list-group mb-3 shadow-sm">
-            @foreach (var item in Model)
-            {
-                <li class="list-group-item d-flex justify-content-between lh-sm">
-                    <div>
-                        <h6 class="my-0">@item.Product.Name</h6>
-                         <small class="text-muted">Qty: @item.Quantity</small>
-                    </div>
-                     <span class="text-muted">@((item.Quantity * item.Product.Price).ToString("C"))</span>
-                </li>
-            }
-            <li class="list-group-item d-flex justify-content-between bg-light">
-                <span class="fw-bold">Total (EGP)</span>
-                <strong class="fw-bold">@total.ToString("C")</strong>
-            </li>
-        </ul>
+<!-- Start Hero Section -->
+<div class="hero">
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-lg-5">
+                <div class="intro-excerpt">
+                    <h1>Checkout</h1>
+                </div>
+            </div>
+            <div class="col-lg-7">
+            </div>
+        </div>
     </div>
+</div>
+<!-- End Hero Section -->
 
-    <!-- Billing/Delivery Details -->
-    <div class="col-md-7 col-lg-8">
-        <h4 class="mb-3">Delivery Information</h4>
-        <form asp-action="Checkout" method="post" class="needs-validation">
-             <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
-                    <div asp-validation-summary="All" class="text-danger"></div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Delivery Address</label>
-                        <textarea name="address" class="form-control" rows="3" required placeholder="1234 Main St, Apartment, Studio, or Floor"></textarea>
-                        <div class="form-text">Please provide full address details to ensure accurate delivery.</div>
+<div class="untree_co-section">
+    <div class="container">
+        @if (User.Identity.IsAuthenticated)
+        {
+            <div class="row mb-5">
+                <div class="col-md-12">
+                    <div class="border p-4 rounded" role="alert">
+                        Welcome back, <strong>@User.Identity.Name</strong>!
                     </div>
-                    
-                    <div class="mb-3">
-                         <label class="form-label">Phone Number</label>
-                         <input type="text" name="phoneNumber" class="form-control" required placeholder="+20 1xx xxx xxxx" />
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row mb-5">
+                <div class="col-md-12">
+                    <div class="border p-4 rounded" role="alert">
+                        Returning customer? <a asp-controller="Account" asp-action="Login">Click here</a> to login
                     </div>
+                </div>
+            </div>
+        }
+        
+        <form asp-action="Checkout" method="post">
+            <div class="row">
+                <div class="col-md-6 mb-5 mb-md-0">
+                    <h2 class="h3 mb-3 text-black">Billing Details</h2>
+                    <div class="p-3 p-lg-5 border bg-white">
+                        
+                        <div class="form-group">
+                            <label for="Country" class="text-black">Country <span class="text-danger">*</span></label>
+                            <select id="Country" name="Country" class="form-control" required>
+                                <option value="">Select a country</option>
+                                <option value="Egypt">Egypt</option>
+                                <option value="Saudi Arabia">Saudi Arabia</option>
+                                <option value="UAE">United Arab Emirates</option>
+                                <option value="Jordan">Jordan</option>
+                                <option value="Kuwait">Kuwait</option>
+                                <option value="Qatar">Qatar</option>
+                                <option value="Bahrain">Bahrain</option>
+                                <option value="Oman">Oman</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group row">
+                            <div class="col-md-6">
+                                <label for="FirstName" class="text-black">First Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="FirstName" name="FirstName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="LastName" class="text-black">Last Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="LastName" name="LastName" required>
+                            </div>
+                        </div>
 
-                    <hr class="my-4">
+                        <div class="form-group row">
+                            <div class="col-md-12">
+                                <label for="CompanyName" class="text-black">Company Name </label>
+                                <input type="text" class="form-control" id="CompanyName" name="CompanyName">
+                            </div>
+                        </div>
 
-                     <h4 class="mb-3">Payment</h4>
-                    <div class="my-3">
-                        <div class="form-check">
-                          <input id="cod" name="paymentMethod" type="radio" class="form-check-input" checked required>
-                          <label class="form-check-label" for="cod">Cash on Delivery</label>
-                           <div class="form-text">Pay securely when your order arrives.</div>
+                        <div class="form-group row">
+                            <div class="col-md-12">
+                                <label for="address" class="text-black">Address <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="address" name="address" placeholder="Street address" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <input type="text" class="form-control" name="AddressLine2" placeholder="Apartment, suite, unit etc. (optional)">
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-md-6">
+                                <label for="State" class="text-black">State / Governorate <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="State" name="State" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="PostZip" class="text-black">Postal / Zip <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="PostZip" name="PostZip" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-5">
+                            <div class="col-md-6">
+                                <label for="Email" class="text-black">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="Email" name="Email" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phoneNumber" class="text-black">Phone <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="phoneNumber" name="phoneNumber" placeholder="Phone Number" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="OrderNotes" class="text-black">Order Notes</label>
+                            <textarea name="OrderNotes" id="OrderNotes" cols="30" rows="5" class="form-control" placeholder="Write your notes here..."></textarea>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-md-6">
+
+                    <div class="row mb-5">
+                        <div class="col-md-12">
+                            <h2 class="h3 mb-3 text-black">Your Order</h2>
+                            <div class="p-3 p-lg-5 border bg-white">
+                                <table class="table site-block-order-table mb-5">
+                                    <thead>
+                                        <th>Product</th>
+                                        <th>Total</th>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td>@item.Product.Name <strong class="mx-2">x</strong> @item.Quantity</td>
+                                                <td>@((item.Quantity * item.Product.Price).ToString("C"))</td>
+                                            </tr>
+                                        }
+                                        <tr>
+                                            <td class="text-black font-weight-bold"><strong>Cart Subtotal</strong></td>
+                                            <td class="text-black">@subtotal.ToString("C")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
+                                            <td class="text-black font-weight-bold"><strong>@total.ToString("C")</strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="border p-3 mb-3">
+                                    <h3 class="h6 mb-0"><a class="d-block" data-bs-toggle="collapse" href="#collapsecod" role="button" aria-expanded="true" aria-controls="collapsecod">Cash on Delivery</a></h3>
+                                    <div class="collapse show" id="collapsecod">
+                                        <div class="py-2">
+                                            <p class="mb-0">Pay securely when your order arrives at your doorstep.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-black btn-lg py-3 btn-block">Place Order</button>
+                                </div>
+
+                            </div>
                         </div>
                     </div>
 
-                    <hr class="my-4">
-                    
-                     <button type="submit" class="w-100 btn btn-dark btn-lg">Place Order</button>
                 </div>
             </div>
         </form>

@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "My Orders (Guest)";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Guest Order History</h2>
+            <p class="text-muted">These are orders you've placed on this device.</p>
+        </div>
+    </div>
+
+    <div id="no-orders" class="alert alert-info d-none">
+        You have no saved orders on this device. <a asp-controller="Shop" asp-action="Index">Start Shopping</a>
+    </div>
+
+    <div class="table-responsive">
+        <table id="orders-table" class="table table-hover d-none">
+            <thead class="table-dark">
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="orders-body">
+                <!-- Javascript will populate this -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var guestOrders = JSON.parse(localStorage.getItem('guest_orders') || '[]');
+            var table = document.getElementById('orders-table');
+            var tbody = document.getElementById('orders-body');
+            var noOrders = document.getElementById('no-orders');
+
+            if (guestOrders.length === 0) {
+                noOrders.classList.remove('d-none');
+            } else {
+                table.classList.remove('d-none');
+                
+                guestOrders.forEach(function(order) {
+                    var tr = document.createElement('tr');
+                    
+                    // Format Total currency (assuming EGP based on previous context, but user just wants value)
+                    var totalDisplay = parseFloat(order.total).toLocaleString('en-EG', { style: 'currency', currency: 'EGP' });
+
+                    tr.innerHTML = `
+                        <td>#${order.id}</td>
+                        <td>${order.date}</td>
+                        <td class="fw-bold">${totalDisplay}</td>
+                        <td><span class="badge bg-secondary">${order.status}</span></td>
+                        <td>
+                            <a href="/Cart/OrderConfirmation/${order.id}" class="btn btn-sm btn-outline-primary">View Details</a>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        });
+    </script>
+}
