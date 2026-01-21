@@ -34,12 +34,12 @@ namespace EaglesTeam.Web.UI.Controllers
 
             if (minPrice.HasValue)
             {
-                products = products.Where(p => p.Price >= minPrice.Value);
+                products = products.Where(p => p.Sizes.Any(s => s.Price >= minPrice.Value));
             }
 
             if (maxPrice.HasValue)
             {
-                products = products.Where(p => p.Price <= maxPrice.Value);
+                products = products.Where(p => p.Sizes.Any(s => s.Price <= maxPrice.Value));
             }
 
             return View(products);

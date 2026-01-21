@@ -15,15 +15,22 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly IProductService _productService;
         private readonly IOrderService _orderService;
         private readonly ICloudinaryService _cloudinaryService;
-
+        private readonly ICouponService _couponService;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public AdminController(ICategoryService categoryService, IProductService productService, IOrderService orderService, ICloudinaryService cloudinaryService, UserManager<ApplicationUser> userManager)
+        public AdminController(
+            ICategoryService categoryService, 
+            IProductService productService, 
+            IOrderService orderService, 
+            ICloudinaryService cloudinaryService,
+            ICouponService couponService,
+            UserManager<ApplicationUser> userManager)
         {
             _categoryService = categoryService;
             _productService = productService;
             _orderService = orderService;
             _cloudinaryService = cloudinaryService;
+            _couponService = couponService;
             _userManager = userManager;
         }
 
@@ -32,7 +39,7 @@ namespace EaglesTeam.Web.UI.Controllers
             var orders = await _orderService.GetAllOrdersAsync();
             var products = await _productService.GetAllProductsAsync();
             var categories = await _categoryService.GetAllCategoriesAsync();
-            var users = _userManager.Users.Count(); // Note: This might need async/streaming if many users, but fine for now.
+            var users = _userManager.Users.Count(); 
 
             var model = new Models.DashboardViewModel
             {
@@ -87,23 +94,65 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateProduct(Product product, IFormFile? imageFile)
+        public async Task<IActionResult> CreateProduct(Product product, IFormFileCollection? images)
         {
-            // Remove validation on Category navigation property
             ModelState.Remove("Category");
+            ModelState.Remove("Images"); // Managed manually
+            ModelState.Remove("Sizes");  // Managed manually if needed, but usually bound
             
             if (ModelState.IsValid)
             {
-                if (imageFile != null)
-                {
-                    product.ImageUrl = await _cloudinaryService.UploadImageAsync(imageFile, "products");
-                }
+                // Sizes are bound automatically if form names are correct (Sizes[0].SizeName, etc)
+                // Images are passed separately
                 
-                await _productService.CreateProductAsync(product);
+                await _productService.CreateProductAsync(product, images);
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
             return View(product);
+        }
+
+        // --- Coupons ---
+        public async Task<IActionResult> ManageCoupons()
+        {
+            var coupons = await _couponService.GetAllCouponsAsync();
+            return View(coupons);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateCoupon()
+        {
+            ViewBag.Products = await _productService.GetAllProductsAsync();
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateCoupon(Coupon coupon)
+        {
+            ModelState.Remove("Product");
+            
+            if (ModelState.IsValid)
+            {
+                // Ensure date valid
+                if (coupon.EndDate < coupon.StartDate)
+                {
+                    ModelState.AddModelError("EndDate", "End date must be after start date.");
+                }
+                else
+                {
+                    await _couponService.CreateCouponAsync(coupon);
+                    return RedirectToAction(nameof(ManageCoupons));
+                }
+            }
+            ViewBag.Products = await _productService.GetAllProductsAsync();
+            return View(coupon);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteCoupon(int id)
+        {
+            await _couponService.DeleteCouponAsync(id);
+            return RedirectToAction(nameof(ManageCoupons));
         }
 
         // --- Orders ---
@@ -125,8 +174,6 @@ namespace EaglesTeam.Web.UI.Controllers
         // --- Users ---
         public async Task<IActionResult> ManageUsers()
         {
-            // Note: In a real app with many users, you'd use pagination.
-            // Converting to list for now.
             var users = _userManager.Users.ToList();
             return View(users);
         }
@@ -202,19 +249,16 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditProduct(Product product, IFormFile? imageFile)
+        public async Task<IActionResult> EditProduct(Product product, IFormFileCollection? images)
         {
-            // Remove validation on Category navigation property
+            // Remove validation on Category navigation property and Images
             ModelState.Remove("Category");
+            ModelState.Remove("Images");
 
             if (ModelState.IsValid)
             {
-                if (imageFile != null)
-                {
-                    product.ImageUrl = await _cloudinaryService.UploadImageAsync(imageFile, "products");
-                }
-                
-                await _productService.UpdateProductAsync(product);
+                // Update images and sizes via service
+                await _productService.UpdateProductAsync(product, images);
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();

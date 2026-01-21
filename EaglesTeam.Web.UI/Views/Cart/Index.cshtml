@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Cart";
-    var subtotal = Model.Sum(i => i.Quantity * i.Product.Price);
+    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? 0));
     var total = subtotal;
 }
 
@@ -45,9 +45,13 @@
                                 {
                                     <tr>
                                         <td class="product-thumbnail">
-                                            @if(!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                            @{
+                                                 var imgUrl = item.Product.Images?.FirstOrDefault()?.ImageUrl;
+                                                 var price = item.ProductSize?.Price ?? 0;
+                                            }
+                                            @if(!string.IsNullOrEmpty(imgUrl))
                                             {
-                                                <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="img-fluid">
+                                                <img src="@imgUrl" alt="@item.Product.Name" class="img-fluid">
                                             }
                                             else
                                             {
@@ -56,8 +60,12 @@
                                         </td>
                                         <td class="product-name">
                                             <h2 class="h5 text-black">@item.Product.Name</h2>
+                                            @if(item.ProductSize != null)
+                                            {
+                                                <small class="text-muted">Size: @item.ProductSize.SizeName</small>
+                                            }
                                         </td>
-                                        <td>@item.Product.Price.ToString("C")</td>
+                                        <td>@price.ToString("C")</td>
                                         <td>
                                             <div class="input-group mb-3 d-flex align-items-center quantity-container" style="max-width: 120px;">
                                                 <div class="input-group-prepend">
@@ -69,7 +77,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>@((item.Quantity * item.Product.Price).ToString("C"))</td>
+                                        <td>@((item.Quantity * price).ToString("C"))</td>
                                         <td>
                                             <form asp-action="Remove" method="post" style="display: inline;">
                                                 <input type="hidden" name="id" value="@item.Id" />

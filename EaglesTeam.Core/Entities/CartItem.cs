@@ -13,6 +13,11 @@ namespace EaglesTeam.Core.Entities
         public virtual Product Product { get; set; }
 
         public int Quantity { get; set; }
+        
+        public int? ProductSizeId { get; set; }
+        [ForeignKey("ProductSizeId")]
+        public virtual ProductSize? ProductSize { get; set; }
+
         public DateTime DateCreated { get; set; } = DateTime.Now;
     }
 }

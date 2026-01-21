@@ -18,11 +18,14 @@
                     <h6 class="my-0">@Model.Name</h6>
                     <small class="text-muted">Qty: 1</small>
                 </div>
-                <span class="text-muted">@Model.Price.ToString("C")</span>
+                @{
+                    var price = Model.Sizes?.FirstOrDefault()?.Price ?? 0;
+                }
+                <span class="text-muted">@price.ToString("C")</span>
             </li>
             <li class="list-group-item d-flex justify-content-between bg-light">
                 <span class="fw-bold">Total (EGP)</span>
-                <strong class="fw-bold">@Model.Price.ToString("C")</strong>
+                <strong class="fw-bold">@price.ToString("C")</strong>
             </li>
         </ul>
     </div>

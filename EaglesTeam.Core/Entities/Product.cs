@@ -8,9 +8,13 @@ namespace EaglesTeam.Core.Entities
         [Required]
         public string Name { get; set; }
         public string? Description { get; set; }
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal Price { get; set; }
-        public string? ImageUrl { get; set; }
+        // Removed single Price and ImageUrl in favor of ProductSize and ProductImage
+        //public decimal Price { get; set; }
+        //public string? ImageUrl { get; set; }
+
+        public virtual ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
+        public virtual ICollection<ProductSize> Sizes { get; set; } = new List<ProductSize>();
+
         public int Stock { get; set; }
 
         public int CategoryId { get; set; }

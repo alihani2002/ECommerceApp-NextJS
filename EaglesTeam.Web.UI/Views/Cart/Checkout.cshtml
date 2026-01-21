@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Checkout";
-    var subtotal = Model.Sum(i => i.Quantity * i.Product.Price);
+    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? 0));
     var total = subtotal;
 }
 
@@ -139,20 +139,57 @@
                                         @foreach (var item in Model)
                                         {
                                             <tr>
-                                                <td>@item.Product.Name <strong class="mx-2">x</strong> @item.Quantity</td>
-                                                <td>@((item.Quantity * item.Product.Price).ToString("C"))</td>
+                                                <td>@item.Product.Name <strong class="mx-2">x</strong> @item.Quantity (@(item.ProductSize?.SizeName ?? "Default"))</td>
+                                                <td>@((item.Quantity * (item.ProductSize?.Price ?? 0)).ToString("C"))</td>
                                             </tr>
                                         }
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Cart Subtotal</strong></td>
                                             <td class="text-black">@subtotal.ToString("C")</td>
                                         </tr>
-                                        <tr>
-                                            <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
-                                            <td class="text-black font-weight-bold"><strong>@total.ToString("C")</strong></td>
-                                        </tr>
+                                        
+                                        @if (ViewBag.DiscountAmount != null && (decimal)ViewBag.DiscountAmount > 0)
+                                        {
+                                            <tr class="text-success">
+                                                <td class="font-weight-bold">
+                                                    <strong>Discount (Coupon: @ViewBag.CouponCode)</strong>
+                                                    <button type="submit" asp-action="RemoveCoupon" formnovalidate class="btn btn-sm btn-link text-danger p-0 d-inline ml-2" style="font-size: 0.8em;">(Remove)</button>
+                                                </td>
+                                                <td class="font-weight-bold">-@(((decimal)ViewBag.DiscountAmount).ToString("C"))</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
+                                                <td class="text-black font-weight-bold"><strong>@((subtotal - (decimal)ViewBag.DiscountAmount).ToString("C"))</strong></td>
+                                            </tr>
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
+                                                <td class="text-black font-weight-bold"><strong>@total.ToString("C")</strong></td>
+                                            </tr>
+                                        }
                                     </tbody>
                                 </table>
+
+                                @if (ViewBag.DiscountAmount == null || (decimal)ViewBag.DiscountAmount == 0)
+                                {
+                                    <div class="mb-5">
+                                        <h3 class="h6 mb-3 text-black">Coupon Code</h3>
+                                        @if(TempData["CouponError"] != null)
+                                        {
+                                            <div class="alert alert-danger p-2 small">@TempData["CouponError"]</div>
+                                        }
+                                        @if(TempData["CouponSuccess"] != null)
+                                        {
+                                           <div class="alert alert-success p-2 small">@TempData["CouponSuccess"]</div>
+                                        }
+                                        <div class="d-flex">
+                                            <input type="text" name="code" class="form-control mr-2" placeholder="Coupon Code">
+                                            <button type="submit" asp-action="ApplyCoupon" formnovalidate class="btn btn-black btn-sm">Apply</button>
+                                        </div>
+                                    </div>
+                                }
 
                                 <div class="border p-3 mb-3">
                                     <h3 class="h6 mb-0"><a class="d-block" data-bs-toggle="collapse" href="#collapsecod" role="button" aria-expanded="true" aria-controls="collapsecod">Cash on Delivery</a></h3>

@@ -8,35 +8,97 @@
 <h2>Create Product</h2>
 
 <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-8">
         <form asp-action="CreateProduct" method="post" enctype="multipart/form-data">
             <div class="mb-3">
                 <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" />
+                <input asp-for="Name" class="form-control" required />
             </div>
             <div class="mb-3">
                 <label asp-for="Description" class="form-label"></label>
                 <textarea asp-for="Description" class="form-control"></textarea>
             </div>
-             <div class="mb-3">
-                <label asp-for="Price" class="form-label"></label>
-                <input asp-for="Price" class="form-control" type="number" step="0.01" />
-            </div>
             <div class="mb-3">
                 <label asp-for="Stock" class="form-label"></label>
-                <input asp-for="Stock" class="form-control" type="number" />
+                <input asp-for="Stock" class="form-control" type="number" required />
             </div>
             <div class="mb-3">
                 <label asp-for="CategoryId" class="form-label">Category</label>
-                <select asp-for="CategoryId" class="form-control" asp-items="@(new SelectList(categories, "Id", "Name"))">
+                <select asp-for="CategoryId" class="form-control" asp-items="@(new SelectList(categories, "Id", "Name"))" required>
                     <option value="">-- Select Category --</option>
                 </select>
             </div>
+            
             <div class="mb-3">
-                <label class="form-label">Image</label>
-                <input type="file" name="imageFile" class="form-control" />
+                <label class="form-label">Images (Select Multiple)</label>
+                <input type="file" name="images" class="form-control" multiple accept="image/*" />
+                <small class="text-muted">Allowed formats: JPG, PNG, WEBP. Max 2MB each.</small>
             </div>
-            <button type="submit" class="btn btn-primary">Create</button>
+
+            <hr />
+            <h4>Product Sizes & Prices</h4>
+            <div id="sizes-container">
+                <div class="row mb-2 size-row">
+                    <div class="col-md-5">
+                        <input type="text" name="Sizes[0].SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
+                    </div>
+                    <div class="col-md-5">
+                        <input type="number" name="Sizes[0].Price" class="form-control" placeholder="Price" step="0.01" required />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-danger remove-size" disabled>X</button>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-secondary mb-3" id="add-size">Add Another Size</button>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Create Product</button>
+                <a asp-action="ManageProducts" class="btn btn-secondary">Cancel</a>
+            </div>
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        let sizeIndex = 1;
+        document.getElementById('add-size').addEventListener('click', function() {
+            const container = document.getElementById('sizes-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'row mb-2 size-row';
+            newRow.innerHTML = `
+                <div class="col-md-5">
+                    <input type="text" name="Sizes[${sizeIndex}].SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
+                </div>
+                <div class="col-md-5">
+                    <input type="number" name="Sizes[${sizeIndex}].Price" class="form-control" placeholder="Price" step="0.01" required />
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-danger remove-size">X</button>
+                </div>
+            `;
+            container.appendChild(newRow);
+            sizeIndex++;
+        });
+
+        document.getElementById('sizes-container').addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-size')) {
+                e.target.closest('.size-row').remove();
+                // Optional: Re-index inputs to avoid gaps if server binder is strict (default binder handles gaps fine mostly, but lists can be tricky)
+                // For simplicity, MVC Standard model binder can handle non-sequential indices if we use a different binding strategy, 
+                // but usually sticking to sequential is safer. To be safe, we could re-index.
+                reIndexSizes();
+            }
+        });
+
+        function reIndexSizes() {
+            const rows = document.querySelectorAll('.size-row');
+            rows.forEach((row, index) => {
+                row.querySelector('input[name*=".SizeName"]').name = `Sizes[${index}].SizeName`;
+                row.querySelector('input[name*=".Price"]').name = `Sizes[${index}].Price`;
+            });
+            sizeIndex = rows.length;
+        }
+    </script>
+}

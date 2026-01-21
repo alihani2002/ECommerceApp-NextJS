@@ -13,13 +13,15 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IOrderService _orderService;
         private readonly IProductService _productService;
+        private readonly ICouponService _couponService;
 
-        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService)
+        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService, ICouponService couponService)
         {
             _cartService = cartService;
             _userManager = userManager;
             _orderService = orderService;
             _productService = productService;
+            _couponService = couponService;
         }
 
         private string? GetAuthenticatedUserId() => _userManager.GetUserId(User);
@@ -54,9 +56,10 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddToCart(int productId, int quantity = 1)
+        public async Task<IActionResult> AddToCart(int productId, int quantity = 1, int? productSizeId = null)
         {
-            await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity);
+            // Note: View needs to pass productSizeId if sizes are available
+            await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId);
             return RedirectToAction(nameof(Index));
         }
 
@@ -66,6 +69,36 @@ namespace EaglesTeam.Web.UI.Controllers
             await _cartService.RemoveFromCartAsync(id);
             return RedirectToAction(nameof(Index));
         }
+        
+        [HttpPost]
+        public async Task<IActionResult> ApplyCoupon(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                TempData["CouponError"] = "Please enter a coupon code.";
+                return RedirectToAction(nameof(Checkout));
+            }
+
+            var isValid = await _couponService.ValidateCouponAsync(code);
+            if (isValid)
+            {
+                Response.Cookies.Append("AppliedCoupon", code, new CookieOptions { Expires = DateTime.Now.AddHours(1), HttpOnly = true });
+                TempData["CouponSuccess"] = "Coupon applied successfully!";
+            }
+            else
+            {
+                TempData["CouponError"] = "Invalid or expired coupon code.";
+            }
+            return RedirectToAction(nameof(Checkout));
+        }
+
+        [HttpPost]
+        public IActionResult RemoveCoupon()
+        {
+            Response.Cookies.Delete("AppliedCoupon");
+            TempData["CouponSuccess"] = "Coupon removed.";
+            return RedirectToAction(nameof(Checkout));
+        }
 
         [HttpGet]
         public async Task<IActionResult> Checkout()
@@ -73,7 +106,44 @@ namespace EaglesTeam.Web.UI.Controllers
             var items = await _cartService.GetCartItemsAsync(GetCartIdentifier());
             if (!items.Any()) return RedirectToAction(nameof(Index));
             
-            return View(items); // Just show items and logic for address form
+            // Check for coupon
+            if (Request.Cookies.TryGetValue("AppliedCoupon", out string couponCode))
+            {
+                var coupon = await _couponService.GetCouponByCodeAsync(couponCode);
+                if (coupon != null && await _couponService.ValidateCouponAsync(couponCode))
+                {
+                    ViewBag.CouponCode = couponCode;
+                    ViewBag.CouponId = coupon.Id;
+                    
+                     // Calculate discount for display
+                    decimal totalAmount = items.Sum(i => (i.ProductSize?.Price ?? 0) * i.Quantity);
+                    decimal discount = 0;
+                    
+                    if (coupon.IsGlobal)
+                    {
+                        discount = coupon.Type == Core.Entities.DiscountType.Percentage ? totalAmount * (coupon.Value / 100) : coupon.Value;
+                    }
+                    else if (coupon.ProductId.HasValue)
+                    {
+                        var eligible = items.Where(i => i.ProductId == coupon.ProductId.Value);
+                        if (eligible.Any())
+                        {
+                             var eligibleAmount = eligible.Sum(i => (i.ProductSize?.Price ?? 0) * i.Quantity);
+                             discount = coupon.Type == Core.Entities.DiscountType.Percentage ? eligibleAmount * (coupon.Value / 100) : coupon.Value;
+                             if (discount > eligibleAmount) discount = eligibleAmount;
+                        }
+                    }
+                    if (discount > totalAmount) discount = totalAmount;
+                    ViewBag.DiscountAmount = discount;
+                }
+                else
+                {
+                    // Invalid, remove cookie
+                    Response.Cookies.Delete("AppliedCoupon");
+                }
+            }
+
+            return View(items); 
         }
 
         [HttpPost]
@@ -99,7 +169,14 @@ namespace EaglesTeam.Web.UI.Controllers
             try
             {
                 var userId = GetAuthenticatedUserId();
-                var order = await _orderService.CreateOrderAsync(GetCartIdentifier(), userId, address, phoneNumber);
+                
+                string? couponCode = null;
+                if (Request.Cookies.TryGetValue("AppliedCoupon", out string code))
+                {
+                    couponCode = code;
+                }
+
+                var order = await _orderService.CreateOrderAsync(GetCartIdentifier(), userId, address, phoneNumber, couponCode);
 
                 // Update order with additional fields
                 order.FirstName = FirstName;
@@ -113,6 +190,9 @@ namespace EaglesTeam.Web.UI.Controllers
                 order.OrderNotes = OrderNotes;
 
                 await _orderService.UpdateOrderAsync(order);
+
+                // Clear Coupon Cookie
+                Response.Cookies.Delete("AppliedCoupon");
 
                 if (userId == null)
                 {

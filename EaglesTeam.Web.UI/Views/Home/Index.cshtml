@@ -47,16 +47,20 @@
                 productIndex++;
                 <div class="col-12 col-md-4 col-lg-3 mb-5 mb-md-0">
                     <a class="product-item" asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">
-                        @if(!string.IsNullOrEmpty(product.ImageUrl))
+                        @{
+                            var imgUrl = product.Images?.FirstOrDefault()?.ImageUrl;
+                            var minPrice = product.Sizes?.Any() == true ? product.Sizes.Min(s => s.Price) : 0;
+                        }
+                        @if(!string.IsNullOrEmpty(imgUrl))
                         {
-                            <img src="@product.ImageUrl" class="img-fluid product-thumbnail">
+                            <img src="@imgUrl" class="img-fluid product-thumbnail">
                         }
                         else
                         {
                             <img src="~/assests/images/product-@(productIndex).png" class="img-fluid product-thumbnail">
                         }
                         <h3 class="product-title">@product.Name</h3>
-                        <strong class="product-price">@product.Price.ToString("C")</strong>
+                        <strong class="product-price">From @minPrice.ToString("C")</strong>
 
                         <span class="icon-cross">
                             <img src="~/assests/images/cross.svg" class="img-fluid">

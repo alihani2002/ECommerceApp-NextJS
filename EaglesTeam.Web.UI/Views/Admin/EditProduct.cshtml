@@ -8,50 +8,153 @@
 <h2>Edit Product</h2>
 
 <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-8">
         <form asp-action="EditProduct" method="post" enctype="multipart/form-data">
             <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="ImageUrl" />
-
+            
             <div class="mb-3">
                 <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" />
+                <input asp-for="Name" class="form-control" required />
             </div>
             <div class="mb-3">
                 <label asp-for="Description" class="form-label"></label>
                 <textarea asp-for="Description" class="form-control"></textarea>
             </div>
-             <div class="mb-3">
-                <label asp-for="Price" class="form-label"></label>
-                <input asp-for="Price" class="form-control" type="number" step="0.01" />
-            </div>
             <div class="mb-3">
                 <label asp-for="Stock" class="form-label"></label>
-                <input asp-for="Stock" class="form-control" type="number" />
+                <input asp-for="Stock" class="form-control" type="number" required />
             </div>
             <div class="mb-3">
                 <label asp-for="CategoryId" class="form-label">Category</label>
-                <select asp-for="CategoryId" class="form-control" asp-items="@(new SelectList(categories, "Id", "Name", Model.CategoryId))">
+                <select asp-for="CategoryId" class="form-control" asp-items="@(new SelectList(categories, "Id", "Name", Model.CategoryId))" required>
                     <option value="">-- Select Category --</option>
                 </select>
             </div>
 
-            @if(!string.IsNullOrEmpty(Model.ImageUrl))
-            {
-                <div class="mb-3">
-                    <label class="form-label">Current Image</label>
-                    <div class="mb-2">
-                        <img src="@Model.ImageUrl" style="max-height: 150px; border-radius: 5px;" />
-                    </div>
-                </div>
-            }
-
-            <div class="mb-3">
-                <label class="form-label">New Image (Optional)</label>
-                <input type="file" name="imageFile" class="form-control" />
+            <hr />
+            <h4>Images</h4>
+            <div class="mb-3 row">
+                @if (Model.Images != null && Model.Images.Any())
+                {
+                    foreach (var img in Model.Images)
+                    {
+                        <div class="col-md-3 mb-2 text-center">
+                            <img src="@img.ImageUrl" class="img-thumbnail" style="height: 100px;" />
+                            <!-- In a full edit, we might add a checkbox to delete specific images. 
+                                 For now, just display. To implement delete, we'd need a delete action or hidden field logic. -->
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No images uploaded.</p>
+                }
             </div>
-            <button type="submit" class="btn btn-primary">Save Changes</button>
-            <a asp-action="ManageProducts" class="btn btn-secondary">Cancel</a>
+            <div class="mb-3">
+                <label class="form-label">Add New Images</label>
+                <input type="file" name="images" class="form-control" multiple accept="image/*" />
+            </div>
+
+            <hr />
+            <h4>Product Sizes & Prices</h4>
+            <div id="sizes-container">
+                @if (Model.Sizes != null && Model.Sizes.Any())
+                {
+                    for (int i = 0; i < Model.Sizes.Count; i++)
+                    {
+                        var size = Model.Sizes.ElementAt(i);
+                        <div class="row mb-2 size-row">
+                            <input type="hidden" name="Sizes[@i].Id" value="@size.Id" /> <!-- Bind ID for update -->
+                            <input type="hidden" name="Sizes[@i].ProductId" value="@Model.Id" />
+                            <div class="col-md-5">
+                                <input type="text" name="Sizes[@i].SizeName" value="@size.SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
+                            </div>
+                            <div class="col-md-5">
+                                <input type="number" name="Sizes[@i].Price" value="@size.Price" class="form-control" placeholder="Price" step="0.01" required />
+                            </div>
+                            <div class="col-md-2">
+                                <!-- Deletion of existing sizes not implemented in this simple update. 
+                                     Usually requires marking as deleted or separate AJAX call. -->
+                            </div>
+                        </div>
+                    }
+                }
+                else 
+                {
+                     <div class="row mb-2 size-row">
+                        <div class="col-md-5">
+                            <input type="text" name="Sizes[0].SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
+                        </div>
+                        <div class="col-md-5">
+                            <input type="number" name="Sizes[0].Price" class="form-control" placeholder="Price" step="0.01" required />
+                        </div>
+                        <div class="col-md-2">
+                        </div>
+                    </div>
+                }
+            </div>
+            
+             <!-- Adding new sizes in Update requires careful index handling if we mix with existing.
+                  Usually simpler to just append. Model binder might get confused if indices overlap.
+                  Ideally, we use a separate list for "NewSizes" or ensuring indices continue.
+                  Let's use a JS script that counts existing rows. -->
+            
+            <button type="button" class="btn btn-secondary mb-3" id="add-size">Add Another Size</button>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a asp-action="ManageProducts" class="btn btn-secondary">Cancel</a>
+            </div>
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Count existing rows to start index correctly
+        let sizeIndex = document.querySelectorAll('.size-row').length;
+        
+        document.getElementById('add-size').addEventListener('click', function() {
+            const container = document.getElementById('sizes-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'row mb-2 size-row';
+            newRow.innerHTML = `
+                <div class="col-md-5">
+                    <input type="text" name="Sizes[${sizeIndex}].SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
+                </div>
+                <div class="col-md-5">
+                    <input type="number" name="Sizes[${sizeIndex}].Price" class="form-control" placeholder="Price" step="0.01" required />
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-danger remove-size">X</button>
+                </div>
+            `;
+            container.appendChild(newRow);
+            sizeIndex++;
+        });
+
+        document.getElementById('sizes-container').addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-size')) {
+                e.target.closest('.size-row').remove();
+                reIndexSizes();
+            }
+        });
+
+        function reIndexSizes() {
+            const rows = document.querySelectorAll('.size-row');
+            rows.forEach((row, index) => {
+                // Only re-index inputs that correspond to Sizes collection
+                const nameInput = row.querySelector('input[name*=".SizeName"]');
+                const priceInput = row.querySelector('input[name*=".Price"]');
+                const idInput = row.querySelector('input[name*=".Id"]');
+                const pIdInput = row.querySelector('input[name*=".ProductId"]');
+                
+                if (nameInput) nameInput.name = `Sizes[${index}].SizeName`;
+                if (priceInput) priceInput.name = `Sizes[${index}].Price`;
+                if (idInput) idInput.name = `Sizes[${index}].Id`;
+                if (pIdInput) pIdInput.name = `Sizes[${index}].ProductId`;
+            });
+            sizeIndex = rows.length;
+        }
+    </script>
+}

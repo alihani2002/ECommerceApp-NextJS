@@ -14,6 +14,7 @@ namespace EaglesTeam.Core.Entities
         public virtual Product Product { get; set; }
 
         public string ProductName { get; set; } // Snapshot
+        public string? SizeName { get; set; } // Snapshot
         [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; } // Snapshot
         public int Quantity { get; set; }

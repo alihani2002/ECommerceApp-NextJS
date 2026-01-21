@@ -1,0 +1,68 @@
+@model IEnumerable<EaglesTeam.Core.Entities.Coupon>
+
+@{
+    ViewData["Title"] = "Manage Coupons";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Manage Coupons</h2>
+    <a asp-action="CreateCoupon" class="btn btn-primary">Create New Coupon</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Discount</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Applicability</th>
+            <th>Duration</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Code</td>
+                <td>
+                    @if(item.Type == EaglesTeam.Core.Entities.DiscountType.Percentage)
+                    {
+                        <span>@item.Value%</span>
+                    }
+                    else
+                    {
+                        <span>$@item.Value</span>
+                    }
+                </td>
+                <td>@item.Type</td>
+                <td>
+                    @if (item.IsActive && item.EndDate > DateTime.UtcNow)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else if (!item.IsActive)
+                    {
+                        <span class="badge bg-secondary">Inactive</span>
+                    }
+                    else
+                    {
+                         <span class="badge bg-danger">Expired</span>
+                    }
+                </td>
+                <td>
+                    @(item.IsGlobal ? "Global" : (item.Product?.Name ?? "Product-Specific"))
+                </td>
+                <td>
+                    @item.StartDate.ToShortDateString() - @item.EndDate.ToShortDateString()
+                </td>
+                <td>
+                     <form asp-action="DeleteCoupon" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this coupon?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

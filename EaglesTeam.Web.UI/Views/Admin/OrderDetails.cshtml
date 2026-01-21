@@ -38,7 +38,13 @@
                                              <div class="avatar-sm bg-light rounded me-2 d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
                                                 <i class="bi bi-box-seam"></i>
                                             </div>
-                                            <span class="fw-bold">@item.ProductName</span>
+                                            <div>
+                                                <span class="fw-bold d-block">@item.ProductName</span>
+                                                @if(!string.IsNullOrEmpty(item.SizeName))
+                                                {
+                                                    <small class="text-muted">Size: @item.SizeName</small>
+                                                }
+                                            </div>
                                         </div>
                                     </td>
                                     <td class="align-middle text-center">@item.Quantity</td>
@@ -48,6 +54,13 @@
                             }
                         </tbody>
                         <tfoot>
+                            @if(Model.DiscountAmount > 0)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold text-success">Discount @(Model.Coupon != null ? $"({Model.Coupon.Code})" : ""):</td>
+                                    <td class="fw-bold fs-5 text-success">-@Model.DiscountAmount.ToString("C")</td>
+                                </tr>
+                            }
                             <tr>
                                 <td colspan="3" class="text-end fw-bold">Total Amount:</td>
                                 <td class="fw-bold fs-5 text-primary">@Model.TotalAmount.ToString("C")</td>

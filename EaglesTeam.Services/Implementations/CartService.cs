@@ -15,10 +15,10 @@ namespace EaglesTeam.Services.Implementations
             _context = context;
         }
 
-        public async Task AddToCartAsync(string userId, int productId, int quantity)
+        public async Task AddToCartAsync(string userId, int productId, int quantity, int? productSizeId = null)
         {
             var existingItem = await _context.CartItems
-                .FirstOrDefaultAsync(c => c.UserId == userId && c.ProductId == productId);
+                .FirstOrDefaultAsync(c => c.UserId == userId && c.ProductId == productId && c.ProductSizeId == productSizeId);
 
             if (existingItem != null)
             {
@@ -30,7 +30,8 @@ namespace EaglesTeam.Services.Implementations
                 {
                     UserId = userId,
                     ProductId = productId,
-                    Quantity = quantity
+                    Quantity = quantity,
+                    ProductSizeId = productSizeId
                 };
                 _context.CartItems.Add(cartItem);
             }
@@ -55,6 +56,7 @@ namespace EaglesTeam.Services.Implementations
             return await _context.CartItems
                 .Where(c => c.UserId == userId)
                 .Include(c => c.Product)
+                .Include(c => c.ProductSize)
                 .ToListAsync();
         }
 

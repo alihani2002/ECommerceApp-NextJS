@@ -10,6 +10,9 @@ namespace EaglesTeam.Core.Interfaces
         DbSet<CartItem> CartItems { get; }
         DbSet<Order> Orders { get; }
         DbSet<OrderItem> OrderItems { get; }
+        DbSet<ProductImage> ProductImages { get; }
+        DbSet<ProductSize> ProductSizes { get; }
+        DbSet<Coupon> Coupons { get; }
 
         int SaveChanges();
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

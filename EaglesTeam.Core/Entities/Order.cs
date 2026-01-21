@@ -23,6 +23,13 @@ namespace EaglesTeam.Core.Entities
         
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }
+
+        public int? CouponId { get; set; }
+        [ForeignKey("CouponId")]
+        public virtual Coupon? Coupon { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal DiscountAmount { get; set; }
         
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
 

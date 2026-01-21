@@ -5,6 +5,7 @@ using EaglesTeam.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using EaglesTeam.Core.Entities;
+using Hangfire;
 
 var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
@@ -14,6 +15,15 @@ builder.Services.AddRazorPages();
 // Register N-Tier Services
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplicationServices(builder.Configuration);
+
+// Hangfire
+builder.Services.AddHangfire(configuration => configuration
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddHangfireServer();
 
 //builder.Services.AddAuthentication()
 //    .AddGoogle(options =>
@@ -68,6 +78,12 @@ app.UseRequestLocalization(localizationOptions);
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseHangfireDashboard();
+RecurringJob.AddOrUpdate<EaglesTeam.Services.BackgroundJobs.CouponExpirationJob>(
+    "coupon-expiration",
+    job => job.ExecuteAsync(),
+    Cron.Hourly); // Run hourly or as needed
 
 app.MapStaticAssets();
 app.MapRazorPages();
