@@ -66,10 +66,11 @@
     </div>
 </div>
 
-@section Scripts {
+
     <script>
         const priceDisplay = document.getElementById('priceDisplay');
         const sizeInputs = document.querySelectorAll('input[name="productSizeId"]');
+        const addToCartForm = document.querySelector('form[action$="AddToCart"]');
         
         sizeInputs.forEach(input => {
             input.addEventListener('change', function() {
@@ -77,5 +78,19 @@
                 priceDisplay.textContent = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
             });
         });
+
+        if (addToCartForm) {
+            addToCartForm.addEventListener('submit', function(e) {
+                const sizes = document.querySelectorAll('input[name="productSizeId"]');
+                if (sizes.length > 0) {
+                    let selected = false;
+                    sizes.forEach(s => { if (s.checked) selected = true; });
+                    if (!selected) {
+                        e.preventDefault();
+                        alert('Please select a size before adding to cart.');
+                    }
+                }
+            });
+        }
     </script>
 }

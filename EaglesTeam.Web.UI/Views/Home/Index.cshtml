@@ -37,7 +37,7 @@
             </div> 
             <!-- End Column 1 -->
 
-            @{
+@*             @{
                 var allProducts = Model.SelectMany(c => c.Products ?? new List<EaglesTeam.Core.Entities.Product>()).Take(3).ToList();
                 int productIndex = 0;
             }
@@ -67,15 +67,46 @@
                         </span>
                     </a>
                 </div>
-            }
+            } *@
 
         </div>
     </div>
 </div>
 <!-- End Product Section -->
-
+<!-- Start Browse Categories Section -->
+<div class="product-section pt-0">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-md-12">
+                <h2 class="section-title">Browse Categories</h2>
+            </div>
+        </div>
+        <div class="row">
+            @foreach (var category in Model)
+            {
+                <div class="col-12 col-md-4 col-lg-3 mb-5">
+                    <a class="product-item" asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id">
+                        @if (!string.IsNullOrEmpty(category.ImageUrl))
+                        {
+                            <img src="@category.ImageUrl" class="img-fluid product-thumbnail" style="height: 200px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <div class="product-thumbnail bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-tags fs-1 text-muted"></i>
+                            </div>
+                        }
+                        <h3 class="product-title">@category.Name</h3>
+                        <strong class="product-price">@(category.Products?.Count() ?? 0) Products</strong>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<!-- End Browse Categories Section -->
 <!-- Start Why Choose Us Section -->
-<div class="why-choose-section">
+@* <div class="why-choose-section">
     <div class="container">
         <div class="row justify-content-between">
             <div class="col-lg-6">
@@ -85,9 +116,7 @@
                 <div class="row my-5">
                     <div class="col-6 col-md-6">
                         <div class="feature">
-                            <div class="icon">
-                                <img src="~/assests/images/truck.svg" alt="Image" class="imf-fluid">
-                            </div>
+
                             <h3>Fast &amp; Free Shipping</h3>
                             <p>Free delivery on orders over $50. Quick and reliable shipping to your doorstep.</p>
                         </div>
@@ -134,38 +163,6 @@
 
         </div>
     </div>
-</div>
+</div> *@
 <!-- End Why Choose Us Section -->
 
-<!-- Start Browse Categories Section -->
-<div class="product-section pt-0">
-    <div class="container">
-        <div class="row mb-5">
-            <div class="col-md-12">
-                <h2 class="section-title">Browse Categories</h2>
-            </div>
-        </div>
-        <div class="row">
-            @foreach(var category in Model)
-            {
-                <div class="col-12 col-md-4 col-lg-3 mb-5">
-                    <a class="product-item" asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id">
-                        @if(!string.IsNullOrEmpty(category.ImageUrl))
-                        {
-                            <img src="@category.ImageUrl" class="img-fluid product-thumbnail" style="height: 200px; object-fit: cover;">
-                        }
-                        else
-                        {
-                            <div class="product-thumbnail bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
-                                <i class="bi bi-tags fs-1 text-muted"></i>
-                            </div>
-                        }
-                        <h3 class="product-title">@category.Name</h3>
-                        <strong class="product-price">@(category.Products?.Count() ?? 0) Products</strong>
-                    </a>
-                </div>
-            }
-        </div>
-    </div>
-</div>
-<!-- End Browse Categories Section -->

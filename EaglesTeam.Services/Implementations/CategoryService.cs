@@ -39,7 +39,10 @@ namespace EaglesTeam.Services.Implementations
 
         public async Task<IEnumerable<Category>> GetAllCategoriesAsync()
         {
-            return await _context.Categories.Include(c => c.Products).ToListAsync();
+            return await _context.Categories
+                .Include(c => c.Products).ThenInclude(p => p.Images)
+                .Include(c => c.Products).ThenInclude(p => p.Sizes)
+                .ToListAsync();
         }
 
         public async Task<Category?> GetCategoryByIdAsync(int id)

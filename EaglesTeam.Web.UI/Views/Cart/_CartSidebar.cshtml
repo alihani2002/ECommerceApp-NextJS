@@ -1,0 +1,57 @@
+@model IEnumerable<EaglesTeam.Core.Entities.CartItem>
+
+@{
+    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? 0));
+}
+
+<div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="cartSidebarLabel">Your Cart (@Model.Sum(i => i.Quantity))</h5>
+    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+</div>
+<div class="offcanvas-body d-flex flex-column">
+    @if (Model.Any())
+    {
+        <div class="cart-items flex-grow-1 overflow-auto">
+            @foreach (var item in Model)
+            {
+                <div class="cart-item d-flex align-items-center mb-3">
+                    <div class="cart-item-image me-3" style="width: 60px;">
+                        @{
+                            var imgUrl = item.Product.Images?.FirstOrDefault()?.ImageUrl;
+                             if(string.IsNullOrEmpty(imgUrl)) imgUrl = "/assests/images/logo.png";
+                        }
+                        <img src="@imgUrl" alt="@item.Product.Name" class="img-fluid rounded">
+                    </div>
+                    <div class="cart-item-details flex-grow-1">
+                        <h6 class="mb-0">@item.Product.Name</h6>
+                        @if (item.ProductSize != null)
+                        {
+                            <small class="text-muted">Size: @item.ProductSize.SizeName</small><br/>
+                        }
+                        <small class="text-muted">@item.Quantity x @((item.ProductSize?.Price ?? 0).ToString("C"))</small>
+                    </div>
+                    <form asp-action="Remove" method="post" style="display: inline;">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-black btn-sm">X</button>
+                    </form>
+                </div>
+            }
+        </div>
+        <div class="cart-footer mt-auto pt-3 border-top">
+            <div class="d-flex justify-content-between mb-3">
+                <strong>Subtotal:</strong>
+                <strong>@subtotal.ToString("C")</strong>
+            </div>
+            <a asp-controller="Cart" asp-action="Checkout" class="btn btn-primary btn-block w-100">Checkout</a>
+            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary btn-block w-100 mt-2">View Cart</a>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-cart display-4 text-muted"></i>
+            <p class="mt-3">Your cart is empty.</p>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas">Start Shopping</button>
+        </div>
+    }
+</div>

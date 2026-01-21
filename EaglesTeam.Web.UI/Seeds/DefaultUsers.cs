@@ -10,8 +10,8 @@ namespace EaglesTeam.Web.UI.Seeds
         {
             var adminUser = new ApplicationUser
             {
-                UserName = "admin@eaglesteam.com",
-                Email = "admin@eaglesteam.com",
+                UserName = "admin@gmail.com",
+                Email = "admin@gmail.com",
                 FirstName = "Admin",
                 LastName = "User",
                 EmailConfirmed = true,

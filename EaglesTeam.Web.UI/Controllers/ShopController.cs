@@ -52,12 +52,9 @@ namespace EaglesTeam.Web.UI.Controllers
             return View(product);
         }
 
-        public async Task<IActionResult> Category(int id)
+        public IActionResult Category(int id)
         {
-            var products = await _productService.GetProductsByCategoryAsync(id);
-            var category = await _categoryService.GetCategoryByIdAsync(id);
-            ViewBag.CategoryName = category?.Name;
-            return View("Index", products);
+            return RedirectToAction("Index", new { categoryIds = id });
         }
     }
 }

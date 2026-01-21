@@ -56,10 +56,17 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddToCart(int productId, int quantity = 1, int? productSizeId = null)
+        public async Task<IActionResult> AddToCart(int productId, int quantity = 1, int? productSizeId = null, string? returnUrl = null)
         {
             // Note: View needs to pass productSizeId if sizes are available
             await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId);
+            
+            TempData["ShowCartSidebar"] = true;
+
+            if (!string.IsNullOrEmpty(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
             return RedirectToAction(nameof(Index));
         }
 
@@ -68,6 +75,34 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             await _cartService.RemoveFromCartAsync(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetCartPartial()
+        {
+            var items = await _cartService.GetCartItemsAsync(GetCartIdentifier());
+            return PartialView("_CartSidebar", items);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddToCartJson(int productId, int quantity = 1, int? productSizeId = null)
+        {
+            try
+            {
+                await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+        
+        [HttpPost]
+        public async Task<IActionResult> RemoveJson(int id)
+        {
+            await _cartService.RemoveFromCartAsync(id);
+            return Json(new { success = true });
         }
         
         [HttpPost]
