@@ -3,6 +3,8 @@ using EaglesTeam.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using EaglesTeam.Web.UI.Hubs;
 
 namespace EaglesTeam.Web.UI.Controllers
 {
@@ -17,6 +19,7 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly ICloudinaryService _cloudinaryService;
         private readonly ICouponService _couponService;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHubContext<OrderHub> _hubContext;
 
         public AdminController(
             ICategoryService categoryService, 
@@ -24,7 +27,8 @@ namespace EaglesTeam.Web.UI.Controllers
             IOrderService orderService, 
             ICloudinaryService cloudinaryService,
             ICouponService couponService,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            IHubContext<OrderHub> hubContext)
         {
             _categoryService = categoryService;
             _productService = productService;
@@ -32,6 +36,7 @@ namespace EaglesTeam.Web.UI.Controllers
             _cloudinaryService = cloudinaryService;
             _couponService = couponService;
             _userManager = userManager;
+            _hubContext = hubContext;
         }
 
         public async Task<IActionResult> Index()
@@ -47,7 +52,8 @@ namespace EaglesTeam.Web.UI.Controllers
                 TotalProducts = products.Count(),
                 TotalCategories = categories.Count(),
                 TotalUsers = users,
-                RecentOrders = orders.OrderByDescending(o => o.OrderDate).Take(10)
+                RecentOrders = orders.OrderByDescending(o => o.OrderDate).Take(10),
+                ActiveOrders = orders.Where(o => o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled).OrderByDescending(o => o.OrderDate)
             };
 
             return View(model);
@@ -164,11 +170,35 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
 
-        [HttpPost]
         public async Task<IActionResult> MarkAsSeen(int id, DateTime estimatedDeliveryTime)
         {
             await _orderService.MarkOrderAsSeenAsync(id, estimatedDeliveryTime);
             return RedirectToAction(nameof(OrderDetails), new { id });
+        }
+
+        public async Task<IActionResult> ManageOrders()
+        {
+            var orders = await _orderService.GetAllOrdersAsync();
+            var activeOrders = orders.Where(o => o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled);
+            return View(activeOrders);
+        }
+
+        public async Task<IActionResult> FinishedOrders()
+        {
+            var orders = await _orderService.GetAllOrdersAsync();
+            var finishedOrders = orders.Where(o => o.Status == OrderStatus.Delivered || o.Status == OrderStatus.Cancelled);
+            return View(finishedOrders);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ConfirmOrder(int id)
+        {
+            await _orderService.ConfirmOrderAsync(id);
+            
+            // Notify Hub
+            await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Delivered");
+
+            return RedirectToAction(nameof(ManageOrders));
         }
 
         // --- Users ---

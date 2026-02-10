@@ -83,12 +83,13 @@
 </div>
 
 <div class="card border-0 shadow-sm">
-    <div class="card-header bg-transparent border-0 py-3">
-        <h5 class="mb-0 fw-bold">Recent Orders</h5>
+    <div class="card-header bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">Active Orders</h5>
+        <div id="signalrStatus" class="badge bg-secondary fs-6">Connecting...</div>
     </div>
     <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle">
+        <div class="table-responsive p-3">
+            <table class="table table-hover mb-0 align-middle" id="ordersTable">
                 <thead class="bg-light">
                     <tr>
                         <th class="ps-4">ID</th>
@@ -100,10 +101,10 @@
                         <th>Action</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @foreach (var order in Model.RecentOrders)
+                <tbody id="ordersTableBody">
+                    @foreach (var order in Model.ActiveOrders)
                     {
-                        <tr>
+                        <tr id="order-@order.Id">
                             <td class="ps-4">#@order.Id</td>
                             <td>
                                 <div class="d-flex align-items-center">
@@ -112,14 +113,16 @@
                                             @(order.User != null ? order.User.UserName.Substring(0, 1).ToUpper() : "G")
                                         </span>
                                     </div>
-                                    <span>@(order.User != null ? order.User.UserName : "Guest")</span>
+                                    <div>
+                                        <div>@(order.FirstName) @(order.LastName)</div>
+                                        <small class="text-muted">@order.RequiredPhoneNumber</small>
+                                    </div>
                                 </div>
                             </td>
-                            <td>@order.OrderDate.ToString("MMM dd, yyyy")</td>
-                            <td>@order.TotalAmount.ToString("C")</td>
+                            <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="fw-bold">@order.TotalAmount.ToString("C")</td>
                             <td>
-                                <span class="badge @(order.Status == EaglesTeam.Core.Entities.OrderStatus.Delivered ? "bg-success" : 
-                                                    order.Status == EaglesTeam.Core.Entities.OrderStatus.Cancelled ? "bg-danger" : "bg-warning")">
+                                <span class="badge @(order.Status == EaglesTeam.Core.Entities.OrderStatus.Pending ? "bg-warning" : "bg-info")">
                                     @order.Status
                                 </span>
                             </td>
@@ -134,9 +137,19 @@
                                 }
                             </td>
                             <td>
-                                <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-outline-dark">
-                                    <i class="bi bi-eye"></i> Details
-                                </a>
+                                <div class="btn-group">
+                                    <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-outline-dark">
+                                        <i class="bi bi-eye"></i> Details
+                                    </a>
+                                    @if(order.Status != EaglesTeam.Core.Entities.OrderStatus.Delivered && order.Status != EaglesTeam.Core.Entities.OrderStatus.Cancelled)
+                                    {
+                                        <form asp-action="ConfirmOrder" asp-route-id="@order.Id" method="post" class="d-inline ms-1">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-check-circle"></i> Confirm
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
                             </td>
                         </tr>
                     }
@@ -145,3 +158,74 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Initialize DataTable
+            $('#ordersTable').DataTable({
+                "order": [[2, "desc"]],
+                "language": {
+                    "emptyTable": "No active orders found"
+                }
+            });
+
+            // SignalR Connection
+            // SignalR Connection update UI
+            const statusBadge = document.getElementById("signalrStatus");
+            const updateStatus = (status, color) => {
+                if(statusBadge) {
+                    statusBadge.innerText = status;
+                    statusBadge.className = "badge bg-" + color + " fs-6";
+                }
+                console.log("SignalR Status: " + status);
+            };
+
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/orderHub")
+                .withAutomaticReconnect()
+                .build();
+
+            updateStatus("Connecting...", "warning");
+
+            connection.on("ReceiveNewOrder", function (orderId) {
+                console.log("New order received: " + orderId);
+                // Play sound
+                try {
+                    const audio = new Audio('/lib/notifications/order.mp3'); // Assuming file exists or fails silently
+                    audio.play().catch(e => console.log("Audio play failed"));
+                } catch (e) {}
+                
+                // Show toast or alert?
+                // For now, reload
+                location.reload();
+            });
+
+            connection.on("ReceiveStatusUpdate", function (orderId, status) {
+                 location.reload();
+            });
+
+            connection.start()
+                .then(function () {
+                    updateStatus("Connected", "success");
+                })
+                .catch(function (err) {
+                    updateStatus("Disconnected", "danger");
+                    console.error("SignalR Connection Error: " + err.toString());
+                });
+                
+             connection.onreconnecting(error => {
+                updateStatus("Reconnecting...", "warning");
+            });
+            
+            connection.onreconnected(connectionId => {
+                updateStatus("Connected", "success");
+            });
+            
+            connection.onclose(error => {
+                updateStatus("Disconnected", "danger");
+            });
+        });
+    </script>
+}

@@ -9,5 +9,6 @@ namespace EaglesTeam.Web.UI.Models
         public int TotalCategories { get; set; }
         public int TotalUsers { get; set; }
         public IEnumerable<Order> RecentOrders { get; set; } = new List<Order>();
+        public IEnumerable<Order> ActiveOrders { get; set; } = new List<Order>();
     }
 }

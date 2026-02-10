@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>New Order Notification</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 20px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px solid #1F3327; padding-bottom: 20px; margin-bottom: 20px; }
+        .header h1 { color: #1F3327; margin: 0; }
+        .order-info { background: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .order-info p { margin: 5px 0; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #1F3327; color: #fff; }
+        .total { text-align: right; font-size: 1.2rem; font-weight: bold; color: #1F3327; margin-top: 20px; border-top: 2px solid #eee; padding-top: 10px; }
+        .btn { display: inline-block; padding: 12px 24px; background-color: #1F3327; color: #fff; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 20px; }
+        .footer { text-align: center; font-size: 0.8em; color: #888; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>New Order Received!</h1>
+            <p>A new order has been placed on the website.</p>
+        </div>
+
+        <div class="order-info">
+            <p><strong>Order ID:</strong> #{{OrderId}}</p>
+            <p><strong>Customer:</strong> {{CustomerName}}</p>
+            <p><strong>Phone:</strong> {{PhoneNumber}}</p>
+            <p><strong>Address:</strong> {{Address}}</p>
+            <p><strong>Date:</strong> {{OrderDate}}</p>
+        </div>
+
+        <h3>Order Items</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{OrderItems}}
+            </tbody>
+        </table>
+
+        <div class="total">
+            Total Amount: {{TotalAmount}}
+        </div>
+
+        <div style="text-align: center;">
+            <a href="{{AdminLink}}" class="btn">View Order in Admin Panel</a>
+        </div>
+
+        <div class="footer">
+            <p>This is an automated notification from EaglesTeam E-Commerce.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -12,8 +12,10 @@ namespace EaglesTeam.Services
             // Options
             services.Configure<MailjetSettings>(configuration.GetSection("MailjetSettings"));
             services.Configure<CloudinarySettings>(configuration.GetSection("CloudinarySettings"));
+            services.Configure<TelegramSettings>(configuration.GetSection("TelegramSettings"));
 
             // Services
+            services.AddHttpClient<ITelegramService, TelegramNotificationService>();
             services.AddScoped<IEmailService, MailjetService>();
             services.AddScoped<ICloudinaryService, CloudinaryService>(); 
             services.AddScoped<ICategoryService, CategoryService>();

@@ -6,7 +6,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - EaglesTeam</title>
+    <title>@ViewData["Title"] - Attiika</title>
     <link rel="icon" type="image/png" href="~/assests/images/logo.png" />
     <!-- Furni CSS -->
     <link rel="stylesheet" href="~/assests/css/bootstrap.min.css" />
@@ -24,10 +24,10 @@
     </div>
 
     <!-- Start Header/Navigation -->
-    <nav class="custom-navbar navbar navbar navbar-expand-md navbar-dark" style="background-color: #1F3327 !important;" aria-label="EaglesTeam navigation bar">
+    <nav class="custom-navbar navbar navbar navbar-expand-md navbar-dark" style="background-color: #1F3327 !important;" aria-label="Attiika navigation bar">
         <div class="container">
             <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                <img src="~/assests/images/logo.png" alt="EaglesTeam" style="height: 60px;">
+                <img src="~/assests/images/logo.png" alt="Attiika" style="height: 60px;">
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsEagles" aria-controls="navbarsEagles" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,16 +116,14 @@
                     <p class="mb-4">@Localizer["Premium E-Commerce Experience. Quality products delivered to your doorstep."]</p>
 
                     <ul class="list-unstyled custom-social">
-                        <li><a href="#"><span class="fa fa-brands fa-facebook-f"></span></a></li>
-                        <li><a href="#"><span class="fa fa-brands fa-twitter"></span></a></li>
-                        <li><a href="#"><span class="fa fa-brands fa-instagram"></span></a></li>
-                        <li><a href="#"><span class="fa fa-brands fa-linkedin"></span></a></li>
+@*                         <li><a href="#"><span class="fa fa-brands fa-facebook-f"></span></a></li>
+ *@                        <li><a href="#https://www.instagram.com/attiika.co?igsh=eW1xang0amQ1aXk0&utm_source=qr"><span class="fa fa-brands fa-instagram"></span></a></li>
                     </ul>
                 </div>
 
-                <div class="col-lg-8">
+                <div class="col-lg-4">
                     <div class="row links-wrap">
-                        <div class="col-6 col-sm-6 col-md-3">
+                        <div class="col-6">
                             <ul class="list-unstyled">
                                 <li><a asp-controller="Home" asp-action="Index">@Localizer["Home"]</a></li>
                                 <li><a asp-controller="Shop" asp-action="Index">@Localizer["Shop"]</a></li>
@@ -133,20 +131,31 @@
                             </ul>
                         </div>
 
-                        <div class="col-6 col-sm-6 col-md-3">
+                        <div class="col-6">
                             <ul class="list-unstyled">
                                 <li><a href="#">@Localizer["Support"]</a></li>
                                 <li><a href="#">@Localizer["FAQ"]</a></li>
-                            </ul>
-                        </div>
-
-                        <div class="col-6 col-sm-6 col-md-3">
-                            <ul class="list-unstyled">
                                 <li><a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy Policy"]</a></li>
-                                <li><a href="#">@Localizer["Terms of Service"]</a></li>
                             </ul>
                         </div>
                     </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <h4>@Localizer["Need a Website Like This?"]</h4>
+                    <p>@Localizer["Transform your business into a professional online store or custom web platform with modern design and powerful features."]</p>
+                    <p>
+                        <strong>ALDevs Software Solutions</strong><br>
+                        <strong>@Localizer["Phone"]:</strong> +20 10 21551737<br>
+                        <strong>WhatsApp:</strong>
+                        <a href="https://wa.me/201021551737" target="_blank" class="ms-1">
+                            <i class="bi bi-whatsapp" style="color:#25D366; font-size:18px;"></i>
+                            @Localizer["Chat with us"]
+                        </a><br>
+                        <strong>@Localizer["Email"]:</strong> aldevssoft@@gmail.com<br>
+                        <strong>@Localizer["Company Site"]:</strong>
+                        <a href="https://aldevs.tryasp.net/" target="_blank">aldevs.tryasp.net</a>
+                    </p>
                 </div>
 
             </div>
@@ -162,6 +171,11 @@
                             <li class="me-4"><a href="#">@Localizer["Terms & Conditions"]</a></li>
                             <li><a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy Policy"]</a></li>
                         </ul>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 text-center pb-3">
+                        <p class="mb-0">Designed & Developed by <a href="https://aldevs.tryasp.net/" target="_blank">ALDevs Software Solutions</a></p>
                     </div>
                 </div>
             </div>

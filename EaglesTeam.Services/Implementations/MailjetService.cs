@@ -41,7 +41,13 @@ namespace EaglesTeam.Services.Implementations
                 }
             });
 
-            await client.PostAsync(request);
+            var response = await client.PostAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                 string errorInfo = response.GetData().ToString();
+                 // Throwing exception so it can be caught in Controller/Service
+                 throw new Exception($"Email send failed with status code {response.StatusCode}. Info: {errorInfo}");
+            }
         }
     }
 }

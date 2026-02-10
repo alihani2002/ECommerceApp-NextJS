@@ -11,5 +11,6 @@ namespace EaglesTeam.Services.Interfaces
         Task<Order?> GetOrderByIdAsync(int id);
         Task MarkOrderAsSeenAsync(int orderId, DateTime estimatedDeliveryTime);
         Task UpdateOrderAsync(Order order);
+        Task ConfirmOrderAsync(int orderId);
     }
 }

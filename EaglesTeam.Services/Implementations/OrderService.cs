@@ -2,17 +2,27 @@ using EaglesTeam.Core.Entities;
 using EaglesTeam.Core.Interfaces;
 
 using EaglesTeam.Services.Interfaces;
+using EaglesTeam.Services.DTOs;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace EaglesTeam.Services.Implementations
 {
     public class OrderService : IOrderService
     {
         private readonly IApplicationDbContext _context;
+        private readonly IEmailService _emailService;
+        private readonly SmtpSettings _smtpSettings;
+        private readonly Microsoft.AspNetCore.Hosting.IWebHostEnvironment _env;
+        private readonly ITelegramService _telegramService;
 
-        public OrderService(IApplicationDbContext context)
+        public OrderService(IApplicationDbContext context, IEmailService emailService, IOptions<SmtpSettings> smtpSettings, Microsoft.AspNetCore.Hosting.IWebHostEnvironment env, ITelegramService telegramService)
         {
             _context = context;
+            _emailService = emailService;
+            _smtpSettings = smtpSettings.Value;
+            _env = env;
+            _telegramService = telegramService;
         }
 
         public async Task<Order> CreateOrderAsync(string cartIdentifier, string? userId, string address, string phoneNumber, string? couponCode = null)
@@ -122,10 +132,69 @@ namespace EaglesTeam.Services.Implementations
                 _context.OrderItems.Add(orderItem);
             }
 
-            // Clear Cart
-            _context.CartItems.RemoveRange(cartItems);
-
             await _context.SaveChangesAsync();
+
+            // Notify Admin via Email
+            // Notify Admin via Email
+            if (!string.IsNullOrEmpty(_smtpSettings.AdminEmail))
+            {
+                var subject = $"New Order Placed: #{order.Id}";
+                
+                var itemsRows = "";
+                foreach(var item in cartItems)
+                {
+                    itemsRows += $"<tr><td>{item.Product.Name} {(item.ProductSize != null ? $"({item.ProductSize.SizeName})" : "")}</td><td>{item.Quantity}</td><td>{(item.ProductSize?.Price ?? 0):C}</td></tr>";
+                }
+
+                var templatePath = System.IO.Path.Combine(_env.WebRootPath, "templates", "OrderNotification.html");
+                var body = "";
+                
+                if (System.IO.File.Exists(templatePath))
+                {
+                    body = await System.IO.File.ReadAllTextAsync(templatePath);
+                    body = body.Replace("{{OrderId}}", order.Id.ToString())
+                               .Replace("{{CustomerName}}", $"{order.FirstName} {order.LastName}")
+                               .Replace("{{PhoneNumber}}", order.RequiredPhoneNumber)
+                               .Replace("{{Address}}", order.RequiredAddress)
+                               .Replace("{{OrderDate}}", order.OrderDate.ToString("g"))
+                               .Replace("{{OrderItems}}", itemsRows)
+                               .Replace("{{TotalAmount}}", order.TotalAmount.ToString("C"))
+                               .Replace("{{AdminLink}}", $"https://eaglesteam.com/Admin/OrderDetails/{order.Id}");
+                }
+                else
+                {
+                    // Fallback if template missing
+                    body = $"New Order #{order.Id}. Total: {order.TotalAmount:C}";
+                }
+                
+                await _emailService.SendAsync(_smtpSettings.AdminEmail, subject, body);
+            }
+
+            // Notify Admin via Telegram
+            try
+            {
+                var telegramMessage = $"<b>New Order #{order.Id}</b>\n\n"
+                    + $"<b>Customer:</b> {order.FirstName} {order.LastName}\n"
+                    + $"<b>Phone:</b> {order.RequiredPhoneNumber}\n"
+                    + $"<b>Address:</b> {order.RequiredAddress}\n"
+                    + $"<b>Date:</b> {order.OrderDate:g}\n\n"
+                    + $"<b>Items:</b>\n";
+
+                foreach (var item in cartItems)
+                {
+                    var sizeName = item.ProductSize != null ? $" ({item.ProductSize.SizeName})" : "";
+                    var price = item.ProductSize?.Price ?? 0;
+                    telegramMessage += $"  - {item.Product.Name}{sizeName} x{item.Quantity} = {price * item.Quantity:C}\n";
+                }
+
+                if (discount > 0)
+                    telegramMessage += $"\n<b>Discount:</b> -{discount:C}";
+
+                telegramMessage += $"\n<b>Total:</b> {order.TotalAmount:C}";
+
+                await _telegramService.SendMessageAsync(telegramMessage);
+            }
+            catch { }
 
             return order;
         }
@@ -177,6 +246,53 @@ namespace EaglesTeam.Services.Implementations
 
             await _context.SaveChangesAsync();
 
+            // Notify Admin via Email
+            // Notify Admin via Email
+            if (!string.IsNullOrEmpty(_smtpSettings.AdminEmail))
+            {
+                var subject = $"New Order Placed: #{order.Id} (Buy Now)";
+
+                var itemsRows = $"<tr><td>{product.Name} {(size != null ? $"({size.SizeName})" : "")}</td><td>{quantity}</td><td>{price:C}</td></tr>";
+
+                var templatePath = System.IO.Path.Combine(_env.WebRootPath, "templates", "OrderNotification.html");
+                var body = "";
+
+                if (System.IO.File.Exists(templatePath))
+                {
+                    body = await System.IO.File.ReadAllTextAsync(templatePath);
+                    body = body.Replace("{{OrderId}}", order.Id.ToString())
+                               .Replace("{{CustomerName}}", $"{order.FirstName} {order.LastName}")
+                               .Replace("{{PhoneNumber}}", order.RequiredPhoneNumber)
+                               .Replace("{{Address}}", order.RequiredAddress)
+                               .Replace("{{OrderDate}}", order.OrderDate.ToString("g"))
+                               .Replace("{{OrderItems}}", itemsRows)
+                               .Replace("{{TotalAmount}}", order.TotalAmount.ToString("C"))
+                               .Replace("{{AdminLink}}", $"https://eaglesteam.com/Admin/OrderDetails/{order.Id}");
+                }
+                else
+                {
+                     body = $"New Order #{order.Id}. Total: {order.TotalAmount:C}";
+                }
+
+                await _emailService.SendAsync(_smtpSettings.AdminEmail, subject, body);
+            }
+
+            // Notify Admin via Telegram
+            try
+            {
+                var sizeName = size != null ? $" ({size.SizeName})" : "";
+                var telegramMessage = $"<b>New Order #{order.Id} (Buy Now)</b>\n\n"
+                    + $"<b>Phone:</b> {order.RequiredPhoneNumber}\n"
+                    + $"<b>Address:</b> {order.RequiredAddress}\n"
+                    + $"<b>Date:</b> {order.OrderDate:g}\n\n"
+                    + $"<b>Items:</b>\n"
+                    + $"  - {product.Name}{sizeName} x{quantity} = {price * quantity:C}\n\n"
+                    + $"<b>Total:</b> {order.TotalAmount:C}";
+
+                await _telegramService.SendMessageAsync(telegramMessage);
+            }
+            catch { }
+
             return order;
         }
 
@@ -226,6 +342,16 @@ namespace EaglesTeam.Services.Implementations
         {
             _context.Orders.Update(order);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task ConfirmOrderAsync(int orderId)
+        {
+            var order = await _context.Orders.FindAsync(orderId);
+            if (order != null)
+            {
+                order.Status = OrderStatus.Delivered;
+                await _context.SaveChangesAsync();
+            }
         }
     }
 }

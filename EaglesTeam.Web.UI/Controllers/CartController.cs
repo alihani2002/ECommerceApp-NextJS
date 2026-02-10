@@ -1,8 +1,10 @@
 using EaglesTeam.Core.Entities;
 using EaglesTeam.Services.Interfaces;
+using EaglesTeam.Web.UI.Hubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace EaglesTeam.Web.UI.Controllers
 {
@@ -14,14 +16,16 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly IOrderService _orderService;
         private readonly IProductService _productService;
         private readonly ICouponService _couponService;
+        private readonly IHubContext<OrderHub> _hubContext;
 
-        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService, ICouponService couponService)
+        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService, ICouponService couponService, IHubContext<OrderHub> hubContext)
         {
             _cartService = cartService;
             _userManager = userManager;
             _orderService = orderService;
             _productService = productService;
             _couponService = couponService;
+            _hubContext = hubContext;
         }
 
         private string? GetAuthenticatedUserId() => _userManager.GetUserId(User);
@@ -226,14 +230,13 @@ namespace EaglesTeam.Web.UI.Controllers
 
                 await _orderService.UpdateOrderAsync(order);
 
+                // Notify Hub
+                await _hubContext.Clients.All.SendAsync("ReceiveNewOrder", order.Id);
+
                 // Clear Coupon Cookie
                 Response.Cookies.Delete("AppliedCoupon");
 
-                if (userId == null)
-                {
-                    return RedirectToAction("OrderConfirmation", new { id = order.Id });
-                }
-                return RedirectToAction("Details", "Orders", new { id = order.Id });
+                return RedirectToAction("OrderConfirmation", new { id = order.Id });
             }
             catch (Exception ex)
             {
@@ -266,11 +269,10 @@ namespace EaglesTeam.Web.UI.Controllers
                 var userId = GetAuthenticatedUserId();
                 var order = await _orderService.CreateOrderFromProductAsync(userId, productId, 1, address, phoneNumber);
                 
-                if (userId == null)
-                {
-                    return RedirectToAction("OrderConfirmation", new { id = order.Id });
-                }
-                return RedirectToAction("Details", "Orders", new { id = order.Id });
+                // Notify Hub
+                await _hubContext.Clients.All.SendAsync("ReceiveNewOrder", order.Id);
+
+                return RedirectToAction("OrderConfirmation", new { id = order.Id });
             }
             catch (Exception ex)
             {

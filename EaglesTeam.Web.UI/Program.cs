@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddWebUIServices(builder);
 builder.Services.AddRazorPages();
+builder.Services.AddSignalR();
 
 // Register N-Tier Services
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -92,5 +93,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapHub<EaglesTeam.Web.UI.Hubs.OrderHub>("/orderHub");
 
 app.Run();
