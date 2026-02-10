@@ -90,6 +90,9 @@
                 <a asp-controller="Admin" asp-action="ManageUsers" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageUsers" ? "active" : "")">
                     <i class="bi bi-people me-2"></i> Users
                 </a>
+                <a asp-controller="Admin" asp-action="ManageCoupons" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageCoupons" ? "active" : "")">
+                    <i class="bi bi-ticket-perforated me-2"></i> Coupons
+                </a>
                 <div class="mt-auto border-top p-3">
                     <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary w-100 btn-sm">
                         <i class="bi bi-arrow-left"></i> Back to Site

@@ -8,6 +8,8 @@ namespace EaglesTeam.Services.Interfaces
         Task<Category?> GetCategoryByIdAsync(int id);
         Task CreateCategoryAsync(Category category);
         Task UpdateCategoryAsync(Category category);
+        Task<IEnumerable<Category>> GetAllCategoriesForAdminAsync();
+        Task ToggleCategoryStatusAsync(int id);
         Task DeleteCategoryAsync(int id);
     }
 }

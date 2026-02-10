@@ -35,11 +35,18 @@ namespace EaglesTeam.Services.Implementations
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images)
+        public async Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, List<int>? deletedImageIds = null)
         {
-            // For now, simpler update. In real app, might need to handle deleting specific images.
-            // Here we just add new ones if provided.
-            
+            // Handle Image Deletion
+            if (deletedImageIds != null && deletedImageIds.Any())
+            {
+                var imagesToDelete = await _context.ProductImages.Where(i => deletedImageIds.Contains(i.Id)).ToListAsync();
+                if (imagesToDelete.Any())
+                {
+                    _context.ProductImages.RemoveRange(imagesToDelete);
+                }
+            }
+
             if (images != null && images.Count > 0)
             {
                  foreach (var file in images)
@@ -47,13 +54,14 @@ namespace EaglesTeam.Services.Implementations
                     var url = await _cloudinaryService.UploadImageAsync(file);
                     if (!string.IsNullOrEmpty(url))
                     {
-                        product.Images.Add(new ProductImage { ImageUrl = url, ProductId = product.Id });
+                        // Enable change tracking for the product if not already attached, or just add to collection
+                        // Since we passed 'product' which might be detached, we need to be careful.
+                        // However, assuming 'product' is what we are updating.
+                        // Safest is to add to the context directly if we have the ID.
+                         _context.ProductImages.Add(new ProductImage { ImageUrl = url, ProductId = product.Id });
                     }
                 }
             }
-            
-            // If sizes are modified, they should be handled by the controller updating the entity's collection before passing here, 
-            // or we might need explicit logic. For EF Core, if the collection is loaded and modified, Update will handle it.
             
             _context.Products.Update(product);
             await _context.SaveChangesAsync();
@@ -64,7 +72,9 @@ namespace EaglesTeam.Services.Implementations
             var product = await _context.Products.FindAsync(id);
             if (product != null)
             {
-                _context.Products.Remove(product);
+                // Soft Delete
+                product.IsDeleted = true;
+                _context.Products.Update(product);
                 await _context.SaveChangesAsync();
             }
         }

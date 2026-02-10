@@ -14,18 +14,18 @@
                     <p><a asp-controller="Shop" asp-action="Index" class="btn btn-secondary me-2">Shop Now</a><a asp-controller="Shop" asp-action="Index" class="btn btn-white-outline">Explore</a></p>
                 </div>
             </div>
-            <div class="col-lg-7">
+@*             <div class="col-lg-7">
                 <div class="hero-img-wrap">
                     <img src="~/assests/images/bed.png" class="img-fluid">
                 </div>
-            </div>
+            </div> *@
         </div>
     </div>
 </div>
 <!-- End Hero Section -->
 
 <!-- Start Product Section -->
-<div class="product-section">
+@* <div class="product-section">
     <div class="container">
         <div class="row">
 
@@ -37,67 +37,77 @@
             </div> 
             <!-- End Column 1 -->
 
-@*             @{
-                var allProducts = Model.SelectMany(c => c.Products ?? new List<EaglesTeam.Core.Entities.Product>()).Take(3).ToList();
-                int productIndex = 0;
-            }
-
-            @foreach(var product in allProducts)
+            @foreach(var category in Model.Take(3))
             {
-                productIndex++;
-                <div class="col-12 col-md-4 col-lg-3 mb-5 mb-md-0">
-                    <a class="product-item" asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">
-                        @{
-                            var imgUrl = product.Images?.FirstOrDefault()?.ImageUrl;
-                            var minPrice = product.Sizes?.Any() == true ? product.Sizes.Min(s => s.Price) : 0;
-                        }
-                        @if(!string.IsNullOrEmpty(imgUrl))
-                        {
-                            <img src="@imgUrl" class="img-fluid product-thumbnail">
-                        }
-                        else
-                        {
-                            <img src="~/assests/images/product-@(productIndex).png" class="img-fluid product-thumbnail">
-                        }
-                        <h3 class="product-title">@product.Name</h3>
-                        <strong class="product-price">From @minPrice.ToString("C")</strong>
+                <div class="col-6 col-md-4 col-lg-3 mb-5 mb-md-0">
+                    <div class="product-item">
+                        <a asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id" class="d-block mb-3">
+                            <div class="product-thumbnail-wrap position-relative" style="overflow: hidden; cursor: pointer;">
+                                 @if(!string.IsNullOrEmpty(category.ImageUrl))
+                                {
+                                    <img src="@category.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 1/1;">
+                                }
+                                else
+                                {
+                                    <div class="product-thumbnail bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="bi bi-tags fs-1 text-muted"></i>
+                                    </div>
+                                }
+                            </div>
+                        </a>
+                       
+                        <h3 class="product-title mt-3"><a asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id">@category.Name</a></h3>
+                        <strong class="product-price">@(category.Products?.Count() ?? 0) Products</strong>
 
-                        <span class="icon-cross">
-                            <img src="~/assests/images/cross.svg" class="img-fluid">
-                        </span>
-                    </a>
+                        <div class="mt-2">
+                             <a asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id" class="btn btn-sm btn-black">
+                                Shop Now
+                            </a>
+                        </div>
+                    </div>
                 </div>
-            } *@
+            }
 
         </div>
     </div>
-</div>
+</div> *@
 <!-- End Product Section -->
+
+<br />
+<br />
+<br />
 <!-- Start Browse Categories Section -->
 <div class="product-section pt-0">
     <div class="container">
         <div class="row mb-5">
-            <div class="col-md-12">
+            <div class="col-md-12 text-center">
                 <h2 class="section-title">Browse Categories</h2>
             </div>
         </div>
-        <div class="row">
+        <div class="row justify-content-center">
             @foreach (var category in Model)
             {
-                <div class="col-12 col-md-4 col-lg-3 mb-5">
-                    <a class="product-item" asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id">
-                        @if (!string.IsNullOrEmpty(category.ImageUrl))
-                        {
-                            <img src="@category.ImageUrl" class="img-fluid product-thumbnail" style="height: 200px; object-fit: cover;">
-                        }
-                        else
-                        {
-                            <div class="product-thumbnail bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
-                                <i class="bi bi-tags fs-1 text-muted"></i>
+                <div class="col-12 col-md-6 col-lg-3 mb-4">
+                    <a asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id" class="category-card">
+                        <div class="category-card-img-wrap">
+                            @if (!string.IsNullOrEmpty(category.ImageUrl))
+                            {
+                                <img src="@category.ImageUrl" class="category-card-img" alt="@category.Name">
+                            }
+                            else
+                            {
+                                <div class="h-100 w-100 bg-secondary d-flex align-items-center justify-content-center">
+                                    <i class="bi bi-image fs-1 text-white-50"></i>
+                                </div>
+                            }
+                        </div>
+                        <div class="category-card-overlay">
+                            <div class="category-card-content">
+                                <h3 class="category-card-title">@category.Name</h3>
+                                <span class="category-card-count">@(category.Products?.Count() ?? 0) Products</span>
+                                <span class="category-btn">Shop Now <i class="bi bi-arrow-right ms-2"></i></span>
                             </div>
-                        }
-                        <h3 class="product-title">@category.Name</h3>
-                        <strong class="product-price">@(category.Products?.Count() ?? 0) Products</strong>
+                        </div>
                     </a>
                 </div>
             }

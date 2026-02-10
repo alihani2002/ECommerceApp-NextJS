@@ -180,7 +180,7 @@ a.more {
 
 .hero p {
   color: rgba(255, 255, 255, 0.5);
-  margin-botom: 30px;
+  margin-bottom: 30px;
 }
 
 .hero .hero-img-wrap {
@@ -457,7 +457,7 @@ a.more {
 .we-help-section .imgs-grid {
   display: -ms-grid;
   display: grid;
-  -ms-grid-columns: (1fr)[27];
+  display: grid;
   grid-template-columns: repeat(27, 1fr);
   position: relative;
 }
@@ -721,6 +721,18 @@ a.more {
   padding: 7rem 0 12rem 0 !important;
 }
 
+@media (max-width: 768px) {
+
+  .product-section,
+  .before-footer-section {
+    padding: 3rem 0 !important;
+  }
+
+  .mb-5 {
+    margin-bottom: 1.5rem !important;
+  }
+}
+
 .blog-section {
   padding: 7rem 0 12rem 0;
 }
@@ -798,6 +810,47 @@ a.more {
   .footer-section .subscription-form {
     margin-top: 0px;
     margin-bottom: 80px;
+  }
+}
+
+/* Spinner Wrapper */
+#loader-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  background-color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: all 0.3s ease-in-out;
+}
+
+#loader-wrapper.visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+.loader {
+  border: 8px solid #f3f3f3;
+  border-top: 8px solid #1F3327;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
   }
 }
 

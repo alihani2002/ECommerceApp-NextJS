@@ -59,6 +59,23 @@ h6 {
     color: var(--text-primary);
 }
 
+/* Shop Page Item Styling */
+.shop-item-title {
+    font-size: 0.9rem !important;
+    /* Smaller title */
+}
+
+.shop-item-price {
+    font-size: 1rem !important;
+    /* Smaller price */
+}
+
+.product-section .product-item h3,
+.product-section .product-item strong {
+    color: #2f2f2f;
+    text-decoration: none;
+}
+
 a {
     color: var(--accent-color);
     text-decoration: none;
@@ -216,4 +233,322 @@ html[dir="rtl"] .me-auto {
 html[dir="rtl"] .ms-auto {
     margin-right: auto !important;
     margin-left: 0 !important;
+}
+
+/* Browse Categories Redesign */
+.category-card {
+    position: relative;
+    display: block;
+    height: 350px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.category-card:hover {
+    box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.2);
+    transform: translateY(-5px);
+}
+
+.category-card-img-wrap {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.category-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.category-card:hover .category-card-img {
+    transform: scale(1.1);
+}
+
+.category-card-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.8) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2rem;
+    z-index: 1;
+}
+
+.category-card-content {
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+}
+
+.category-card:hover .category-card-content {
+    transform: translateY(0);
+}
+
+.category-card-title {
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.category-card-count {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    display: block;
+    font-weight: 500;
+}
+
+.category-btn {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease 0.1s;
+    background-color: #fff;
+    color: #000;
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.category-card:hover .category-btn {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.category-btn:hover {
+    background-color: var(--accent-color, #000);
+    color: #fff;
+}
+
+/* Reduce Hero Text Size */
+.hero h1 {
+    font-size: 2.5rem !important;
+    /* Approx 40px, down from 54px */
+}
+
+@media (min-width: 1400px) {
+    .hero h1 {
+        font-size: 3rem !important;
+        /* Approx 48px */
+    }
+}
+
+.hero .intro-excerpt p {
+    font-size: 1rem !important;
+    line-height: 1.6;
+    max-width: 400px;
+    margin-bottom: 20px;
+}
+
+/* Thank You Page Styles */
+.success-animation {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.success-checkmark {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+}
+
+.success-checkmark .check-icon {
+    width: 80px;
+    height: 80px;
+    position: relative;
+    border-radius: 50%;
+    box-sizing: content-box;
+    border: 4px solid #4CAF50;
+    animation: scaleIn 0.5s ease-in-out;
+}
+
+@keyframes scaleIn {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.success-checkmark .check-icon::before {
+    top: 3px;
+    left: -2px;
+    width: 30px;
+    transform-origin: 100% 50%;
+    border-radius: 100px 0 0 100px;
+}
+
+.success-checkmark .check-icon::after {
+    top: 0;
+    left: 30px;
+    width: 60px;
+    transform-origin: 0 50%;
+    border-radius: 0 100px 100px 0;
+    animation: rotateCircle 4.25s ease-in;
+}
+
+.success-checkmark .check-icon::before,
+.success-checkmark .check-icon::after {
+    content: '';
+    height: 100px;
+    position: absolute;
+    background: #FFFFFF;
+    transform: rotate(-45deg);
+}
+
+.success-checkmark .check-icon .icon-line {
+    height: 5px;
+    background-color: #4CAF50;
+    display: block;
+    border-radius: 2px;
+    position: absolute;
+    z-index: 10;
+}
+
+.success-checkmark .check-icon .icon-line.line-tip {
+    top: 46px;
+    left: 14px;
+    width: 25px;
+    transform: rotate(45deg);
+    animation: drawTip 0.3s ease-out 0.6s forwards;
+    opacity: 0;
+}
+
+.success-checkmark .check-icon .icon-line.line-long {
+    top: 38px;
+    right: 8px;
+    width: 47px;
+    transform: rotate(-45deg);
+    animation: drawLong 0.3s ease-out 0.8s forwards;
+    opacity: 0;
+}
+
+@keyframes drawTip {
+    0% {
+        width: 0;
+        opacity: 0;
+    }
+
+    100% {
+        width: 25px;
+        opacity: 1;
+    }
+}
+
+@keyframes drawLong {
+    0% {
+        width: 0;
+        opacity: 0;
+    }
+
+    100% {
+        width: 47px;
+        opacity: 1;
+    }
+}
+
+.success-checkmark .check-icon .icon-circle {
+    top: -4px;
+    left: -4px;
+    z-index: 10;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    position: absolute;
+    box-sizing: content-box;
+    border: 4px solid rgba(76, 175, 80, .5);
+}
+
+.success-checkmark .check-icon .icon-fix {
+    top: 8px;
+    width: 5px;
+    left: 26px;
+    z-index: 1;
+    height: 85px;
+    position: absolute;
+    transform: rotate(-45deg);
+    background-color: #FFFFFF;
+}
+
+.order-details-card,
+.payment-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.order-details-card:hover,
+.payment-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+}
+
+.detail-item {
+    padding: 0.5rem 0;
+}
+
+.order-items .border-bottom:last-child {
+    border-bottom: none !important;
+}
+
+.payment-qr img {
+    transition: transform 0.3s ease;
+}
+
+.payment-qr img:hover {
+    transform: scale(1.05);
+}
+
+.modal-content {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.modal-header {
+    border-radius: 15px 15px 0 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .success-checkmark {
+        width: 60px;
+        height: 60px;
+    }
+
+    .success-checkmark .check-icon {
+        width: 60px;
+        height: 60px;
+    }
+
+    .modal-dialog {
+        margin: 1rem;
+    }
 }

@@ -7,76 +7,179 @@
 <!-- Start Hero Section -->
 <div class="hero">
     <div class="container">
-        <div class="row justify-content-between">
-            <div class="col-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
                 <div class="intro-excerpt">
-                    <h1>Thank You</h1>
+                    <h1>Order Confirmed</h1>
+                    <p class="mb-0">Thank you for your purchase!</p>
                 </div>
-            </div>
-            <div class="col-lg-7">
             </div>
         </div>
     </div>
 </div>
 <!-- End Hero Section -->
 
-<div class="untree_co-section">
+<div class="untree_co-section py-5">
     <div class="container">
-        <div class="row">
-            <div class="col-md-12 text-center pt-5">
-                <span class="display-3 thankyou-icon text-primary">
-                    <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-cart-check mb-5" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M11.354 5.646a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L8 8.293l2.646-2.647a.5.5 0 0 1 .708 0z"/>
-                        <path fill-rule="evenodd" d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm7 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
-                    </svg>
-                </span>
-                <h2 class="display-3 text-black">Thank you!</h2>
-                <p class="lead mb-3">Your order was successfully completed.</p>
-                <p class="text-muted mb-5">Order ID: <strong>#@Model.Id</strong></p>
-                
-                <div class="row justify-content-center mb-5">
-                    <div class="col-md-6">
-                        <div class="border p-4 bg-white text-start">
-                            <h5 class="text-black mb-3">Order Details</h5>
-                            <div class="row mb-2">
-                                <div class="col-sm-5 text-muted">Order Date</div>
-                                <div class="col-sm-7">@Model.OrderDate.ToString("f")</div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Success Message -->
+                <div class="text-center mb-5 success-animation">
+                    <div class="success-checkmark mb-4">
+                        <div class="check-icon">
+                            <span class="icon-line line-tip"></span>
+                            <span class="icon-line line-long"></span>
+                            <div class="icon-circle"></div>
+                            <div class="icon-fix"></div>
+                        </div>
+                    </div>
+                    <h2 class="mb-3 fw-bold">Order Placed Successfully!</h2>
+                    <p class="text-muted mb-2">Your order has been received and is being processed</p>
+                    <p class="text-muted">Order ID: <strong class="text-dark">#@Model.Id</strong></p>
+                </div>
+
+                <!-- Order Details Card -->
+                <div class="card shadow-sm border-0 mb-4 order-details-card">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2"></i>Order Details</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="detail-item">
+                                    <small class="text-muted d-block mb-1">Order Date</small>
+                                    <strong>@Model.OrderDate.ToString("MMMM dd, yyyy")</strong>
+                                </div>
                             </div>
-                            <div class="row mb-2">
-                                <div class="col-sm-5 text-muted">Status</div>
-                                <div class="col-sm-7"><span class="badge bg-warning text-dark">@Model.Status</span></div>
+                            <div class="col-md-6">
+                                <div class="detail-item">
+                                    <small class="text-muted d-block mb-1">Status</small>
+                                    <span class="badge bg-warning text-dark px-3 py-2">@Model.Status</span>
+                                </div>
                             </div>
-                            <div class="row mb-2">
-                                <div class="col-sm-5 text-muted">Total Amount</div>
-                                <div class="col-sm-7 fw-bold">@Model.TotalAmount.ToString("C")</div>
+                            <div class="col-md-6">
+                                <div class="detail-item">
+                                    <small class="text-muted d-block mb-1">Total Amount</small>
+                                    <strong class="text-primary fs-5">@Model.TotalAmount.ToString("N2") L.E</strong>
+                                </div>
                             </div>
-                            <div class="row mb-2">
-                                <div class="col-sm-5 text-muted">Delivery Address</div>
-                                <div class="col-sm-7">@Model.RequiredAddress</div>
+                            <div class="col-md-6">
+                                <div class="detail-item">
+                                    <small class="text-muted d-block mb-1">Delivery Address</small>
+                                    <strong>@Model.RequiredAddress</strong>
+                                </div>
                             </div>
                             @if (!string.IsNullOrEmpty(Model.FirstName))
                             {
-                                <div class="row mb-2">
-                                    <div class="col-sm-5 text-muted">Name</div>
-                                    <div class="col-sm-7">@Model.FirstName @Model.LastName</div>
+                                <div class="col-12">
+                                    <div class="detail-item">
+                                        <small class="text-muted d-block mb-1">Customer Name</small>
+                                        <strong>@Model.FirstName @Model.LastName</strong>
+                                    </div>
                                 </div>
                             }
-                            <hr />
-                            <h6 class="text-black mb-2">Items</h6>
-                            <ul class="list-unstyled">
-                                @foreach (var item in Model.OrderItems)
-                                {
-                                    <li class="d-flex justify-content-between">
-                                        <span>@item.ProductName x @item.Quantity</span>
-                                        <span>@item.Price.ToString("C")</span>
-                                    </li>
-                                }
-                            </ul>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h6 class="fw-bold mb-3"><i class="bi bi-bag-check me-2"></i>Order Items</h6>
+                        <div class="order-items">
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div>
+                                        <strong class="d-block">@item.ProductName</strong>
+                                        <small class="text-muted">Quantity: @item.Quantity</small>
+                                    </div>
+                                    <strong class="text-primary">@item.Price.ToString("N2") L.E</strong>
+                                </div>
+                            }
                         </div>
                     </div>
                 </div>
+
+                <!-- Payment Section -->
+                <div class="card shadow-sm border-0 mb-4 payment-card">
+                    <div class="card-header bg-gradient text-white py-3" style="background: linear-gradient(135deg, #1F3327 0%, #2d4a3d 100%);">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-credit-card me-2"></i>Complete Your Payment</h5>
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        <div class="payment-qr mb-4">
+                            <img src="~/instapay/instapay.png" alt="InstaPay QR Code" class="img-fluid rounded shadow-sm" style="max-width: 220px;">
+                        </div>
+                        <p class="mb-3 text-muted">Scan the QR code above or use the button below to complete your payment</p>
+                        <a href="https://ipn.eg/S/ahmdmostafa70/instapay/7XCRFV" target="_blank" class="btn btn-primary btn-lg px-5 py-3 shadow-sm">
+                            <i class="bi bi-credit-card me-2"></i>Pay with InstaPay
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Back to Shop -->
+                <div class="text-center">
+                    <a asp-controller="Shop" asp-action="Index" class="btn btn-outline-dark px-4 py-2">
+                        <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Delivery Popup -->
+<div class="modal fade" id="deliveryModal" tabindex="-1" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 text-white position-relative" >
+               
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-5 text-center">
+                <div class="mb-4">
+                    <i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                </div>
                 
-                <p><a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-outline-black">Back to shop</a></p>
+                <div class="alert alert-light border-0 shadow-sm p-4 mb-4" style="background-color: #f8f9fa; direction: rtl; text-align: right;">
+                    <h4 class="fw-bold mb-3" style="color: #1F3327; line-height: 2;">
+                        سيتم توصيل الطلب خلال مدة تتراوح من 20 إلى 25 يومًا.
+                    </h4>
+                    <p class="mb-2 fs-5" style="line-height: 2;">
+                        ويُرجى دفع مقدم 10% من قيمة الطلب عبر إنستاباي، مع إرسال صورة من إيصال التحويل على واتساب لتأكيد الطلب.
+                    </p>
+                    <p class="mb-0 text-muted fs-6">
+                        شاكرين حسن تعاونكم
+                    </p>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded bg-light">
+                            <i class="bi bi-credit-card-2-front text-primary fs-4 mb-2"></i>
+                            <p class="mb-1 fw-bold">InstaPay</p>
+                            <p class="mb-0 text-muted">01025403900</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded bg-light">
+                            <i class="bi bi-whatsapp text-success fs-4 mb-2"></i>
+                            <p class="mb-1 fw-bold">WhatsApp</p>
+                            <p class="mb-0 text-muted">01025403900</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-3 d-md-flex justify-content-md-center">
+                    <a href="https://ipn.eg/S/ahmdmostafa70/instapay/7XCRFV" target="_blank" class="btn btn-primary btn-lg px-5 shadow-sm">
+                        <i class="bi bi-credit-card me-2"></i>Pay Now
+                    </a>
+                    <a href="https://wa.me/201025403900?text=Here%20is%20my%20payment%20screenshot%20for%20order%20%23@Model.Id" target="_blank" class="btn btn-success btn-lg px-5 shadow-sm">
+                        <i class="bi bi-whatsapp me-2"></i>Send Screenshot
+                    </a>
+                </div>
+            </div>
+            <div class="modal-footer border-0 justify-content-center pb-4">
+                <button type="button" class="btn btn-outline-dark px-5 py-2" data-bs-dismiss="modal">
+                    <i class="bi bi-check-circle me-2"></i>I Understand / موافق
+                </button>
             </div>
         </div>
     </div>
@@ -100,10 +203,16 @@
             var exists = guestOrders.some(function(o) { return o.id === orderId; });
             
             if (!exists) {
-                guestOrders.unshift(orderData); // Add to beginning
+                guestOrders.unshift(orderData);
                 localStorage.setItem('guest_orders', JSON.stringify(guestOrders));
                 console.log('Order #' + orderId + ' saved to guest history.');
             }
+
+            // Show Delivery Popup with slight delay for better UX
+            setTimeout(function() {
+                var deliveryModal = new bootstrap.Modal(document.getElementById('deliveryModal'));
+                deliveryModal.show();
+            }, 500);
         });
     </script>
 }

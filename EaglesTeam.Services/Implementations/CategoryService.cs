@@ -32,7 +32,9 @@ namespace EaglesTeam.Services.Implementations
             var category = await _context.Categories.FindAsync(id);
             if (category != null)
             {
-                _context.Categories.Remove(category);
+                // Soft Delete
+                category.IsDeleted = true;
+                _context.Categories.Update(category);
                 await _context.SaveChangesAsync();
             }
         }
@@ -43,6 +45,25 @@ namespace EaglesTeam.Services.Implementations
                 .Include(c => c.Products).ThenInclude(p => p.Images)
                 .Include(c => c.Products).ThenInclude(p => p.Sizes)
                 .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Category>> GetAllCategoriesForAdminAsync()
+        {
+            return await _context.Categories.IgnoreQueryFilters()
+                .Include(c => c.Products).ThenInclude(p => p.Images)
+                .Include(c => c.Products).ThenInclude(p => p.Sizes)
+                .ToListAsync();
+        }
+
+        public async Task ToggleCategoryStatusAsync(int id)
+        {
+            var category = await _context.Categories.IgnoreQueryFilters().FirstOrDefaultAsync(c => c.Id == id);
+            if (category != null)
+            {
+                category.IsDeleted = !category.IsDeleted;
+                _context.Categories.Update(category);
+                await _context.SaveChangesAsync();
+            }
         }
 
         public async Task<Category?> GetCategoryByIdAsync(int id)

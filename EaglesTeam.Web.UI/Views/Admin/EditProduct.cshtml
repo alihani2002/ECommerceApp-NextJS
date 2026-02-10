@@ -40,8 +40,12 @@
                     {
                         <div class="col-md-3 mb-2 text-center">
                             <img src="@img.ImageUrl" class="img-thumbnail" style="height: 100px;" />
-                            <!-- In a full edit, we might add a checkbox to delete specific images. 
-                                 For now, just display. To implement delete, we'd need a delete action or hidden field logic. -->
+                            <div class="form-check mt-1">
+                                <input class="form-check-input" type="checkbox" name="deletedImageIds" value="@img.Id" id="img-@img.Id">
+                                <label class="form-check-label text-danger" for="img-@img.Id">
+                                    Remove
+                                </label>
+                            </div>
                         </div>
                     }
                 }

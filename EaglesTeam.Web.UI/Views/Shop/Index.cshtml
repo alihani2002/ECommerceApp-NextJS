@@ -22,40 +22,6 @@
 
 <div class="untree_co-section product-section before-footer-section">
     <div class="container">
-        <!-- Top Filter Bar -->
-        <div class="row mb-5 align-items-center">
-            <div class="col-12">
-                <form asp-action="Index" method="get" class="p-4 border bg-white rounded shadow-sm">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold">Categories</label>
-                            <select name="categoryIds" class="form-select">
-                                <option value="">All Categories</option>
-                                @if (ViewBag.Categories != null)
-                                {
-                                    var selectedIds = ViewBag.SelectedCategoryIds as List<int>;
-                                    foreach (var category in ViewBag.Categories)
-                                    {
-                                        <!option value="@category.Id" @(selectedIds != null && selectedIds.Contains(category.Id) ? "selected" : "")>@category.Name</!option>
-                                    }
-                                }
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label fw-bold">Min Price</label>
-                            <input type="number" class="form-control" name="minPrice" placeholder="0" value="@ViewBag.MinPrice">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label fw-bold">Max Price</label>
-                            <input type="number" class="form-control" name="maxPrice" placeholder="1000" value="@ViewBag.MaxPrice">
-                        </div>
-                        <div class="col-md-2">
-                             <button type="submit" class="btn btn-black w-100">Filter</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
 
         <div class="row">
             <!-- Products Grid -->
@@ -66,31 +32,35 @@
                         // Serialize sizes to JSON for Client-Side use
                         var sizesJson = System.Text.Json.JsonSerializer.Serialize(product.Sizes.Select(s => new { s.Id, s.SizeName, s.Price }));
                         
-                        <div class="col-12 col-md-4 col-lg-3 mb-5">
+                        <div class="col-6 col-md-4 col-lg-3 mb-5">
                             <div class="product-item">
-                                <a asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none">
+                                <a asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none d-block">
                                     @{
                                         var mainImage = product.Images?.FirstOrDefault()?.ImageUrl;
                                         var minPrice = product.Sizes?.Any() == true ? product.Sizes.Min(s => s.Price) : 0;
                                     }
-                                    @if(!string.IsNullOrEmpty(mainImage))
-                                    {
-                                        <img src="@mainImage" class="img-fluid product-thumbnail">
-                                    }
-                                    else
-                                    {
-                                        <img src="~/assests/images/product-1.png" class="img-fluid product-thumbnail">
-                                    }
-                                    <h3 class="product-title">@product.Name</h3>
-                                    <strong class="product-price text-primary">From @minPrice.ToString("C")</strong>
+                                    <div class="product-thumbnail-wrap position-relative" style="overflow: hidden; aspect-ratio: 1/1;">
+                                        @if(!string.IsNullOrEmpty(mainImage))
+                                        {
+                                            <img src="@mainImage" class="img-fluid product-thumbnail w-100 h-100" style="object-fit: cover;">
+                                        }
+                                        else
+                                        {
+                                            <img src="~/assests/images/product-1.png" class="img-fluid product-thumbnail w-100 h-100" style="object-fit: cover;">
+                                        }
+                                    </div>
+                                    <h3 class="product-title mt-3 shop-item-title">@product.Name</h3>
+                                    <strong class="product-price text-primary shop-item-price">@minPrice L.E</strong>
                                 </a>
 
-                                <span class="icon-cross quick-add-btn" 
-                                      data-product-id="@product.Id" 
-                                      data-product-name="@product.Name"
-                                      data-sizes='@sizesJson'>
-                                    <img src="~/assests/images/cross.svg" class="img-fluid">
-                                </span>
+                                <div class="mt-2">
+                                     <button class="btn btn-black w-100 quick-add-btn" 
+                                          data-product-id="@product.Id" 
+                                          data-product-name="@product.Name"
+                                          data-sizes='@sizesJson'>
+                                        Add to Cart
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     }

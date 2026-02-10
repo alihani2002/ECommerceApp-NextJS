@@ -56,7 +56,7 @@ namespace EaglesTeam.Web.UI.Controllers
         // --- Categories ---
         public async Task<IActionResult> ManageCategories()
         {
-            var categories = await _categoryService.GetAllCategoriesAsync();
+            var categories = await _categoryService.GetAllCategoriesForAdminAsync();
             return View(categories);
         }
 
@@ -249,7 +249,7 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditProduct(Product product, IFormFileCollection? images)
+        public async Task<IActionResult> EditProduct(Product product, IFormFileCollection? images, List<int>? deletedImageIds)
         {
             // Remove validation on Category navigation property and Images
             ModelState.Remove("Category");
@@ -258,11 +258,24 @@ namespace EaglesTeam.Web.UI.Controllers
             if (ModelState.IsValid)
             {
                 // Update images and sizes via service
-                await _productService.UpdateProductAsync(product, images);
+                await _productService.UpdateProductAsync(product, images, deletedImageIds);
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
             return View(product);
+        }
+        [HttpPost]
+        public async Task<IActionResult> DeleteProduct(int id)
+        {
+            await _productService.DeleteProductAsync(id);
+            return RedirectToAction(nameof(ManageProducts));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ToggleCategoryStatus(int id)
+        {
+            await _categoryService.ToggleCategoryStatusAsync(id);
+            return RedirectToAction(nameof(ManageCategories));
         }
     }
 }
