@@ -82,6 +82,46 @@
     </div>
 </div>
 
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <!-- Daily Orders -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 fw-bold">Daily Orders (Last 30 Days)</div>
+            <div class="card-body">
+                <canvas id="dailyChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Weekly Orders -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+             <div class="card-header bg-transparent border-0 fw-bold">Weekly Orders (Last 12 Weeks)</div>
+            <div class="card-body">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Monthly Orders -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+             <div class="card-header bg-transparent border-0 fw-bold">Monthly Orders (Last 12 Months)</div>
+            <div class="card-body">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Yearly Orders -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm">
+             <div class="card-header bg-transparent border-0 fw-bold">Yearly Orders (Last 5 Years)</div>
+            <div class="card-body">
+                <canvas id="yearlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
         <h5 class="mb-0 fw-bold">Active Orders</h5>
@@ -160,9 +200,52 @@
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     <script>
         $(document).ready(function () {
+            // --- Chart Data ---
+            const dailyData = @Html.Raw(Json.Serialize(Model.DailyOrders));
+            const weeklyData = @Html.Raw(Json.Serialize(Model.WeeklyOrders));
+            const monthlyData = @Html.Raw(Json.Serialize(Model.MonthlyOrders));
+            const yearlyData = @Html.Raw(Json.Serialize(Model.YearlyOrders));
+
+            // Helper to render chart
+            const renderChart = (ctxId, type, label, data, color) => {
+                new Chart(document.getElementById(ctxId), {
+                    type: type,
+                    data: {
+                        labels: data.map(d => d.label),
+                        datasets: [{
+                            label: label,
+                            data: data.map(d => d.value),
+                            backgroundColor: color + '33', // 20% opacity
+                            borderColor: color,
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                       responsive: true,
+                       maintainAspectRatio: false,
+                       plugins: {
+                           legend: { display: false }
+                       },
+                       scales: {
+                           y: { beginAtZero: true, ticks: { precision: 0 } },
+                           x: { ticks: { maxRotation: 45, minRotation: 45 } }
+                       }
+                    }
+                });
+            };
+
+            renderChart('dailyChart', 'line', 'Orders', dailyData, '#0d6efd');
+            renderChart('weeklyChart', 'bar', 'Orders', weeklyData, '#198754');
+            renderChart('monthlyChart', 'bar', 'Orders', monthlyData, '#ffc107');
+            renderChart('yearlyChart', 'bar', 'Orders', yearlyData, '#0dcaf0');
+
+            // --- DataTable ---
             // Initialize DataTable
             $('#ordersTable').DataTable({
                 "order": [[2, "desc"]],

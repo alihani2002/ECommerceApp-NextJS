@@ -56,15 +56,36 @@
                         <small class="text-muted d-block mb-3">Questions? <a href="https://wa.me/201025403900" class="text-decoration-none fw-bold" style="color: #1F3327;">Contact Support</a></small>
                         
                         <div class="row g-2">
-                             <div class="col-6">
+                             <div class="col-4">
                                 <small class="text-muted d-block text-uppercase" style="font-size: 10px;">Date</small>
-                                <strong>@Model.OrderDate.ToString("MMM dd, yyyy")</strong>
+                                <strong>@Model.OrderDate.ToString("MMM dd")</strong>
                             </div>
-                             <div class="col-6">
+                             <div class="col-4">
+                                <small class="text-muted d-block text-uppercase" style="font-size: 10px;">Shipping</small>
+                                <strong>@Model.OrderItems.Sum(i => i.ShippingPrice * i.Quantity).ToString("N0") L.E</strong>
+                            </div>
+                             <div class="col-4">
                                 <small class="text-muted d-block text-uppercase" style="font-size: 10px;">Total</small>
                                 <strong>@Model.TotalAmount.ToString("N0") L.E</strong>
                             </div>
                         </div>
+
+                        @if (Model.OrderItems != null && Model.OrderItems.Any(oi => oi.WoodColorName != null))
+                        {
+                            <div class="mt-3 pt-3 border-top">
+                                <small class="text-muted d-block text-uppercase mb-1" style="font-size: 10px;">Wood Colors</small>
+                                @foreach (var oi in Model.OrderItems.Where(oi => oi.WoodColorName != null))
+                                {
+                                    <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                                        @if (oi.WoodColor != null)
+                                        {
+                                            <img src="@oi.WoodColor.ImageUrl" alt="@oi.WoodColorName" class="rounded" style="height: 30px; width: 30px; object-fit: cover;" />
+                                        }
+                                        <small><strong>@oi.ProductName:</strong> @oi.WoodColorName</small>
+                                    </div>
+                                }
+                            </div>
+                        }
                     </div>
                 </div>
 

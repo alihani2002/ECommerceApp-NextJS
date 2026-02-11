@@ -22,7 +22,8 @@ namespace EaglesTeam.Services
             services.AddScoped<IProductService, ProductService>();
             services.AddScoped<ICartService, CartService>();
             services.AddScoped<IOrderService, OrderService>(); 
-            services.AddScoped<ICouponService, CouponService>(); 
+            services.AddScoped<ICouponService, CouponService>();
+            services.AddScoped<IWoodColorService, WoodColorService>();
         }
     }
 }

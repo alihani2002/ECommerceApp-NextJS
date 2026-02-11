@@ -24,8 +24,10 @@
                          <thead class="bg-light">
                             <tr>
                                 <th>Product Name</th>
+                                <th>Wood Color</th>
                                 <th>Quantity</th>
                                 <th>Unit Price</th>
+                                <th>Shipping</th>
                                 <th>Total</th>
                             </tr>
                         </thead>
@@ -47,9 +49,27 @@
                                             </div>
                                         </div>
                                     </td>
+                                    <td class="align-middle">
+                                        @if (item.WoodColor != null)
+                                        {
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="@item.WoodColor.ImageUrl" alt="@item.WoodColorName" class="rounded" style="height:35px;width:35px;object-fit:cover;" />
+                                                <small class="fw-bold">@item.WoodColorName</small>
+                                            </div>
+                                        }
+                                        else if (!string.IsNullOrEmpty(item.WoodColorName))
+                                        {
+                                            <small class="fw-bold">@item.WoodColorName</small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">N/A</small>
+                                        }
+                                    </td>
                                     <td class="align-middle text-center">@item.Quantity</td>
                                     <td class="align-middle">@item.Price.ToString("C")</td>
-                                    <td class="align-middle fw-bold">@((item.Quantity * item.Price).ToString("C"))</td>
+                                    <td class="align-middle">@item.ShippingPrice.ToString("C")</td>
+                                    <td class="align-middle fw-bold">@(((item.Price + item.ShippingPrice) * item.Quantity).ToString("C"))</td>
                                 </tr>
                             }
                         </tbody>
@@ -57,12 +77,12 @@
                             @if(Model.DiscountAmount > 0)
                             {
                                 <tr>
-                                    <td colspan="3" class="text-end fw-bold text-success">Discount @(Model.Coupon != null ? $"({Model.Coupon.Code})" : ""):</td>
+                                    <td colspan="4" class="text-end fw-bold text-success">Discount @(Model.Coupon != null ? $"({Model.Coupon.Code})" : ""):</td>
                                     <td class="fw-bold fs-5 text-success">-@Model.DiscountAmount.ToString("C")</td>
                                 </tr>
                             }
                             <tr>
-                                <td colspan="3" class="text-end fw-bold">Total Amount:</td>
+                                <td colspan="4" class="text-end fw-bold">Total Amount:</td>
                                 <td class="fw-bold fs-5 text-primary">@Model.TotalAmount.ToString("C")</td>
                             </tr>
                         </tfoot>

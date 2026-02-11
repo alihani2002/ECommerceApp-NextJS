@@ -18,5 +18,14 @@ namespace EaglesTeam.Core.Entities
         [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; } // Snapshot
         public int Quantity { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal ShippingPrice { get; set; } // Snapshot
+
+        // Wood Color per item
+        public int? WoodColorId { get; set; }
+        [ForeignKey("WoodColorId")]
+        public virtual WoodColor? WoodColor { get; set; }
+        public string? WoodColorName { get; set; } // Snapshot
     }
 }

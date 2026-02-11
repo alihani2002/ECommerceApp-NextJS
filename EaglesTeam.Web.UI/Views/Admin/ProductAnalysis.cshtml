@@ -1,0 +1,103 @@
+@model List<EaglesTeam.Web.UI.Models.ProductAnalysisViewModel>
+@{
+    ViewData["Title"] = "Product Analysis";
+    Layout = "_AdminLayout";
+}
+
+<div class="row g-4 mb-4">
+    <!-- Top 5 Products Chart -->
+    <div class="col-md-12">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 fw-bold">Top 5 Selling Products</div>
+            <div class="card-body" style="height: 300px;">
+                <canvas id="topProductsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-0 py-3">
+        <h5 class="mb-0 fw-bold">Product Performance</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive p-3">
+            <table class="table table-hover align-middle" id="analysisTable">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Product</th>
+                        <th>Category</th>
+                        <th>Total Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-light rounded me-2 d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl" class="rounded" style="width:100%;height:100%;object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-box-seam text-muted"></i>
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">@item.ProductName</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">@item.CategoryName</span></td>
+                            <td>@item.TotalSold</td>
+                            <td class="fw-bold text-success">@item.TotalRevenue.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#analysisTable').DataTable({
+                "order": [[2, "desc"]], // Default sort by Total Sold
+                "pageLength": 25
+            });
+
+            // Chart
+            const topProducts = @Html.Raw(Json.Serialize(Model.Take(5).Select(x => new { label = x.ProductName, value = x.TotalSold })));
+            
+            new Chart(document.getElementById('topProductsChart'), {
+                type: 'bar',
+                data: {
+                    labels: topProducts.map(d => d.label),
+                    datasets: [{
+                        label: 'Units Sold',
+                        data: topProducts.map(d => d.value),
+                        backgroundColor: '#0d6efd',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y', // Horizontal bar
+                    plugins: {
+                        legend: { display: false }
+                    },
+                     scales: {
+                       x: { beginAtZero: true, ticks: { precision: 0 } }
+                   }
+                }
+            });
+        });
+    </script>
+}

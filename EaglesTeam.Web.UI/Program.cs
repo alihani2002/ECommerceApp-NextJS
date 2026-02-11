@@ -48,6 +48,9 @@ using (var scope = app.Services.CreateScope())
         
         await EaglesTeam.Web.UI.Seeds.DefaultRoles.SeedAsync(roleManager);
         await EaglesTeam.Web.UI.Seeds.DefaultUsers.SeedAdminUserAsync(userManager);
+
+        var dbContext = services.GetRequiredService<EaglesTeam.Core.Interfaces.IApplicationDbContext>();
+        await EaglesTeam.Web.UI.Seeds.DefaultWoodColors.SeedAsync(dbContext);
     }
     catch (Exception ex)
     {

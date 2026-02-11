@@ -17,6 +17,9 @@ namespace EaglesTeam.Core.Entities
 
         public int Stock { get; set; }
 
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal ShippingPrice { get; set; }
+
         public int CategoryId { get; set; }
         [ForeignKey("CategoryId")]
         public virtual Category Category { get; set; }

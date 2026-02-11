@@ -25,7 +25,7 @@ namespace EaglesTeam.Services.Implementations
             _telegramService = telegramService;
         }
 
-        public async Task<Order> CreateOrderAsync(string cartIdentifier, string? userId, string address, string phoneNumber, string? couponCode = null)
+        public async Task<Order> CreateOrderAsync(string cartIdentifier, string? userId, string address, string phoneNumber, string? couponCode = null, Dictionary<int, int>? itemWoodColors = null)
         {
             var cartItems = await _context.CartItems
                 .Where(c => c.UserId == cartIdentifier)
@@ -38,12 +38,13 @@ namespace EaglesTeam.Services.Implementations
                 throw new InvalidOperationException("Cart is empty");
             }
 
-            // Calculate Total Amount based on ProductSize Price
+            // Calculate Total Amount based on ProductSize Price + Shipping
             decimal totalAmount = 0;
             foreach (var item in cartItems)
             {
-                decimal price = item.ProductSize != null ? item.ProductSize.Price : 0; // Fallback to 0 or maybe throw error if Size mandatory
-                totalAmount += price * item.Quantity;
+                decimal price = item.ProductSize != null ? item.ProductSize.Price : 0;
+                decimal shipping = item.Product.ShippingPrice;
+                totalAmount += (price + shipping) * item.Quantity;
             }
 
             // Apply Coupon
@@ -77,8 +78,8 @@ namespace EaglesTeam.Services.Implementations
                         var eligibleItems = cartItems.Where(i => i.ProductId == coupon.ProductId.Value);
                         if (eligibleItems.Any())
                         {
-                            // Calculate discountable amount
-                            var eligibleAmount = eligibleItems.Sum(i => (i.ProductSize?.Price ?? 0) * i.Quantity);
+                            // Calculate discountable amount (includes shipping)
+                            var eligibleAmount = eligibleItems.Sum(i => ((i.ProductSize?.Price ?? 0) + i.Product.ShippingPrice) * i.Quantity);
                              if (coupon.Type == DiscountType.Percentage)
                             {
                                 discount = eligibleAmount * (coupon.Value / 100);
@@ -117,6 +118,17 @@ namespace EaglesTeam.Services.Implementations
             _context.Orders.Add(order);
             await _context.SaveChangesAsync(); // generate Order Id
 
+            // Pre-load wood colors if needed
+            Dictionary<int, WoodColor> woodColorCache = new();
+            if (itemWoodColors != null && itemWoodColors.Any())
+            {
+                var woodColorIds = itemWoodColors.Values.Distinct().ToList();
+                var woodColors = await _context.WoodColors
+                    .Where(wc => woodColorIds.Contains(wc.Id))
+                    .ToListAsync();
+                woodColorCache = woodColors.ToDictionary(wc => wc.Id);
+            }
+
             foreach (var item in cartItems)
             {
                 var price = item.ProductSize?.Price ?? 0;
@@ -127,8 +139,17 @@ namespace EaglesTeam.Services.Implementations
                     ProductName = item.Product.Name,
                     SizeName = item.ProductSize?.SizeName,
                     Price = price, // Snapshot
+                    ShippingPrice = item.Product.ShippingPrice, // Snapshot
                     Quantity = item.Quantity
                 };
+
+                // Set wood color per item
+                if (itemWoodColors != null && itemWoodColors.TryGetValue(item.Id, out var wcId) && woodColorCache.TryGetValue(wcId, out var wc))
+                {
+                    orderItem.WoodColorId = wc.Id;
+                    orderItem.WoodColorName = wc.Name;
+                }
+
                 _context.OrderItems.Add(orderItem);
             }
 
@@ -199,7 +220,7 @@ namespace EaglesTeam.Services.Implementations
             return order;
         }
 
-        public async Task<Order> CreateOrderFromProductAsync(string? userId, int productId, int quantity, string address, string phoneNumber)
+        public async Task<Order> CreateOrderFromProductAsync(string? userId, int productId, int quantity, string address, string phoneNumber, int? woodColorId = null)
         {
             var product = await _context.Products
                 .Include(p => p.Sizes)
@@ -218,6 +239,7 @@ namespace EaglesTeam.Services.Implementations
             
             var size = product.Sizes.FirstOrDefault();
             decimal price = size?.Price ?? 0;
+            decimal shipping = product.ShippingPrice;
 
             var order = new Order
             {
@@ -225,7 +247,7 @@ namespace EaglesTeam.Services.Implementations
                 RequiredAddress = address,
                 RequiredPhoneNumber = phoneNumber,
                 Status = OrderStatus.Pending,
-                TotalAmount = price * quantity,
+                TotalAmount = (price + shipping) * quantity,
                 IsSeenByAdmin = false,
                 OrderDate = DateTime.Now
             };
@@ -240,8 +262,21 @@ namespace EaglesTeam.Services.Implementations
                 ProductName = product.Name,
                 SizeName = size?.SizeName,
                 Price = price,
+                ShippingPrice = shipping,
                 Quantity = quantity
             };
+
+            // Set wood color for BuyNow item
+            if (woodColorId.HasValue)
+            {
+                var woodColor = await _context.WoodColors.FindAsync(woodColorId.Value);
+                if (woodColor != null)
+                {
+                    orderItem.WoodColorId = woodColor.Id;
+                    orderItem.WoodColorName = woodColor.Name;
+                }
+            }
+
             _context.OrderItems.Add(orderItem);
 
             await _context.SaveChangesAsync();
@@ -301,7 +336,9 @@ namespace EaglesTeam.Services.Implementations
             return await _context.Orders
                 .Include(o => o.User)
                 .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.Product)
+                    .ThenInclude(oi => oi.Product)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.WoodColor)
                 .OrderByDescending(o => o.OrderDate)
                 .ToListAsync();
         }
@@ -311,7 +348,9 @@ namespace EaglesTeam.Services.Implementations
             return await _context.Orders
                 .Include(o => o.User)
                 .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.Product) // Optional if we want product details
+                    .ThenInclude(oi => oi.Product)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.WoodColor)
                 .FirstOrDefaultAsync(o => o.Id == id);
         }
 
@@ -320,7 +359,9 @@ namespace EaglesTeam.Services.Implementations
             return await _context.Orders
                 .Where(o => o.UserId == userId)
                 .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.Product)
+                    .ThenInclude(oi => oi.Product)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.WoodColor)
                 .OrderByDescending(o => o.OrderDate)
                 .ToListAsync();
         }

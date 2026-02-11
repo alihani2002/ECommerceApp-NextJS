@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Buy Now";
+    var woodColors = ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>;
 }
 
 <h2 class="mb-4">Buy Now</h2>
@@ -20,12 +21,21 @@
                 </div>
                 @{
                     var price = Model.Sizes?.FirstOrDefault()?.Price ?? 0;
+                    var shipping = Model.ShippingPrice;
+                    var total = price + shipping;
                 }
                 <span class="text-muted">@price.ToString("C")</span>
             </li>
+            <li class="list-group-item d-flex justify-content-between lh-sm">
+                <div>
+                    <h6 class="my-0">Shipping</h6>
+                    <small class="text-muted">Flat Rate</small>
+                </div>
+                <span class="text-muted">@shipping.ToString("C")</span>
+            </li>
             <li class="list-group-item d-flex justify-content-between bg-light">
                 <span class="fw-bold">Total (EGP)</span>
-                <strong class="fw-bold">@price.ToString("C")</strong>
+                <strong class="fw-bold">@total.ToString("C")</strong>
             </li>
         </ul>
     </div>
@@ -33,23 +43,43 @@
     <!-- Billing/Delivery Details -->
     <div class="col-md-7 col-lg-8">
         <h4 class="mb-3">Delivery Information</h4>
-        <form asp-action="BuyNow" method="post" class="needs-validation">
+        <form asp-action="BuyNow" method="post" class="needs-validation" id="buyNowForm">
             <input type="hidden" name="productId" value="@Model.Id" />
-            
+
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
                     <div asp-validation-summary="All" class="text-danger"></div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label">Delivery Address</label>
                         <textarea name="address" class="form-control" rows="3" required placeholder="1234 Main St, Apartment, Studio, or Floor"></textarea>
                         <div class="form-text">Please provide full address details to ensure accurate delivery.</div>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label">Phone Number</label>
                         <input type="text" name="phoneNumber" class="form-control" required placeholder="+20 1xx xxx xxxx" />
                     </div>
+
+                    <!-- Wood Color Selection -->
+                    @if (woodColors != null && woodColors.Any())
+                    {
+                        <hr class="my-4">
+                        <h4 class="mb-3">Choose Wood Color <span class="text-danger">*</span></h4>
+                        <input type="hidden" id="WoodColorId" name="WoodColorId" required />
+                        <div class="row g-2 mb-3">
+                            @foreach (var wc in woodColors)
+                            {
+                                <div class="col-4 col-lg-3">
+                                    <div class="wood-color-option border rounded p-2 text-center" data-wood-id="@wc.Id" style="cursor:pointer; transition: all 0.2s;">
+                                        <img src="@wc.ImageUrl" alt="@wc.Name" class="img-fluid rounded mb-1" style="height: 70px; width: 70px; object-fit: cover;" />
+                                        <div class="small fw-bold" style="font-size: 0.7rem;">@wc.Name</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div id="woodColorError" class="text-danger small mt-1" style="display:none;">Please select a wood color.</div>
+                    }
 
                     <hr class="my-4">
 
@@ -63,10 +93,46 @@
                     </div>
 
                     <hr class="my-4">
-                    
+
                      <button type="submit" class="w-100 btn btn-success btn-lg">Confirm Order</button>
                 </div>
             </div>
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var woodColorOptions = document.querySelectorAll('.wood-color-option');
+            var woodColorInput = document.getElementById('WoodColorId');
+            var woodColorError = document.getElementById('woodColorError');
+
+            woodColorOptions.forEach(function (option) {
+                option.addEventListener('click', function () {
+                    woodColorOptions.forEach(function (o) {
+                        o.style.borderColor = '';
+                        o.style.boxShadow = '';
+                        o.style.backgroundColor = '';
+                    });
+                    this.style.borderColor = '#1F3327';
+                    this.style.boxShadow = '0 0 0 3px rgba(31,51,39,0.3)';
+                    this.style.backgroundColor = '#f8f9fa';
+                    woodColorInput.value = this.getAttribute('data-wood-id');
+                    if (woodColorError) woodColorError.style.display = 'none';
+                });
+            });
+
+            var form = document.getElementById('buyNowForm');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    if (woodColorInput && !woodColorInput.value) {
+                        e.preventDefault();
+                        if (woodColorError) woodColorError.style.display = 'block';
+                        woodColorInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            }
+        });
+    </script>
+}

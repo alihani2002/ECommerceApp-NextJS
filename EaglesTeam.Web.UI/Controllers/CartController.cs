@@ -17,8 +17,9 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly IProductService _productService;
         private readonly ICouponService _couponService;
         private readonly IHubContext<OrderHub> _hubContext;
+        private readonly IWoodColorService _woodColorService;
 
-        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService, ICouponService couponService, IHubContext<OrderHub> hubContext)
+        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService, ICouponService couponService, IHubContext<OrderHub> hubContext, IWoodColorService woodColorService)
         {
             _cartService = cartService;
             _userManager = userManager;
@@ -26,6 +27,7 @@ namespace EaglesTeam.Web.UI.Controllers
             _productService = productService;
             _couponService = couponService;
             _hubContext = hubContext;
+            _woodColorService = woodColorService;
         }
 
         private string? GetAuthenticatedUserId() => _userManager.GetUserId(User);
@@ -155,7 +157,7 @@ namespace EaglesTeam.Web.UI.Controllers
                     ViewBag.CouponId = coupon.Id;
                     
                      // Calculate discount for display
-                    decimal totalAmount = items.Sum(i => (i.ProductSize?.Price ?? 0) * i.Quantity);
+                    decimal totalAmount = items.Sum(i => ((i.ProductSize?.Price ?? 0) + i.Product.ShippingPrice) * i.Quantity);
                     decimal discount = 0;
                     
                     if (coupon.IsGlobal)
@@ -167,7 +169,7 @@ namespace EaglesTeam.Web.UI.Controllers
                         var eligible = items.Where(i => i.ProductId == coupon.ProductId.Value);
                         if (eligible.Any())
                         {
-                             var eligibleAmount = eligible.Sum(i => (i.ProductSize?.Price ?? 0) * i.Quantity);
+                             var eligibleAmount = eligible.Sum(i => ((i.ProductSize?.Price ?? 0) + i.Product.ShippingPrice) * i.Quantity);
                              discount = coupon.Type == Core.Entities.DiscountType.Percentage ? eligibleAmount * (coupon.Value / 100) : coupon.Value;
                              if (discount > eligibleAmount) discount = eligibleAmount;
                         }
@@ -182,12 +184,14 @@ namespace EaglesTeam.Web.UI.Controllers
                 }
             }
 
-            return View(items); 
+            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+
+            return View(items);
         }
 
         [HttpPost]
         public async Task<IActionResult> Checkout(
-            string address, 
+            string address,
             string phoneNumber,
             string? FirstName,
             string? LastName,
@@ -197,25 +201,27 @@ namespace EaglesTeam.Web.UI.Controllers
             string? State,
             string? PostZip,
             string? Email,
-            string? OrderNotes)
+            string? OrderNotes,
+            Dictionary<int, int>? ItemWoodColors)
         {
             if(string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(phoneNumber))
             {
                 ModelState.AddModelError("", "Address and Phone Number are required.");
+                ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
                 return View(await _cartService.GetCartItemsAsync(GetCartIdentifier()));
             }
 
             try
             {
                 var userId = GetAuthenticatedUserId();
-                
+
                 string? couponCode = null;
                 if (Request.Cookies.TryGetValue("AppliedCoupon", out string code))
                 {
                     couponCode = code;
                 }
 
-                var order = await _orderService.CreateOrderAsync(GetCartIdentifier(), userId, address, phoneNumber, couponCode);
+                var order = await _orderService.CreateOrderAsync(GetCartIdentifier(), userId, address, phoneNumber, couponCode, ItemWoodColors);
 
                 // Update order with additional fields
                 order.FirstName = FirstName;
@@ -241,6 +247,7 @@ namespace EaglesTeam.Web.UI.Controllers
             catch (Exception ex)
             {
                 ModelState.AddModelError("", ex.Message);
+                ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
                 return View(await _cartService.GetCartItemsAsync(GetCartIdentifier()));
             }
         }
@@ -250,25 +257,27 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             var product = await _productService.GetProductByIdAsync(productId);
             if (product == null) return NotFound();
-            return View(product); 
+            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+            return View(product);
         }
 
         [AllowAnonymous]
         [HttpPost]
-        public async Task<IActionResult> BuyNow(int productId, string address, string phoneNumber)
+        public async Task<IActionResult> BuyNow(int productId, string address, string phoneNumber, int? WoodColorId)
         {
             if (string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(phoneNumber))
             {
                 ModelState.AddModelError("", "Address and Phone Number are required.");
                 var product = await _productService.GetProductByIdAsync(productId);
+                ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
                 return View(product);
             }
 
             try
             {
                 var userId = GetAuthenticatedUserId();
-                var order = await _orderService.CreateOrderFromProductAsync(userId, productId, 1, address, phoneNumber);
-                
+                var order = await _orderService.CreateOrderFromProductAsync(userId, productId, 1, address, phoneNumber, WoodColorId);
+
                 // Notify Hub
                 await _hubContext.Clients.All.SendAsync("ReceiveNewOrder", order.Id);
 
@@ -278,6 +287,7 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 ModelState.AddModelError("", ex.Message);
                 var product = await _productService.GetProductByIdAsync(productId);
+                ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
                 return View(product);
             }
         }

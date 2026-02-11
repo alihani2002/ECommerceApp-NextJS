@@ -2,9 +2,26 @@
 
 @{
     ViewData["Title"] = "Checkout";
-    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? 0));
-    var total = subtotal;
+    var itemsSubtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? 0));
+    var shippingTotal = Model.Sum(i => i.Quantity * i.Product.ShippingPrice);
+    var subtotal = itemsSubtotal + shippingTotal; // Actually usually subtotal excludes shipping?
+    // User requirement: "Total order amount includes: SUM(itemPrice × qty) + SUM(shippingPrice × qty) - discount"
+    // And "Show total shipping as a separate line before grand total"
+    // Usually Subtotal is just Items. Shipping is added.
+    // Let's stick to standard: Subtotal = Items. Total = Items + Shipping - Discount.
+    
+    // Correction: variable 'subtotal' in original code was used as "Cart Subtotal".
+    // I will use 'itemsSubtotal' as "Cart Subtotal".
+    
+    var total = itemsSubtotal + shippingTotal;
+    var woodColors = ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>;
 }
+<!-- ... (Hero Section Unchanged - omitted from replacement if possible, but replace_file_content replaces range. I should check start lines) ... -->
+<!-- Wait, I can't replace the whole file or large chunks easily if I want to keep other parts. I should use multiple chunks if needed or replace smaller parts. -->
+<!-- Step 1: Replace top block with calculations -->
+<!-- Step 2: Replace table body -->
+
+<!-- Let's do Step 1 first. -->
 
 <!-- Start Hero Section -->
 <div class="hero">
@@ -136,13 +153,42 @@
                                         @foreach (var item in Model)
                                         {
                                             <tr>
-                                                <td>@item.Product.Name <strong class="mx-2">x</strong> @item.Quantity (@(item.ProductSize?.SizeName ?? "Default"))</td>
+                                                <td>
+                                                    @item.Product.Name <strong class="mx-2">x</strong> @item.Quantity (@(item.ProductSize?.SizeName ?? "Default"))
+                                                    @if(item.Product.ShippingPrice > 0)
+                                                    {
+                                                        <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("C"))</small>
+                                                    }
+                                                </td>
                                                 <td>@((item.Quantity * (item.ProductSize?.Price ?? 0)).ToString("C"))</td>
                                             </tr>
+                                            @if (woodColors != null && woodColors.Any())
+                                            {
+                                                <tr>
+                                                    <td colspan="2" class="pt-1 pb-3">
+                                                        <div class="small fw-bold text-muted mb-2">Wood Color for @item.Product.Name <span class="text-danger">*</span></div>
+                                                        <input type="hidden" class="wood-color-input" name="ItemWoodColors[@item.Id]" data-item-id="@item.Id" required />
+                                                        <div class="d-flex flex-wrap gap-2">
+                                                            @foreach (var wc in woodColors)
+                                                            {
+                                                                <div class="wood-color-option border rounded p-1 text-center" data-wood-id="@wc.Id" data-item-id="@item.Id" style="cursor:pointer; transition: all 0.2s; width: 75px;">
+                                                                    <img src="@wc.ImageUrl" alt="@wc.Name" class="img-fluid rounded mb-1" style="height: 50px; width: 50px; object-fit: cover;" />
+                                                                    <div class="small fw-bold" style="font-size: 0.6rem;">@wc.Name</div>
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                        <div class="wood-color-error text-danger small mt-1" data-item-id="@item.Id" style="display:none;">Please select a wood color.</div>
+                                                    </td>
+                                                </tr>
+                                            }
                                         }
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Cart Subtotal</strong></td>
-                                            <td class="text-black">@subtotal.ToString("C")</td>
+                                            <td class="text-black">@itemsSubtotal.ToString("C")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-black font-weight-bold"><strong>Shipping</strong></td>
+                                            <td class="text-black">@shippingTotal.ToString("C")</td>
                                         </tr>
                                         
                                         @if (ViewBag.DiscountAmount != null && (decimal)ViewBag.DiscountAmount > 0)
@@ -156,7 +202,7 @@
                                             </tr>
                                             <tr>
                                                 <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
-                                                <td class="text-black font-weight-bold"><strong>@((subtotal - (decimal)ViewBag.DiscountAmount).ToString("C"))</strong></td>
+                                                <td class="text-black font-weight-bold"><strong>@((total - (decimal)ViewBag.DiscountAmount).ToString("C"))</strong></td>
                                             </tr>
                                         }
                                         else
@@ -210,3 +256,55 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var woodColorOptions = document.querySelectorAll('.wood-color-option');
+
+            woodColorOptions.forEach(function (option) {
+                option.addEventListener('click', function () {
+                    var itemId = this.getAttribute('data-item-id');
+                    // Remove active from same item's options only
+                    document.querySelectorAll('.wood-color-option[data-item-id="' + itemId + '"]').forEach(function (o) {
+                        o.style.borderColor = '';
+                        o.style.boxShadow = '';
+                        o.style.backgroundColor = '';
+                    });
+                    // Set active
+                    this.style.borderColor = '#1F3327';
+                    this.style.boxShadow = '0 0 0 3px rgba(31,51,39,0.3)';
+                    this.style.backgroundColor = '#f8f9fa';
+                    // Set the hidden input for this item
+                    var input = document.querySelector('.wood-color-input[data-item-id="' + itemId + '"]');
+                    if (input) input.value = this.getAttribute('data-wood-id');
+                    // Hide error
+                    var error = document.querySelector('.wood-color-error[data-item-id="' + itemId + '"]');
+                    if (error) error.style.display = 'none';
+                });
+            });
+
+            // Validate all wood color selections on form submit
+            var form = document.querySelector('form[action*="Checkout"]');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    var allInputs = document.querySelectorAll('.wood-color-input');
+                    var valid = true;
+                    allInputs.forEach(function (input) {
+                        if (!input.value) {
+                            valid = false;
+                            var itemId = input.getAttribute('data-item-id');
+                            var error = document.querySelector('.wood-color-error[data-item-id="' + itemId + '"]');
+                            if (error) error.style.display = 'block';
+                        }
+                    });
+                    if (!valid) {
+                        e.preventDefault();
+                        var firstError = document.querySelector('.wood-color-error[style*="block"]');
+                        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            }
+        });
+    </script>
+}

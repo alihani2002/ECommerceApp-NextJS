@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using EaglesTeam.Web.UI.Hubs;
+using EaglesTeam.Web.UI.Models;
+using System.Globalization;
 
 namespace EaglesTeam.Web.UI.Controllers
 {
@@ -56,7 +58,102 @@ namespace EaglesTeam.Web.UI.Controllers
                 ActiveOrders = orders.Where(o => o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled).OrderByDescending(o => o.OrderDate)
             };
 
+            // Calculate Chart Data
+
+            // 1. Daily (Last 30 Days)
+            var last30Days = Enumerable.Range(0, 30).Select(i => DateTime.Today.AddDays(-i)).OrderBy(d => d).ToList();
+            foreach (var date in last30Days)
+            {
+                var stats = orders.Where(o => o.OrderDate.Date == date).ToList();
+                model.DailyOrders.Add(new Models.ChartData
+                {
+                    Label = date.ToString("MMM dd"),
+                    Value = stats.Count,
+                    Revenue = stats.Sum(o => o.TotalAmount)
+                });
+            }
+
+            // 2. Weekly (Last 12 Weeks) - Simplified to last 12 weeks
+            var currentWeek = System.Globalization.ISOWeek.GetWeekOfYear(DateTime.Now);
+            for (int i = 11; i >= 0; i--)
+            {
+                var targetDate = DateTime.Now.AddDays(-i * 7);
+                var weekStart = targetDate.AddDays(-(int)targetDate.DayOfWeek); 
+                var weekEnd = weekStart.AddDays(6);
+                
+                var stats = orders.Where(o => o.OrderDate.Date >= weekStart.Date && o.OrderDate.Date <= weekEnd.Date).ToList();
+                model.WeeklyOrders.Add(new Models.ChartData
+                {
+                    Label = $"W{System.Globalization.ISOWeek.GetWeekOfYear(targetDate)}",
+                    Value = stats.Count,
+                    Revenue = stats.Sum(o => o.TotalAmount)
+                });
+            }
+
+            // 3. Monthly (Last 12 Months)
+            var last12Months = Enumerable.Range(0, 12).Select(i => DateTime.Today.AddMonths(-i)).OrderBy(d => d).ToList();
+            foreach (var date in last12Months)
+            {
+                var stats = orders.Where(o => o.OrderDate.Month == date.Month && o.OrderDate.Year == date.Year).ToList();
+                model.MonthlyOrders.Add(new Models.ChartData
+                {
+                    Label = date.ToString("MMM yyyy"),
+                    Value = stats.Count,
+                    Revenue = stats.Sum(o => o.TotalAmount)
+                });
+            }
+
+            // 4. Yearly (Last 5 Years)
+            var last5Years = Enumerable.Range(0, 5).Select(i => DateTime.Today.AddYears(-i)).OrderBy(d => d).ToList();
+            foreach (var date in last5Years)
+            {
+                var stats = orders.Where(o => o.OrderDate.Year == date.Year).ToList();
+                model.YearlyOrders.Add(new Models.ChartData
+                {
+                    Label = date.ToString("yyyy"),
+                    Value = stats.Count,
+                    Revenue = stats.Sum(o => o.TotalAmount)
+                });
+            }
+
             return View(model);
+        }
+
+        public async Task<IActionResult> ProductAnalysis()
+        {
+            var orders = await _orderService.GetAllOrdersAsync();
+            var products = await _productService.GetAllProductsAsync();
+
+            // Flatten OrderItems from all orders
+            var productStats = orders
+                .SelectMany(o => o.OrderItems)
+                .GroupBy(i => i.ProductId)
+                .Select(g => new
+                {
+                    ProductId = g.Key,
+                    TotalSold = g.Sum(i => i.Quantity),
+                    TotalRevenue = g.Sum(i => i.Price * i.Quantity)
+                })
+                .ToList();
+
+            // Join with Products to get names/categories and include products with 0 sales
+            var analysis = products.Select(p => {
+                var stats = productStats.FirstOrDefault(s => s.ProductId == p.Id);
+                return new Models.ProductAnalysisViewModel
+                {
+                    ProductId = p.Id,
+                    ProductName = p.Name,
+                    CategoryName = p.Category?.Name ?? "Uncategorized",
+                    TotalSold = stats?.TotalSold ?? 0,
+                    TotalRevenue = stats?.TotalRevenue ?? 0,
+                    ImageUrl = p.Images.FirstOrDefault()?.ImageUrl ?? ""
+                };
+            })
+            .OrderByDescending(p => p.TotalSold)
+            .ThenByDescending(p => p.TotalRevenue)
+            .ToList();
+
+            return View(analysis);
         }
 
         // --- Categories ---

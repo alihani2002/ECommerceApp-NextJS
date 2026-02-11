@@ -325,7 +325,16 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("ShippingPrice")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("SizeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("WoodColorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WoodColorName")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -333,6 +342,8 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.HasIndex("OrderId");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("WoodColorId");
 
                     b.ToTable("OrderItems");
                 });
@@ -369,6 +380,9 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("ShippingPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Stock")
                         .HasColumnType("int");
@@ -455,6 +469,27 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("ProductSizes");
+                });
+
+            modelBuilder.Entity("EaglesTeam.Core.Entities.WoodColor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WoodColors");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -645,9 +680,15 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("EaglesTeam.Core.Entities.WoodColor", "WoodColor")
+                        .WithMany()
+                        .HasForeignKey("WoodColorId");
+
                     b.Navigation("Order");
 
                     b.Navigation("Product");
+
+                    b.Navigation("WoodColor");
                 });
 
             modelBuilder.Entity("EaglesTeam.Core.Entities.Product", b =>
