@@ -219,17 +219,10 @@
                                 {
                                     <div class="mb-5">
                                         <h3 class="h6 mb-3 text-black">Coupon Code</h3>
-                                        @if(TempData["CouponError"] != null)
-                                        {
-                                            <div class="alert alert-danger p-2 small">@TempData["CouponError"]</div>
-                                        }
-                                        @if(TempData["CouponSuccess"] != null)
-                                        {
-                                           <div class="alert alert-success p-2 small">@TempData["CouponSuccess"]</div>
-                                        }
+                                        <div id="coupon-message" style="display: none;"></div>
                                         <div class="d-flex">
-                                            <input type="text" name="code" class="form-control mr-2" placeholder="Coupon Code">
-                                            <button type="submit" asp-action="ApplyCoupon" formnovalidate class="btn btn-black btn-sm">Apply</button>
+                                            <input type="text" id="coupon-code-input" class="form-control mr-2" placeholder="Coupon Code">
+                                            <button type="button" id="apply-coupon-btn" class="btn btn-black btn-sm">Apply</button>
                                         </div>
                                     </div>
                                 }
@@ -304,6 +297,68 @@
                         if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
                 });
+            }
+
+            // AJAX Coupon Application
+            const applyCouponBtn = document.getElementById('apply-coupon-btn');
+            const couponInput = document.getElementById('coupon-code-input');
+            const couponMessage = document.getElementById('coupon-message');
+
+            if (applyCouponBtn && couponInput) {
+                applyCouponBtn.addEventListener('click', function() {
+                    const code = couponInput.value.trim();
+                    
+                    if (!code) {
+                        showCouponMessage('Please enter a coupon code.', false);
+                        return;
+                    }
+
+                    // Disable button during request
+                    applyCouponBtn.disabled = true;
+                    applyCouponBtn.textContent = 'Applying...';
+
+                    // Get anti-forgery token
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                    $.ajax({
+                        url: '/Cart/ApplyCoupon',
+                        type: 'POST',
+                        data: {
+                            code: code,
+                            __RequestVerificationToken: token
+                        },
+                        success: function(response) {
+                            showCouponMessage(response.message, response.success);
+                            if (response.success) {
+                                // Reload page after short delay to show updated total
+                                setTimeout(function() {
+                                    window.location.reload();
+                                }, 1500);
+                            }
+                        },
+                        error: function() {
+                            showCouponMessage('An error occurred. Please try again.', false);
+                        },
+                        complete: function() {
+                            applyCouponBtn.disabled = false;
+                            applyCouponBtn.textContent = 'Apply';
+                        }
+                    });
+                });
+
+                // Allow Enter key to apply coupon
+                couponInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        applyCouponBtn.click();
+                    }
+                });
+            }
+
+            function showCouponMessage(message, isSuccess) {
+                couponMessage.className = isSuccess ? 'alert alert-success p-2 small mb-2' : 'alert alert-danger p-2 small mb-2';
+                couponMessage.textContent = message;
+                couponMessage.style.display = 'block';
             }
         });
     </script>

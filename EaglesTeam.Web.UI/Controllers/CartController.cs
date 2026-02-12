@@ -116,21 +116,19 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             if (string.IsNullOrWhiteSpace(code))
             {
-                TempData["CouponError"] = "Please enter a coupon code.";
-                return RedirectToAction(nameof(Checkout));
+                return Json(new { success = false, message = "Please enter a coupon code." });
             }
 
             var isValid = await _couponService.ValidateCouponAsync(code);
             if (isValid)
             {
                 Response.Cookies.Append("AppliedCoupon", code, new CookieOptions { Expires = DateTime.Now.AddHours(1), HttpOnly = true });
-                TempData["CouponSuccess"] = "Coupon applied successfully!";
+                return Json(new { success = true, message = "Coupon applied successfully! Please refresh to see updated total." });
             }
             else
             {
-                TempData["CouponError"] = "Invalid or expired coupon code.";
+                return Json(new { success = false, message = "Invalid or expired coupon code." });
             }
-            return RedirectToAction(nameof(Checkout));
         }
 
         [HttpPost]
