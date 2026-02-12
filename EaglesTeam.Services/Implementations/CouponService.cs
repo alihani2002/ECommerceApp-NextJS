@@ -87,5 +87,28 @@ namespace EaglesTeam.Services.Implementations
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task<Coupon?> GetCouponByIdAsync(int id)
+        {
+            return await _context.Coupons
+                .Include(c => c.Product)
+                .FirstOrDefaultAsync(c => c.Id == id);
+        }
+
+        public async Task UpdateCouponAsync(Coupon coupon)
+        {
+            _context.Coupons.Update(coupon);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task ToggleCouponStatusAsync(int id)
+        {
+            var coupon = await _context.Coupons.FindAsync(id);
+            if (coupon != null)
+            {
+                coupon.IsActive = !coupon.IsActive;
+                await _context.SaveChangesAsync();
+            }
+        }
     }
 }

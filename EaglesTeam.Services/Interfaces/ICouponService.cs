@@ -19,5 +19,9 @@ namespace EaglesTeam.Services.Interfaces
         /// Background job method to deactivate expired coupons.
         /// </summary>
         Task DeactivateExpiredCouponsAsync();
+
+        Task<Coupon?> GetCouponByIdAsync(int id);
+        Task UpdateCouponAsync(Coupon coupon);
+        Task ToggleCouponStatusAsync(int id);
     }
 }

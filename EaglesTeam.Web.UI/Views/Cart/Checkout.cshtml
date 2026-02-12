@@ -56,7 +56,7 @@
             <div class="row mb-5">
                 <div class="col-md-12">
                     <div class="border p-4 rounded" role="alert">
-                        Returning customer? <a asp-controller="Account" asp-action="Login">Click here</a> to login
+                        Returning customer? <a asp-area="Identity" asp-page="/Account/Login">Click here</a> to login
                     </div>
                 </div>
             </div>
@@ -157,10 +157,10 @@
                                                     @item.Product.Name <strong class="mx-2">x</strong> @item.Quantity (@(item.ProductSize?.SizeName ?? "Default"))
                                                     @if(item.Product.ShippingPrice > 0)
                                                     {
-                                                        <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("C"))</small>
+                                                        <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("0.00")) L.E</small>
                                                     }
                                                 </td>
-                                                <td>@((item.Quantity * (item.ProductSize?.Price ?? 0)).ToString("C"))</td>
+                                                <td>@((item.Quantity * (item.ProductSize?.Price ?? 0)).ToString("0.00")) L.E</td>
                                             </tr>
                                             @if (woodColors != null && woodColors.Any())
                                             {
@@ -184,11 +184,11 @@
                                         }
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Cart Subtotal</strong></td>
-                                            <td class="text-black">@itemsSubtotal.ToString("C")</td>
+                                            <td class="text-black">@itemsSubtotal.ToString("0.00") L.E</td>
                                         </tr>
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Shipping</strong></td>
-                                            <td class="text-black">@shippingTotal.ToString("C")</td>
+                                            <td class="text-black">@shippingTotal.ToString("0.00") L.E</td>
                                         </tr>
                                         
                                         @if (ViewBag.DiscountAmount != null && (decimal)ViewBag.DiscountAmount > 0)
@@ -198,18 +198,18 @@
                                                     <strong>Discount (Coupon: @ViewBag.CouponCode)</strong>
                                                     <button type="submit" asp-action="RemoveCoupon" formnovalidate class="btn btn-sm btn-link text-danger p-0 d-inline ml-2" style="font-size: 0.8em;">(Remove)</button>
                                                 </td>
-                                                <td class="font-weight-bold">-@(((decimal)ViewBag.DiscountAmount).ToString("C"))</td>
+                                                <td class="font-weight-bold">-@(((decimal)ViewBag.DiscountAmount).ToString("0.00")) L.E</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
-                                                <td class="text-black font-weight-bold"><strong>@((total - (decimal)ViewBag.DiscountAmount).ToString("C"))</strong></td>
+                                                <td class="text-black font-weight-bold"><strong>@((total - (decimal)ViewBag.DiscountAmount).ToString("0.00")) L.E</strong></td>
                                             </tr>
                                         }
                                         else
                                         {
                                             <tr>
                                                 <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
-                                                <td class="text-black font-weight-bold"><strong>@total.ToString("C")</strong></td>
+                                                <td class="text-black font-weight-bold"><strong>@total.ToString("0.00") L.E</strong></td>
                                             </tr>
                                         }
                                     </tbody>

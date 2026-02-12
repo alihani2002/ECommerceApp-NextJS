@@ -5,7 +5,7 @@
     var mainImage = Model.Images?.FirstOrDefault()?.ImageUrl ?? "https://via.placeholder.com/500";
     var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : 0;
     var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : 0;
-    var priceDisplay = minPrice == maxPrice ? minPrice.ToString("C") : $"{minPrice:C} - {maxPrice:C}";
+    var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0.00} L.E - {maxPrice:0.00} L.E";
 }
 
 <div class="container mt-5">
@@ -28,7 +28,7 @@
         <div class="col-md-6">
             <h1>@Model.Name</h1>
             <h3 class="text-secondary" id="priceDisplay">@priceDisplay</h3>
-            <p class="text-muted mb-2">Shipping: @Model.ShippingPrice.ToString("C")</p>
+            <p class="text-muted mb-2">Shipping: @Model.ShippingPrice.ToString("0.00") L.E</p>
             <p class="mt-3">@Model.Description</p>
             
             <form asp-controller="Cart" asp-action="AddToCart" method="post" class="mt-4">
@@ -44,7 +44,7 @@
                                 <div class="form-check me-3">
                                     <input class="form-check-input" type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price" required>
                                     <label class="form-check-label" for="size-@size.Id">
-                                        @size.SizeName (@size.Price.ToString("C"))
+                                        @size.SizeName (@size.Price.ToString("0.00") L.E)
                                     </label>
                                 </div>
                             }
@@ -76,7 +76,7 @@
         sizeInputs.forEach(input => {
             input.addEventListener('change', function() {
                 const price = parseFloat(this.getAttribute('data-price'));
-                priceDisplay.textContent = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
+                priceDisplay.textContent = price.toFixed(2) + ' L.E';
             });
         });
 

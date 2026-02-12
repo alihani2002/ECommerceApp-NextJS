@@ -28,19 +28,16 @@
                         {
                             <small class="text-muted">Size: @item.ProductSize.SizeName</small><br/>
                         }
-                        <small class="text-muted">@item.Quantity x @((item.ProductSize?.Price ?? 0).ToString("C"))</small>
+                        <small class="text-muted">@item.Quantity x @((item.ProductSize?.Price ?? 0).ToString("0.00")) L.E</small>
                     </div>
-                    <form asp-action="Remove" method="post" style="display: inline;">
-                        <input type="hidden" name="id" value="@item.Id" />
-                        <button type="submit" class="btn btn-black btn-sm">X</button>
-                    </form>
+                    <button type="button" class="btn btn-black btn-sm remove-from-cart-btn" data-cart-item-id="@item.Id">X</button>
                 </div>
             }
         </div>
         <div class="cart-footer mt-auto pt-3 border-top">
             <div class="d-flex justify-content-between mb-3">
                 <strong>Subtotal:</strong>
-                <strong>@subtotal.ToString("C")</strong>
+                <strong>@subtotal.ToString("0.00") L.E</strong>
             </div>
             <a asp-controller="Cart" asp-action="Checkout" class="btn btn-primary btn-block w-100">Checkout</a>
             <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary btn-block w-100 mt-2">View Cart</a>

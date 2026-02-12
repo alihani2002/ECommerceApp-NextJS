@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <!-- Custom site CSS -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @Html.AntiForgeryToken()
 </head>
 <body>
     <div id="loader-wrapper">
@@ -288,9 +289,32 @@
                 </text>
             }
             
-            // Remove from cart within sidebar - Handled by Form in view now, keeping this for reference or fallback if needed
-            $(document).on('click', '.remove-from-cart', function() {
-                 // Legacy listener, might be unused if view uses forms now
+            // Remove from cart within sidebar using AJAX
+            $(document).on('click', '.remove-from-cart-btn', function() {
+                var cartItemId = $(this).data('cart-item-id');
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                
+                $.ajax({
+                    url: '/Cart/RemoveJson',
+                    type: 'POST',
+                    data: { 
+                        id: cartItemId,
+                        __RequestVerificationToken: token
+                    },
+                    success: function(response) {
+                        if(response.success) {
+                            // Reload cart sidebar content without closing it
+                            loadCartSidebar();
+                        } else {
+                            alert('Failed to remove item from cart.');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error removing item:', error);
+                        console.error('Response:', xhr.responseText);
+                        alert('An error occurred while removing the item.');
+                    }
+                });
             });
 
             // Quick Add - Open Modal

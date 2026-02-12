@@ -218,6 +218,9 @@ namespace EaglesTeam.Web.UI.Controllers
         // --- Coupons ---
         public async Task<IActionResult> ManageCoupons()
         {
+            // Automatically deactivate expired coupons
+            await _couponService.DeactivateExpiredCouponsAsync();
+            
             var coupons = await _couponService.GetAllCouponsAsync();
             return View(coupons);
         }
@@ -251,10 +254,40 @@ namespace EaglesTeam.Web.UI.Controllers
             return View(coupon);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> DeleteCoupon(int id)
+        [HttpGet]
+        public async Task<IActionResult> EditCoupon(int id)
         {
-            await _couponService.DeleteCouponAsync(id);
+            var coupon = await _couponService.GetCouponByIdAsync(id);
+            if (coupon == null) return NotFound();
+            ViewBag.Products = await _productService.GetAllProductsAsync();
+            return View(coupon);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditCoupon(Coupon coupon)
+        {
+            ModelState.Remove("Product");
+            
+            if (ModelState.IsValid)
+            {
+                if (coupon.EndDate < coupon.StartDate)
+                {
+                    ModelState.AddModelError("EndDate", "End date must be after start date.");
+                }
+                else
+                {
+                    await _couponService.UpdateCouponAsync(coupon);
+                    return RedirectToAction(nameof(ManageCoupons));
+                }
+            }
+            ViewBag.Products = await _productService.GetAllProductsAsync();
+            return View(coupon);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ToggleCouponStatus(int id)
+        {
+            await _couponService.ToggleCouponStatusAsync(id);
             return RedirectToAction(nameof(ManageCoupons));
         }
 
