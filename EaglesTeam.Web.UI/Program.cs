@@ -2,6 +2,7 @@ using EaglesTeam.Infrastructure;
 using EaglesTeam.Services;
 using EaglesTeam.Web.UI;
 using EaglesTeam.Infrastructure.Data;
+using EaglesTeam.Web.UI.Middlewares;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using EaglesTeam.Core.Entities;
@@ -69,6 +70,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.UseVisitorTracking();
 
 app.UseRouting();
 

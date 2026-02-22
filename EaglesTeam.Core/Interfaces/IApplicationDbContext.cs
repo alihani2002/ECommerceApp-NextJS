@@ -13,6 +13,7 @@ namespace EaglesTeam.Core.Interfaces
         DbSet<ProductImage> ProductImages { get; }
         DbSet<ProductSize> ProductSizes { get; }
         DbSet<Coupon> Coupons { get; }
+        DbSet<Visitor> Visitors { get; }
         DbSet<WoodColor> WoodColors { get; }
 
         int SaveChanges();

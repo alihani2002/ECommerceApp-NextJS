@@ -20,6 +20,49 @@ body {
   background-color: #eff2f1;
 }
 
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in-up {
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.animate-fade-in-up-delay-1 {
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out 0.2s forwards;
+}
+
+.animate-fade-in-up-delay-2 {
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out 0.4s forwards;
+}
+
+.animate-fade-in {
+  opacity: 0;
+  animation: fadeIn 1s ease-out forwards;
+}
+
 a {
   text-decoration: none;
   -webkit-transition: .3s all ease;
@@ -139,7 +182,7 @@ a.more {
 }
 
 .hero {
-  background: #1F3327;
+  background: #ffffff;
   padding: calc(4rem - 30px) 0 0rem 0;
 }
 
@@ -168,7 +211,7 @@ a.more {
 
 .hero h1 {
   font-weight: 700;
-  color: #ffffff;
+  color: #1F3327;
   margin-bottom: 30px;
 }
 
@@ -179,7 +222,7 @@ a.more {
 }
 
 .hero p {
-  color: rgba(255, 255, 255, 0.5);
+  color: #6a6a6a;
   margin-bottom: 30px;
 }
 
@@ -225,7 +268,7 @@ a.more {
   position: absolute;
   width: 255px;
   height: 217px;
-  background-image: url("../images/dots-light.svg");
+  background-image: url("../images/dots-green.svg");
   background-size: contain;
   background-repeat: no-repeat;
   right: -100px;
@@ -284,11 +327,13 @@ a.more {
 .btn.btn-white-outline {
   background: transparent;
   border-width: 2px;
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: #1F3327;
+  color: #1F3327;
 }
 
 .btn.btn-white-outline:hover {
-  border-color: white;
+  background: #1F3327;
+  border-color: #1F3327;
   color: #ffffff;
 }
 

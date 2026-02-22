@@ -16,7 +16,7 @@ namespace EaglesTeam.Services
 
             // Services
             services.AddHttpClient<ITelegramService, TelegramNotificationService>();
-            services.AddScoped<IEmailService, MailjetService>();
+            services.AddScoped<IEmailService, NullEmailService>();
             services.AddScoped<ICloudinaryService, CloudinaryService>(); 
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IProductService, ProductService>();
@@ -24,6 +24,7 @@ namespace EaglesTeam.Services
             services.AddScoped<IOrderService, OrderService>(); 
             services.AddScoped<ICouponService, CouponService>();
             services.AddScoped<IWoodColorService, WoodColorService>();
+            services.AddScoped<IVisitorService, VisitorService>();
         }
     }
 }

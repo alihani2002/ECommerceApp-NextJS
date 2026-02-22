@@ -57,7 +57,7 @@
                         <td class="fw-bold">${totalDisplay}</td>
                         <td><span class="badge bg-secondary">${order.status}</span></td>
                         <td>
-                            <a href="/Cart/OrderConfirmation/${order.id}" class="btn btn-sm btn-outline-primary">View Details</a>
+                            <a href="@Url.Action("OrderConfirmation", "Cart")/${order.id}" class="btn btn-sm btn-outline-primary">View Details</a>
                         </td>
                     `;
                     tbody.appendChild(tr);

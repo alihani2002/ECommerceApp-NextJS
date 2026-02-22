@@ -22,6 +22,7 @@ namespace EaglesTeam.Infrastructure.Data
         public DbSet<ProductSize> ProductSizes { get; set; }
         public DbSet<Coupon> Coupons { get; set; }
         public DbSet<WoodColor> WoodColors { get; set; }
+        public DbSet<Visitor> Visitors { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

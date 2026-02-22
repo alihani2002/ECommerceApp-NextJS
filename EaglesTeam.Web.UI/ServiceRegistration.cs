@@ -17,7 +17,7 @@ namespace EaglesTeam.Web.UI
             services.Configure<IdentityOptions>(options =>
             {
                 // Enable Email Confirmation
-                options.SignIn.RequireConfirmedAccount = true;
+                options.SignIn.RequireConfirmedAccount = false;
                 
                 options.Password.RequiredLength = 8;
                 options.Password.RequireDigit = false;

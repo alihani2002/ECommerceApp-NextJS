@@ -22,6 +22,7 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly ICouponService _couponService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHubContext<OrderHub> _hubContext;
+        private readonly IVisitorService _visitorService;
 
         public AdminController(
             ICategoryService categoryService, 
@@ -30,7 +31,8 @@ namespace EaglesTeam.Web.UI.Controllers
             ICloudinaryService cloudinaryService,
             ICouponService couponService,
             UserManager<ApplicationUser> userManager,
-            IHubContext<OrderHub> hubContext)
+            IHubContext<OrderHub> hubContext,
+            IVisitorService visitorService)
         {
             _categoryService = categoryService;
             _productService = productService;
@@ -39,6 +41,7 @@ namespace EaglesTeam.Web.UI.Controllers
             _couponService = couponService;
             _userManager = userManager;
             _hubContext = hubContext;
+            _visitorService = visitorService;
         }
 
         public async Task<IActionResult> Index()
@@ -48,12 +51,17 @@ namespace EaglesTeam.Web.UI.Controllers
             var categories = await _categoryService.GetAllCategoriesAsync();
             var users = _userManager.Users.Count(); 
 
+            var totalVisitorsToday = await _visitorService.GetTodayVisitorCountAsync();
+            var totalVisitorsAllTime = await _visitorService.GetTotalVisitorCountAsync();
+
             var model = new Models.DashboardViewModel
             {
                 TotalOrders = orders.Count(),
                 TotalProducts = products.Count(),
                 TotalCategories = categories.Count(),
                 TotalUsers = users,
+                TotalVisitorsToday = totalVisitorsToday,
+                TotalVisitorsAllTime = totalVisitorsAllTime,
                 RecentOrders = orders.OrderByDescending(o => o.OrderDate).Take(10),
                 ActiveOrders = orders.Where(o => o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled).OrderByDescending(o => o.OrderDate)
             };
