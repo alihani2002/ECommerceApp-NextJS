@@ -176,13 +176,25 @@
 
     <!-- Cart Sidebar -->
     <div class="offcanvas offcanvas-end" tabindex="-1" id="cartSidebar" aria-labelledby="cartSidebarLabel">
-        <div class="offcanvas-header">
+        <div class="offcanvas-header border-bottom">
             <h5 class="offcanvas-title" id="cartSidebarLabel">Your Cart</h5>
-            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close" id="closeCartSidebar"></button>
         </div>
-        <div class="offcanvas-body" id="cartSidebarBody">
+        <div class="offcanvas-body p-0" id="cartSidebarBody">
             <!-- Content loaded via AJAX -->
-            <div class="text-center">Loading...</div>
+            <div class="p-4 text-center">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Added to Cart Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 5000;">
+        <div id="cartToast" class="toast align-items-center text-white bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle-fill me-2"></i> Item added to cart successfully!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
         </div>
     </div>
 
@@ -263,20 +275,17 @@
                 });
             }
 
-            // Expose for Quick Add
+            // Expose for Refresh
             window.refreshCartSidebar = function() {
                  loadCartSidebar();
-                 var bsOffcanvas = new bootstrap.Offcanvas(cartSidebar);
-                 bsOffcanvas.show();
             }
 
-            @if (TempData["ShowCartSidebar"] != null && (bool)TempData["ShowCartSidebar"] == true)
-            {
-                <text>
-                // Auto-open sidebar if flag is set (e.g. after redirect)
-                refreshCartSidebar();
-                </text>
-            }
+            // Fix for sidebar close button if Bootstrap data-attribute fails
+            $('#closeCartSidebar').on('click', function() {
+                var offcanvasElement = document.getElementById('cartSidebar');
+                var bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (bsOffcanvas) bsOffcanvas.hide();
+            });
             
             // Remove from cart within sidebar using AJAX
             $(document).on('click', '.remove-from-cart-btn', function() {
@@ -377,25 +386,55 @@
                 }, 300);
             });
 
-            // Handle Add to Cart Form Submission (Validation Only)
+            // Handle Add to Cart Form Submission (AJAX)
             $('#quickAddForm').on('submit', function(e) {
-                // Get selected size
-                var sizeId = $('input[name="productSizeId"]:checked').val();
+                e.preventDefault();
+                
+                var $form = $(this);
+                var sizeId = $form.find('input[name="productSizeId"]:checked').val();
                 var quantity = $('#modalQuantity').val();
+                var productId = $('#modalProductId').val();
                 
                 if(!sizeId) {
                     alert("Please select a size.");
-                    e.preventDefault(); // Stop submission
                     return;
                 }
                 
-                if(quantity < 1) {
-                    alert("Quantity must be at least 1.");
-                    e.preventDefault(); // Stop submission
-                    return;
-                }
-
-                // If valid, allow form to submit naturally
+                $.ajax({
+                    url: '/Cart/AddToCartJson',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        quantity: quantity,
+                        productSizeId: sizeId,
+                        __RequestVerificationToken: $form.find('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if(response.success) {
+                            // Close modal
+                            bootstrap.Modal.getInstance(document.getElementById('quickAddModal')).hide();
+                            
+                            // Show Toast
+                            var toastEl = document.getElementById('cartToast');
+                            var toast = new bootstrap.Toast(toastEl);
+                            toast.show();
+                            
+                            // Refresh cart count or sidebar hiddenly
+                            loadCartSidebar();
+                            
+                            // Animation on cart icon
+                            $('.bi-bag').parent().addClass('animate-bounce');
+                            setTimeout(() => {
+                                $('.bi-bag').parent().removeClass('animate-bounce');
+                            }, 1000);
+                        } else {
+                            alert(response.message || 'Error adding to cart.');
+                        }
+                    },
+                    error: function() {
+                        alert('An error occurred.');
+                    }
+                });
             });
         });
     </script>

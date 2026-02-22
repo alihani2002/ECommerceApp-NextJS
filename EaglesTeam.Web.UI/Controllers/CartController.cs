@@ -67,8 +67,6 @@ namespace EaglesTeam.Web.UI.Controllers
             // Note: View needs to pass productSizeId if sizes are available
             await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId);
             
-            TempData["ShowCartSidebar"] = true;
-
             if (!string.IsNullOrEmpty(returnUrl))
             {
                 return Redirect(returnUrl);
