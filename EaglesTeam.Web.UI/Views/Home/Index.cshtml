@@ -4,22 +4,57 @@
 }
 
 <!-- Start Hero Section -->
-<div class="hero">
+<div class="hero hero-home">
+    <video autoplay loop playsinline class="hero-video-bg" id="heroVideo">
+        <source src="~/assests/video/video.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="hero-overlay"></div>
+    
+    <!-- Mute Toggle -->
+    <button id="muteToggle" class="mute-toggle" title="Toggle Mute">
+        <i class="bi bi-volume-mute-fill"></i>
+    </button>
+
     <div class="container">
-        <div class="row justify-content-between">
-            <div class="col-lg-9">
-                <div class="intro-excerpt  text-dark">
-                    <h2 class="mb-3 animate-fade-in-up" style="color: #000000;">Modern Interior Design Studio</h2>
-                    <p class="hero-desc mb-4 animate-fade-in-up-delay-1" style="color: #000000;">Quality products delivered to your doorstep with excellence and care.</p>
-                    <p class="animate-fade-in-up-delay-2">
-                        <a asp-controller="Shop" asp-action="Index" class="btn btn-secondary me-2">Shop Now</a>
-                        <a asp-controller="Shop" asp-action="Index" class="btn btn-white-outline">Explore</a>
-                    </p>
+        <div class="row justify-content-center align-items-center">
+            <div class="col-lg-10">
+                <div class="intro-excerpt">
+                    <h2 class="animate-fade-in-up">NEW ARRIVALS</h2>
+                    <p class="hero-desc animate-fade-in-up-delay-1">Elevate your space with our latest curated collection.</p>
+                    <div class="animate-fade-in-up-delay-2">
+                        <a asp-controller="Shop" asp-action="Index" class="btn-hero-outline">GET YOURS NOW</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const video = document.getElementById('heroVideo');
+            const muteBtn = document.getElementById('muteToggle');
+            const muteIcon = muteBtn.querySelector('i');
+
+            // Start muted by default for autoplay compatibility
+            video.muted = true;
+
+            muteBtn.addEventListener('click', function () {
+                if (video.muted) {
+                    video.muted = false;
+                    muteIcon.classList.remove('bi-volume-mute-fill');
+                    muteIcon.classList.add('bi-volume-up-fill');
+                } else {
+                    video.muted = true;
+                    muteIcon.classList.remove('bi-volume-up-fill');
+                    muteIcon.classList.add('bi-volume-mute-fill');
+                }
+            });
+        });
+    </script>
+}
 <!-- End Hero Section -->
 
 <!-- Start Product Section -->

@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Attiika</title>
     <link rel="icon" type="image/png" href="~/assests/images/logo.png" />
-    <!-- Furni CSS -->
+    <!-- Attiika CSS -->
     <link rel="stylesheet" href="~/assests/css/bootstrap.min.css" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="~/assests/css/tiny-slider.css" />
@@ -23,58 +23,47 @@
     <div id="loader-wrapper">
         <div class="loader"></div>
     </div>
+    @{
+        var isHomePage = ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && 
+                         ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+        var navbarClass = isHomePage ? "home-navbar" : "default-navbar";
+    }
 
     <!-- Start Header/Navigation -->
-    <nav class="custom-navbar navbar navbar navbar-expand-md navbar-dark" style="background-color: #1F3327 !important;" aria-label="Attiika navigation bar">
+    <nav class="custom-navbar navbar navbar-expand-md @navbarClass" aria-label="Attiika navigation bar">
         <div class="container">
-            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                <img src="~/assests/images/logo.png" alt="Attiika" style="height: 60px;">
-            </a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsEagles" aria-controls="navbarsEagles" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsAttiika" aria-controls="navbarsAttiika" aria-expanded="false" aria-label="Toggle navigation" style="border: none;">
+                <span class="bi bi-list" style="color: white; font-size: 24px;"></span>
             </button>
 
-            <div class="collapse navbar-collapse" id="navbarsEagles">
-                <ul class="custom-navbar-nav navbar-nav ms-auto mb-2 mb-md-0">
+            <div class="collapse navbar-collapse d-md-flex" id="navbarsAttiika">
+                <!-- Left: Links -->
+                <ul class="navbar-nav me-auto">
                     <li class="nav-item">
                         <a class="nav-link" asp-controller="Home" asp-action="Index">@Localizer["Home"]</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" asp-controller="Shop" asp-action="Index">@Localizer["Shop"]</a>
                     </li>
-                    @if (User.Identity.IsAuthenticated && !User.IsInRole("Admin"))
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Orders" asp-action="Index">@Localizer["My Orders"]</a>
-                        </li>
-                    }
-                    else if (!User.Identity.IsAuthenticated)
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Orders" asp-action="GuestTrack">@Localizer["My Orders"]</a>
-                        </li>
-                    }
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Admin" asp-action="Index">@Localizer["Admin Panel"]</a>
-                        </li>
-                    }
-                </ul>
-
-                <ul class="custom-navbar-cta navbar-nav mb-2 mb-md-0 ms-5">
-                    <li>
-                        <partial name="_LoginPartial" />
-                    </li>
-                    <li>
-
-                        <a class="nav-link" href="#" data-bs-toggle="offcanvas" data-bs-target="#cartSidebar" aria-controls="cartSidebar" id="cart-toggle">
-                            <img src="~/assests/images/cart.svg" alt="Cart">
-                        </a>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Orders" asp-action="@(User.Identity.IsAuthenticated ? "Index" : "GuestTrack")">@Localizer["Orders"]</a>
                     </li>
                 </ul>
             </div>
+
+            <!-- Center: Brand name (Remains centered absolute via CSS) -->
+            <a class="navbar-brand-centered" asp-controller="Home" asp-action="Index">Attiika</a>
+
+            <!-- Right: Icons -->
+            <ul class="navbar-nav align-items-center ms-auto flex-row">
+               
+                <li class="nav-item">
+                    <a class="nav-link p-0" href="#" data-bs-toggle="offcanvas" data-bs-target="#cartSidebar" id="cart-toggle" title="Shopping Cart">
+                        <i class="bi bi-bag"></i>
+                    </a>
+                </li>
+            </ul>
         </div>
     </nav>
     <!-- End Header/Navigation -->

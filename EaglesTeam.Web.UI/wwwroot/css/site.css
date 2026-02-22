@@ -135,8 +135,8 @@ a:hover {
 
 /* Navigation */
 .navbar {
-    background-color: var(--bg-primary) !important;
-    border-bottom: 1px solid var(--border-color);
+    background-color: transparent !important;
+    border-bottom: none !important;
     transition: background-color 0.3s ease;
 }
 
@@ -371,8 +371,9 @@ html[dir="rtl"] .ms-auto {
 
 .hero-desc {
     font-size: 1rem !important;
-/*    color: rgba(255, 255, 255, 0.7) !important;
-*/    line-height: 1.7 !important;
+    /*    color: rgba(255, 255, 255, 0.7) !important;
+*/
+    line-height: 1.7 !important;
     max-width: 480px !important;
 }
 
