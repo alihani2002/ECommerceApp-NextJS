@@ -69,18 +69,8 @@
                     <div class="p-3 p-lg-5 border bg-white">
                         
                         <div class="form-group">
-                            <label for="Country" class="text-black">Country <span class="text-danger">*</span></label>
-                            <select id="Country" name="Country" class="form-control" required>
-                                <option value="">Select a country</option>
-                                <option value="Egypt">Egypt</option>
-                                <option value="Saudi Arabia">Saudi Arabia</option>
-                                <option value="UAE">United Arab Emirates</option>
-                                <option value="Jordan">Jordan</option>
-                                <option value="Kuwait">Kuwait</option>
-                                <option value="Qatar">Qatar</option>
-                                <option value="Bahrain">Bahrain</option>
-                                <option value="Oman">Oman</option>
-                            </select>
+                            <label for="Country" class="text-black">Country</label>
+                            <input type="text" class="form-control" id="Country" name="Country" value="Egypt" readonly>
                         </div>
                         
                         <div class="form-group row">
@@ -172,7 +162,7 @@
                                                             @foreach (var wc in woodColors)
                                                             {
                                                                 <div class="wood-color-option border rounded p-1 text-center" data-wood-id="@wc.Id" data-item-id="@item.Id" style="cursor:pointer; transition: all 0.2s; width: 75px;">
-                                                                    <img src="@wc.ImageUrl" alt="@wc.Name" class="img-fluid rounded mb-1" style="height: 50px; width: 50px; object-fit: cover;" />
+                                                                    <img src="@wc.DisplayImageUrl" alt="@wc.Name" class="img-fluid rounded mb-1" style="height: 50px; width: 50px; object-fit: cover;" />
                                                                     <div class="small fw-bold" style="font-size: 0.6rem;">@wc.Name</div>
                                                                 </div>
                                                             }

@@ -40,7 +40,7 @@
                                 <div class="d-flex align-items-center gap-1 mt-1">
                                     @if (item.WoodColor != null)
                                     {
-                                        <img src="@item.WoodColor.ImageUrl" alt="@item.WoodColorName" class="rounded" style="height:25px;width:25px;object-fit:cover;" />
+                                        <img src="@item.WoodColor.DisplayImageUrl" alt="@item.WoodColorName" class="rounded" style="height:25px;width:25px;object-fit:cover;" />
                                     }
                                     <small class="text-muted">Wood: <strong>@(item.WoodColorName ?? "N/A")</strong></small>
                                 </div>
