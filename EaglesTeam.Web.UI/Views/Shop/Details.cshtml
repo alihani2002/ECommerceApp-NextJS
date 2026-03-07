@@ -2,34 +2,66 @@
 
 @{
     ViewData["Title"] = Model.Name;
-    var mainImage = Model.Images?.FirstOrDefault()?.ImageUrl ?? "https://via.placeholder.com/500";
+    var images = Model.Images?.ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
     var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : 0;
     var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : 0;
     var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0.00} L.E - {maxPrice:0.00} L.E";
 }
 
 <style>
+    .product-details-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding-bottom: 5rem;
+    }
+
+    .carousel-indicators {
+        bottom: 20px;
+        margin-bottom: 0;
+    }
+
+    .carousel-indicators [data-bs-target] {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #888;
+        border: none;
+        margin: 0 5px;
+        opacity: 0.5;
+    }
+
+    .carousel-indicators .active {
+        background-color: #333;
+        opacity: 1;
+    }
+
+    .product-info-wrap {
+        padding: 1.5rem 1rem;
+    }
+
     .product-details h1 {
         font-weight: 700;
-        font-size: 2.5rem;
+        font-size: 1.25rem; /* Smaller as requested */
         text-transform: uppercase;
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.25rem;
+        letter-spacing: 0.5px;
+        color: #000;
     }
+
     .price {
-        font-size: 1.25rem;
-        color: #333;
+        font-size: 0.9rem;
+        color: #666;
         margin-bottom: 1.5rem;
-    }
-    .price .original-price {
-        text-decoration: line-through;
-        color: #aaa;
-        margin-left: 10px;
+        font-weight: 400;
     }
 
     .size-selector-label {
-        font-weight: 500;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
         margin-bottom: 0.75rem;
         display: block;
+        color: #000;
     }
 
     .size-options {
@@ -40,8 +72,9 @@
 
     .size-option {
         position: relative;
-        width: 80px;
-        height: 50px;
+        flex: 1;
+        max-width: 100px;
+        height: 44px;
     }
 
     .size-option input {
@@ -60,11 +93,12 @@
         justify-content: center;
         width: 100%;
         height: 100%;
-        border: 1px solid #ddd;
-        font-size: 1rem;
+        border: 1px solid #eee;
+        font-size: 0.85rem;
         cursor: pointer;
         transition: all 0.2s;
         background: #fff;
+        color: #333;
     }
 
     .size-option input:checked + .size-label {
@@ -73,62 +107,40 @@
         border-color: #000;
     }
 
-    .size-option.out-of-stock .size-label {
-        color: #ccc;
-        position: relative;
-        cursor: not-allowed;
-    }
-
-    .size-option.out-of-stock .size-label::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(to top right, transparent calc(50% - 1px), #ddd, transparent calc(50% + 1px));
-        pointer-events: none;
-    }
-
     .buy-actions {
         display: flex;
         gap: 10px;
-        margin-bottom: 10px;
+        margin-bottom: 1rem;
     }
 
     .quantity-selector {
         display: flex;
         align-items: center;
-        border: 1px solid #ddd;
-        height: 54px;
-        width: 140px;
+        border: 1px solid #eee;
+        height: 50px;
+        width: 120px;
     }
 
     .qty-btn {
         background: none;
         border: none;
-        width: 45px;
+        width: 40px;
         height: 100%;
-        font-size: 1.2rem;
+        font-size: 1rem;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
+        color: #333;
     }
 
     .quantity-input {
-        width: 50px;
+        width: 40px;
         text-align: center;
         border: none;
-        font-size: 1rem;
+        font-size: 0.9rem;
         font-weight: 500;
-        -moz-appearance: textfield;
-    }
-
-    .quantity-input::-webkit-outer-spin-button,
-    .quantity-input::-webkit-inner-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
+        background: transparent;
     }
 
     .add-to-cart-btn {
@@ -136,130 +148,138 @@
         background: #000;
         color: #fff;
         border: none;
-        height: 54px;
+        height: 50px;
         font-weight: 600;
+        font-size: 0.85rem;
         text-transform: uppercase;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 10px;
-        transition: background 0.2s;
-    }
-
-    .add-to-cart-btn:hover {
-        background: #333;
+        gap: 8px;
+        transition: opacity 0.2s;
     }
 
     .buy-it-now-btn {
         width: 100%;
-        background: #000;
-        color: #fff;
-        border: none;
-        height: 54px;
+        background: #fff;
+        color: #000;
+        border: 1px solid #000;
+        height: 50px;
         font-weight: 600;
+        font-size: 0.85rem;
         text-transform: uppercase;
-        transition: opacity 0.2s;
-        margin-bottom: 1rem;
+        transition: all 0.2s;
+        margin-bottom: 2rem;
     }
 
     .buy-it-now-btn:hover {
-        opacity: 0.9;
+        background: #000;
+        color: #fff;
     }
 
-    .size-chart-link {
-        display: block;
-        text-transform: uppercase;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #000;
-        text-decoration: none;
-        margin-top: 1rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+    .product-description {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: #444;
+        margin-top: 2rem;
         border-top: 1px solid #eee;
-        padding-top: 1rem;
+        padding-top: 2rem;
+    }
+
+    .shipping-info {
+        font-size: 0.8rem;
+        color: #888;
+        margin-top: 0.5rem;
     }
 </style>
 
-<div class="container mt-5 product-details">
-    <div class="row">
-        <div class="col-md-6">
-             <div class="mb-2">
-                <img id="mainImage" src="@mainImage" class="img-fluid rounded shadow-sm" alt="@Model.Name" style="max-height: 600px; width: 100%; object-fit: cover;">
-            </div>
-            @if (Model.Images != null && Model.Images.Count > 1)
+<div class="product-details-container product-details">
+    <!-- Carousel Section -->
+    <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            @for (int i = 0; i < images.Count; i++)
             {
-                <div class="d-flex flex-wrap mt-2">
-                    @foreach (var img in Model.Images)
-                    {
-                        <img src="@img.ImageUrl" class="img-thumbnail me-2 mb-2" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;" 
-                             onclick="document.getElementById('mainImage').src = this.src" />
-                    }
+                <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i + 1)"></button>
+            }
+        </div>
+        <div class="carousel-inner">
+            @if (images.Any())
+            {
+                @for (int i = 0; i < images.Count; i++)
+                {
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <img src="@images[i].ImageUrl" class="d-block w-100" alt="@Model.Name" style="aspect-ratio: 1/1; object-fit: cover;">
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="carousel-item active">
+                    <img src="https://via.placeholder.com/600" class="d-block w-100" alt="Placeholder">
                 </div>
             }
         </div>
-        <div class="col-md-6">
-            <h1>@Model.Name</h1>
-            <div class="price">
-                <span id="priceDisplay">@priceDisplay</span>
-                @if (maxPrice > minPrice) {
-                    @* Could show original price if we had it in the model *@
-                }
-            </div>
-            
-            <form asp-controller="Cart" asp-action="AddToCart" method="post" id="addToCartForm">
-                <input type="hidden" name="productId" value="@Model.Id" />
-                
-                <div class="mb-4">
-                    <span class="size-selector-label">Size</span>
-                    <div class="size-options">
-                        @if (Model.Sizes != null && Model.Sizes.Any())
-                        {
-                            @foreach (var size in Model.Sizes)
-                            {
-                                <div class="size-option @(Model.Stock <= 0 ? "out-of-stock" : "")">
-                                    <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price" @(Model.Stock <= 0 ? "disabled" : "required")>
-                                    <label class="size-label" for="size-@size.Id">@size.SizeName</label>
-                                </div>
-                            }
-                        }
-                        else
-                        {
-                            <p class="text-danger">Out of stock</p>
-                        }
-                    </div>
-                </div>
+        <!-- Manual Controls -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev" style="filter: invert(1); width: 10%;">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next" style="filter: invert(1); width: 10%;">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
 
-                <div class="buy-actions">
-                    <div class="quantity-selector">
-                        <button type="button" class="qty-btn" onclick="decrementQty()">-</button>
-                        <input type="number" id="quantityInput" name="quantity" class="quantity-input" value="1" min="1" max="@Model.Stock">
-                        <button type="button" class="qty-btn" onclick="incrementQty()">+</button>
-                    </div>
-                    
-                    <button type="submit" id="addToCartBtn" class="add-to-cart-btn" @(Model.Sizes?.Any() == true ? "" : "disabled")>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-bag-plus" viewBox="0 0 16 16">
-                            <path fill-rule="evenodd" d="M8 7.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V11.5a.5.5 0 0 1-1 0V10H6a.5.5 0 0 1 0-1h1.5V8a.5.5 0 0 1 .5-.5z"/>
-                            <path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z"/>
-                        </svg>
-                        Add to Cart
-                    </button>
-                </div>
-                
-                <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(Model.Sizes?.Any() == true ? "" : "disabled")>BUY IT NOW</button>
-            </form>
-
-            <a href="#" class="size-chart-link">
-                Size Chart
-                <span>^</span>
-            </a>
-
-            <div class="mt-4">
-                <p>@Model.Description</p>
-                <p class="text-muted small">Shipping: @Model.ShippingPrice.ToString("0.00") L.E</p>
-            </div>
+    <!-- Info Section -->
+    <div class="product-info-wrap">
+        <h1>@Model.Name</h1>
+        <div class="price">
+            <span id="priceDisplay">@priceDisplay</span>
         </div>
+        <div class="product-description">
+            <p>@Model.Description</p>
+            <div class="shipping-info">Shipping: @Model.ShippingPrice.ToString("0.00") L.E</div>
+        </div>
+
+        <form asp-controller="Cart" asp-action="AddToCart" method="post" id="addToCartForm">
+            <input type="hidden" name="productId" value="@Model.Id" />
+
+            <div class="mb-4">
+                <span class="size-selector-label">Size</span>
+                <div class="size-options">
+                    @if (Model.Sizes != null && Model.Sizes.Any())
+                    {
+                        @foreach (var size in Model.Sizes)
+                        {
+                            <div class="size-option @(Model.Stock <= 0 ? "out-of-stock" : "")">
+                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price" @(Model.Stock <= 0 ? "disabled" : "required")>
+                                <label class="size-label" for="size-@size.Id">@size.SizeName</label>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-danger small">Out of stock</p>
+                    }
+                </div>
+            </div>
+
+            <div class="buy-actions">
+                <div class="quantity-selector">
+                    <button type="button" class="qty-btn" onclick="decrementQty()">-</button>
+                    <input type="number" id="quantityInput" name="quantity" class="quantity-input" value="1" min="1" max="@Model.Stock" readonly>
+                    <button type="button" class="qty-btn" onclick="incrementQty()">+</button>
+                </div>
+
+                <button type="submit" id="addToCartBtn" class="add-to-cart-btn" @(Model.Sizes?.Any() == true ? "" : "disabled")>
+                    Add to Cart
+                </button>
+            </div>
+
+            <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(Model.Sizes?.Any() == true ? "" : "disabled")>BUY IT NOW</button>
+        </form>
+
+       
     </div>
 </div>
 
@@ -293,7 +313,6 @@
             });
 
             if (addToCartForm) {
-                // AJAX for Add to Cart
                 addToCartForm.addEventListener('submit', function(e) {
                     e.preventDefault();
                     
@@ -302,7 +321,7 @@
                         let selected = false;
                         sizes.forEach(s => { if (s.checked) selected = true; });
                         if (!selected) {
-                            alert('Please select a size before adding to cart.');
+                            alert('Please select a size.');
                             return;
                         }
                     }
@@ -313,18 +332,11 @@
                         data: $(this).serialize(),
                         success: function(response) {
                             if(response.success) {
-                                // Show Toast from Layout
                                 var toastEl = document.getElementById('cartToast');
                                 if(toastEl) {
                                     var toast = new bootstrap.Toast(toastEl);
                                     toast.show();
                                 }
-                                
-                                // Anim
-                                $('.bi-bag').parent().addClass('animate-bounce');
-                                setTimeout(() => { $('.bi-bag').parent().removeClass('animate-bounce'); }, 1000);
-                                
-                                // Refresh hidden sidebar
                                 if (window.refreshCartSidebar) window.refreshCartSidebar();
                             } else {
                                 alert(response.message || 'Error adding to cart.');
@@ -333,7 +345,6 @@
                     });
                 });
 
-                // Buy It Now logic
                 document.getElementById('buyItNowBtn').addEventListener('click', function() {
                     const sizes = document.querySelectorAll('input[name="productSizeId"]');
                     if (sizes.length > 0) {
@@ -345,7 +356,6 @@
                         }
                     }
 
-                    // For Buy It Now, we add to cart then redirect
                     const formData = $(addToCartForm).serialize();
                     $.ajax({
                         url: '/Cart/AddToCartJson',
@@ -363,7 +373,4 @@
             }
         });
     </script>
-}
-
-
 }
