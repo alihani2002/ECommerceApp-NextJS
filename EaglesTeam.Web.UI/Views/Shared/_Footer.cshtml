@@ -1,0 +1,86 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+<!-- Start Footer Section -->
+<footer class="footer-section">
+    <div class="container relative">
+
+        <!-- Newsletter Section -->
+        <partial name="_Newsletter" />
+
+        <div class="row g-5 mb-5">
+            <div class="col-lg-4">
+                <div class="mb-4 footer-logo-wrap">
+                    <a asp-controller="Home" asp-action="Index" class="footer-logo">
+                        <img src="~/assets/images/logo.png" alt="Attiika Logo" style="height: 50px;" asp-append-version="true">
+                    </a>
+                </div>
+                <p class="mb-4">@Localizer["Premium Furniture Experience. Quality wooden furniture for homes delivered to your doorstep."]</p>
+
+                <ul class="list-unstyled custom-social">
+                    <li><a href="https://www.instagram.com/attiika.furniture" target="_blank"><span class="fa fa-brands fa-instagram"></span></a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="row links-wrap">
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><a asp-controller="Home" asp-action="Index">@Localizer["Home"]</a></li>
+                            <li><a asp-controller="Shop" asp-action="Index">@Localizer["Shop"]</a></li>
+                            <li><a asp-controller="Cart" asp-action="Index">@Localizer["Cart"]</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-6">
+                        <ul class="list-unstyled">
+                            <li><a href="#">@Localizer["Support"]</a></li>
+                            <li><a href="#">@Localizer["FAQ"]</a></li>
+                            <li><a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy Policy"]</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <h4>@Localizer["Need a Website Like This?"]</h4>
+                <p>@Localizer["Transform your business into a professional online store or custom web platform with modern design and powerful features."]</p>
+                <p>
+                    <strong>ALDevs Software Solutions</strong><br>
+                    <strong>@Localizer["Phone"]:</strong> +20 10 21551737<br>
+                    <strong>WhatsApp:</strong>
+                    <a href="https://wa.me/201021551737" target="_blank" class="ms-1">
+                        <i class="bi bi-whatsapp" style="color:#25D366; font-size:18px;"></i>
+                        @Localizer["Chat with us"]
+                    </a><br>
+                    <strong>@Localizer["Email"]:</strong> aldevssoft@@gmail.com<br>
+                    <strong>@Localizer["Company Site"]:</strong>
+                    <a href="https://aldevs.tryasp.net/" target="_blank">aldevs.tryasp.net</a>
+                </p>
+            </div>
+
+        </div>
+
+        <div class="border-top copyright">
+            <div class="row pt-4">
+                <div class="col-lg-6">
+                    <p class="mb-2 text-center text-lg-start">Copyright &copy; @DateTime.Now.Year Attiika. All Rights Reserved.</p>
+                </div>
+
+                <div class="col-lg-6 text-center text-lg-end">
+                    <ul class="list-unstyled d-inline-flex ms-auto">
+                        <li class="me-4"><a href="#">@Localizer["Terms & Conditions"]</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">@Localizer["Privacy Policy"]</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 text-center pb-3">
+                    <p class="mb-0">Designed & Developed by <a href="https://aldevs.tryasp.net/" target="_blank">ALDevs Software Solutions</a></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</footer>
+<!-- End Footer Section -->

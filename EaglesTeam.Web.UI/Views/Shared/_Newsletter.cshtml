@@ -1,0 +1,23 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="subscription-form">
+            <h3 class="d-flex align-items-center"><span class="me-1"><img src="~/assets/images/envelope-outline.svg" alt="Newsletter" class="img-fluid" asp-append-version="true"></span><span>@Localizer["Subscribe to Newsletter"]</span></h3>
+            <form action="#" class="row g-3">
+                <div class="col-auto">
+                    <input type="text" class="form-control" placeholder="@Localizer["Enter your name"]">
+                </div>
+                <div class="col-auto">
+                    <input type="email" class="form-control" placeholder="@Localizer["Enter your email"]">
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary">
+                        <span class="fa fa-paper-plane"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
