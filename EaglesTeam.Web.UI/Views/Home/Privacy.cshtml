@@ -1,6 +1,87 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container my-5 py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 shadow-lg p-5 rounded-4 bg-white" style="border: 1px solid var(--border-color); color: var(--text-primary);">
+            <div class="text-center mb-5">
+                <i class="bi bi-shield-lock-fill display-1 text-primary mb-3"></i>
+                <h1 class="fw-bold">@ViewData["Title"]</h1>
+                <p class="text-muted">Last Updated: March 2026</p>
+            </div>
+
+            <section class="mb-5">
+                <h2 class="h4 border-bottom pb-2 mb-3"><i class="bi bi-info-circle me-2"></i> Introduction</h2>
+                <p>
+                    Welcome to <strong>Attiika</strong>. We value your privacy and are committed to protecting your personal data. 
+                    This Privacy Policy explains how we collect, use, and safeguard your information when you visit our website 
+                    and purchase our premium furniture products.
+                </p>
+            </section>
+
+            <section class="mb-5">
+                <h2 class="h4 border-bottom pb-2 mb-3"><i class="bi bi-database-fill me-2"></i> Information We Collect</h2>
+                <p>We may collect following types of information when you interact with our service:</p>
+                <ul class="list-group list-group-flush mb-3 rounded-3 overflow-hidden" style="border: 1px solid var(--border-color);">
+                    <li class="list-group-item bg-light-subtle"><i class="bi bi-person me-2"></i> <strong>Identity Data:</strong> Name, username, or similar identifier.</li>
+                    <li class="list-group-item bg-light-subtle"><i class="bi bi-envelope me-2"></i> <strong>Contact Data:</strong> Email address, delivery address, and telephone numbers.</li>
+                    <li class="list-group-item bg-light-subtle"><i class="bi bi-credit-card me-2"></i> <strong>Transaction Data:</strong> Details about payments to and from you and other details of products you have purchased.</li>
+                </ul>
+            </section>
+
+            <section class="mb-5">
+                <h2 class="h4 border-bottom pb-2 mb-3"><i class="bi bi-gear-fill me-2"></i> How We Use Your Data</h2>
+                <p>We use your data only when the law allows us to, including:</p>
+                <ul>
+                    <li>To process and deliver your furniture orders.</li>
+                    <li>To manage our relationship with you (e.g., order updates).</li>
+                    <li>To improve our website, products, and services.</li>
+                    <li>To comply with legal or regulatory obligations.</li>
+                </ul>
+            </section>
+
+            <section class="mb-5">
+                <h2 class="h4 border-bottom pb-2 mb-3"><i class="bi bi-shield-check me-2"></i> Data Security</h2>
+                <p>
+                    We have put in place appropriate security measures to prevent your personal data from being accidentally lost, 
+                    used, or accessed in an unauthorized way. We limit access to your personal data to those employees and 
+                    third parties who have a business need to know.
+                </p>
+            </section>
+
+            <section class="mb-5 border-top pt-4">
+                <h2 class="h4 mb-3">Contact Us</h2>
+                <p>If you have any questions about this Privacy Policy or our privacy practices, please contact our support team.</p>
+                <div class="d-grid gap-2 d-md-block">
+                    <a href="mailto:support@attiika.net" class="btn btn-primary px-4"><i class="bi bi-envelope-at me-1"></i> Contact Support</a>
+                </div>
+            </section>
+
+            <footer class="text-center mt-5 pt-3 border-top">
+                <p class="small text-muted">&copy; 2026 Attiika. All Rights Reserved.</p>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Support for Dark Mode and Premium Aesthetics */
+    body {
+        background-color: var(--bg-secondary);
+    }
+    
+    .shadow-lg {
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, .05) !important;
+    }
+
+    /* Adjust background and text for dark mode explicitly if needed */
+    [data-theme="dark"] .bg-white {
+        background-color: var(--card-bg) !important;
+    }
+    
+    [data-theme="dark"] .bg-light-subtle {
+        background-color: #2a2a2a !important;
+        color: var(--text-secondary);
+    }
+</style>
