@@ -49,10 +49,10 @@
     }
 
     .price {
-        font-size: 0.9rem;
-        color: #666;
-        margin-bottom: 1.5rem;
-        font-weight: 400;
+        font-size: 1.1rem;
+        color: #000;
+        margin-bottom: 0.25rem;
+        font-weight: 700;
     }
 
     .size-selector-label {
@@ -187,9 +187,10 @@
     }
 
     .shipping-info {
-        font-size: 0.8rem;
-        color: #888;
-        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
     }
 </style>
 
@@ -236,6 +237,8 @@
         <div class="price">
             <span id="priceDisplay">@priceDisplay</span>
         </div>
+        <div class="shipping-info">Shipping: @Model.ShippingPrice.ToString("0.00") L.E</div>
+
         <div class="product-description">
             <p>@Model.Description</p>
             <div class="shipping-info">Shipping: @Model.ShippingPrice.ToString("0.00") L.E</div>

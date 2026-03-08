@@ -27,11 +27,15 @@
                 <li class="nav-item">
                     <a class="nav-link" asp-controller="Orders" asp-action="@(User.Identity.IsAuthenticated ? "Index" : "GuestTrack")">@Localizer["Orders"]</a>
                 </li>
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link text-warning fw-bold" asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+                    </li>
+                }
                 @if (User.Identity.IsAuthenticated)
                 {
-                    <li class="nav-item me-3">
-                        <span class="nav-link text-white small"><i class="bi bi-person me-1"></i>@User.Identity.Name</span>
-                    </li>
+                 
                     <li class="nav-item me-3">
                         <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Context.Request.Path">
                             <button type="submit" class="nav-link btn btn-link text-white p-0" style="font-size: 0.9rem;">@Localizer["Logout"]</button>
