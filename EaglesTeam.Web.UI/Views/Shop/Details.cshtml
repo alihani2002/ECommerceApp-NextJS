@@ -5,8 +5,34 @@
     var images = Model.Images?.ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
     var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : 0;
     var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : 0;
-    var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0.00} L.E - {maxPrice:0.00} L.E";
+var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0.00} L.E - {maxPrice:0.00} L.E";
+    var inStock = Model.Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+    var primaryImage = images.FirstOrDefault()?.ImageUrl ?? "https://attiika.runasp.net/assets/images/icon.png";
 }
+
+<!-- Product Structured Data (Rich Snippets) -->
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org/",
+  "@@type": "Product",
+  "name": "@Html.Raw(Model.Name.Replace("\"", "\\\""))",
+  "image": "@primaryImage",
+  "description": "@Html.Raw(Model.Description?.Replace("\"", "\\\"") ?? "Premium furniture from Attiika.")",
+  "brand": {
+    "@@type": "Brand",
+    "name": "Attiika"
+  },
+  "offers": {
+    "@@type": "AggregateOffer",
+    "url": "https://attiika.runasp.net/Shop/Details/@Model.Id",
+    "priceCurrency": "EGP",
+    "lowPrice": "@minPrice",
+    "highPrice": "@maxPrice",
+    "offerCount": "@(Model.Sizes?.Count ?? 1)",
+    "availability": "@inStock"
+  }
+}
+</script>
 
 <style>
     .product-details-container {
