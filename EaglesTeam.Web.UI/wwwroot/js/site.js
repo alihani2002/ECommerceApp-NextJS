@@ -46,9 +46,10 @@ const updateBootstrap = (dir) => {
 
 // Initialize Settings
 document.addEventListener('DOMContentLoaded', () => {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
+    // Force light theme and override any saved preference
+    localStorage.setItem('theme', 'light');
+    document.documentElement.setAttribute('data-theme', 'light');
+    updateThemeIcon('light');
 
     const savedLang = localStorage.getItem('lang') || 'en';
     const savedDir = savedLang === 'ar' ? 'rtl' : 'ltr';
