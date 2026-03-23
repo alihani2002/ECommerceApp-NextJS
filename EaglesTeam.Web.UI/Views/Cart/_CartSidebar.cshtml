@@ -18,7 +18,7 @@
                     <div class="cart-item-image me-3" style="width: 60px;">
                         @{
                             var imgUrl = item.Product.Images?.FirstOrDefault()?.ImageUrl;
-                             if(string.IsNullOrEmpty(imgUrl)) imgUrl = "/assests/images/logo.png";
+                            if (string.IsNullOrEmpty(imgUrl)) imgUrl = "/assests/images/icon.png";
                         }
                         <img src="@imgUrl" alt="@item.Product.Name" class="img-fluid rounded">
                     </div>

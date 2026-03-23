@@ -578,3 +578,238 @@ html[dir="rtl"] .ms-auto {
         margin: 1rem;
     }
 }
+
+/* WhatsApp Float Button */
+.whatsapp-float {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    bottom: 30px;
+    right: 30px;
+    background-color: #25d366;
+    color: #FFF;
+    border-radius: 50px;
+    text-align: center;
+    font-size: 30px;
+    box-shadow: 2px 2px 3px #999;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+    text-decoration: none;
+}
+
+.whatsapp-float:hover {
+    color: #fff;
+    transform: scale(1.1);
+}
+
+/* Robust Dark Mode Overrides */
+[data-theme="dark"] body, 
+[data-theme="dark"] .bg-white, 
+[data-theme="dark"] .bg-light,
+[data-theme="dark"] .card,
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .offcanvas {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] h1, 
+[data-theme="dark"] h2, 
+[data-theme="dark"] h3, 
+[data-theme="dark"] h4, 
+[data-theme="dark"] h5, 
+[data-theme="dark"] h6,
+[data-theme="dark"] p,
+[data-theme="dark"] span,
+[data-theme="dark"] a:not(.btn),
+[data-theme="dark"] .text-dark,
+[data-theme="dark"] .text-black,
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] label {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] a:hover:not(.btn) {
+    color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .text-muted {
+    color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] input,
+[data-theme="dark"] textarea {
+    background-color: var(--input-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--input-border) !important;
+}
+
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] input:focus,
+[data-theme="dark"] textarea:focus,
+[data-theme="dark"] .form-select:focus {
+    background-color: var(--input-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--accent-color) !important;
+    box-shadow: 0 0 0 0.1rem var(--bg-primary), 0 0 0 0.25rem var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .form-control::placeholder,
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+    color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .table {
+    color: var(--text-primary) !important;
+    --bs-table-bg: transparent;
+    --bs-table-striped-color: var(--text-primary);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.05);
+    --bs-table-hover-color: var(--text-primary);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.075);
+}
+
+[data-theme="dark"] .border, 
+[data-theme="dark"] .border-top, 
+[data-theme="dark"] .border-bottom, 
+[data-theme="dark"] .border-start, 
+[data-theme="dark"] .border-end {
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .dropdown-item {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .dropdown-item:hover {
+    background-color: var(--bg-secondary) !important;
+    color: var(--accent-color) !important;
+}
+
+[data-theme="dark"] .accordion-button {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .accordion-button:not(.collapsed) {
+    background-color: var(--input-border) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .accordion-item {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+[data-theme="dark"] .toast {
+    background-color: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Navbar and Footer Dark Mode */
+[data-theme="dark"] .custom-navbar,
+[data-theme="dark"] .footer-section {
+    background-color: var(--bg-secondary) !important;
+}
+
+[data-theme="dark"] .custom-navbar .navbar-nav .nav-link,
+[data-theme="dark"] .custom-navbar .nav-link,
+[data-theme="dark"] .custom-navbar .nav-link i,
+[data-theme="dark"] .custom-navbar .navbar-brand-centered,
+[data-theme="dark"] .footer-section,
+[data-theme="dark"] .footer-section a,
+[data-theme="dark"] .footer-section h1,
+[data-theme="dark"] .footer-section h2,
+[data-theme="dark"] .footer-section h3,
+[data-theme="dark"] .footer-section h4,
+[data-theme="dark"] .footer-section p,
+[data-theme="dark"] .footer-section span {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .custom-navbar .nav-link:hover,
+[data-theme="dark"] .footer-section a:hover {
+    color: var(--accent-color) !important;
+}
+
+/* Shop & Details Dark Mode Overrides */
+[data-theme="dark"] .hero,
+[data-theme="dark"] .untree_co-section,
+[data-theme="dark"] .product-section,
+[data-theme="dark"] .product-details-container {
+    background-color: var(--bg-primary) !important;
+}
+
+[data-theme="dark"] .product-details h1,
+[data-theme="dark"] .price,
+[data-theme="dark"] .size-selector-label,
+[data-theme="dark"] .qty-btn,
+[data-theme="dark"] .quantity-input,
+[data-theme="dark"] .shipping-info,
+[data-theme="dark"] .product-price,
+[data-theme="dark"] .shop-item-price {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .product-description {
+    color: var(--text-secondary) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .size-label {
+    background-color: var(--card-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .size-option input:checked + .size-label {
+    background-color: var(--text-primary) !important;
+    color: var(--bg-primary) !important;
+    border-color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .quantity-selector {
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .buy-it-now-btn {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .buy-it-now-btn:hover {
+    background-color: var(--text-primary) !important;
+    color: var(--bg-primary) !important;
+}
+
+[data-theme="dark"] .add-to-cart-btn {
+    background-color: var(--text-primary) !important;
+    color: var(--bg-primary) !important;
+}
+
+/* Checkout Dark Mode */
+[data-theme="dark"] .site-block-order-table td,
+[data-theme="dark"] .site-block-order-table th {
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .wood-color-option {
+    background-color: var(--bg-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .wood-color-option .small {
+    color: var(--text-primary) !important;
+}

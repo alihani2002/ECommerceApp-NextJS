@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
 @inject IViewLocalizer Localizer
 
 <!DOCTYPE html>
@@ -7,28 +7,56 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
-    <!-- SEO Meta Tags -->
-    <meta name="description" content="Attiika - Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep . أثاث خشبي فاخر للمنازل العصرية بجودة عالية وتصميم أنيق مع توصيل حتى باب المنزل">
-    <meta name="keywords" content="
-Attiika, furniture, wood furniture, home furniture, wooden furniture, ecommerce,
-Attika, Atika, Atiika, Attiika shop, Attiika store, Attiica, Atiica, Atica,
-أثاث, أثاث خشبي, أثاث منزلي, أثاث مودرن, شراء أثاث اونلاين, متجر أثاث, أثاث فاخر, أثاث خشب طبيعي
-">
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Attiika - Premium Furniture | أثاث خشبي فاخر">
+    <meta name="description" content="Attiika - Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep. أثاث خشبي فاخر للمنازل العصرية بجودة عالية وتصميم أنيق مع توصيل حتى باب المنزل.">
+    <meta name="keywords" content="Attiika, furniture, wood furniture, home furniture, wooden furniture, ecommerce, Attika, Atiika, أثاث, أثاث خشبي, أثاث منزلي, أثاث مودرن, متجر أثاث, أثاث فاخر, أثاث خشب طبيعي">
     <meta name="author" content="Attiika">
     <meta name="application-name" content="Attiika" />
-    <meta property="og:site_name" content="Attiika" />
-    <meta property="og:title" content="@ViewData["Title"] - Attiika" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://attiika.runasp.net@Context.Request.Path" />
-    <meta property="og:image" content="https://attiika.runasp.net/assets/images/logo.png" />
+    <meta name="theme-color" content="#ffffff">
     
-    <!-- Structured Data for WebSite -->
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://attiika.runasp.net@Context.Request.Path">
+    <meta property="og:title" content="@ViewData["Title"] | Attiika - Premium Furniture">
+    <meta property="og:description" content="Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep. أثاث خشبي فاخر للمنازل العصرية بجودة عالية.">
+    <meta property="og:image" content="https://attiika.runasp.net/assets/images/icon.png">
+    <meta property="og:site_name" content="Attiika">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ar_EG">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://attiika.runasp.net@Context.Request.Path">
+    <meta property="twitter:title" content="@ViewData["Title"] | Attiika - Premium Furniture">
+    <meta property="twitter:description" content="Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep. أثاث خشبي فاخر للمنازل العصرية بجودة عالية.">
+    <meta property="twitter:image" content="https://attiika.runasp.net/assets/images/icon.png">
+
+    <!-- Structured Data for WebSite & Organization (Rich Snippets) -->
     <script type="application/ld+json">
     {
       "@@context": "https://schema.org",
-      "@@type": "WebSite",
-      "name": "Attiika",
-      "url": "https://attiika.runasp.net/"
+      "@@graph": [
+        {
+          "@@type": "WebSite",
+          "@@id": "https://attiika.runasp.net/#website",
+          "url": "https://attiika.runasp.net/",
+          "name": "Attiika",
+          "description": "Premium furniture wood for homes. أثاث خشبي فاخر للمنازل العصرية.",
+          "publisher": {
+            "@@id": "https://attiika.runasp.net/#organization"
+          },
+          "inLanguage": ["en-US", "ar-EG"]
+        },
+        {
+          "@@type": "Organization",
+          "@@id": "https://attiika.runasp.net/#organization",
+          "name": "Attiika",
+          "url": "https://attiika.runasp.net/",
+          "logo": "https://attiika.runasp.net/assets/images/icon.png",
+          "sameAs": []
+        }
+      ]
     }
     </script>
     <meta name="google-site-verification" content="s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw" />
@@ -42,9 +70,10 @@ Attika, Atika, Atiika, Attiika shop, Attiika store, Attiica, Atiica, Atica,
     <link rel="canonical" href="https://attiika.runasp.net/" />
 
 
-   
-    
-    <link rel="icon" type="image/png" href="~/assets/images/icon.png" asp-append-version="true" />
+    <!-- Favicons for Google Search & Browsers -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/assets/images/icon.png">
+    <link rel="apple-touch-icon" href="/assets/images/icon.png">
     
     <!-- Attiika CSS -->
     <link rel="stylesheet" href="~/assets/css/bootstrap.min.css" asp-append-version="true" />
@@ -137,6 +166,11 @@ Attika, Atika, Atiika, Attiika shop, Attiika store, Attiica, Atiica, Atica,
             </div>
         </div>
     </div>
+
+    <!-- WhatsApp Float Button -->
+    <a href="https://wa.me/201115404705" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+    </a>
 
     <!-- Global Scripts (loaded at bottom for performance) -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

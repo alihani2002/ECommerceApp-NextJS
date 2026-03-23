@@ -1,9 +1,23 @@
-﻿// Theme Management
+// Theme Management
+const updateThemeIcon = (theme) => {
+    const icons = document.querySelectorAll('.bi-moon-stars, .bi-sun');
+    icons.forEach(icon => {
+        if (theme === 'dark') {
+            icon.classList.remove('bi-moon-stars');
+            icon.classList.add('bi-sun');
+        } else {
+            icon.classList.remove('bi-sun');
+            icon.classList.add('bi-moon-stars');
+        }
+    });
+};
+
 const toggleTheme = () => {
     const currentTheme = document.documentElement.getAttribute('data-theme');
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', newTheme);
     localStorage.setItem('theme', newTheme);
+    updateThemeIcon(newTheme);
 };
 
 // Language Management (RTL/LTR)
@@ -34,6 +48,7 @@ const updateBootstrap = (dir) => {
 document.addEventListener('DOMContentLoaded', () => {
     const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
 
     const savedLang = localStorage.getItem('lang') || 'en';
     const savedDir = savedLang === 'ar' ? 'rtl' : 'ltr';
