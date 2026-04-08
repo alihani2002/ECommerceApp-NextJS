@@ -10,5 +10,6 @@ namespace EaglesTeam.Services.Interfaces
         Task CreateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images);
         Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, List<int>? deletedImageIds = null);
         Task DeleteProductAsync(int id);
+        Task<int> BulkUpdatePricesForNoSizeProductsAsync();
     }
 }

@@ -197,6 +197,18 @@ namespace EaglesTeam.Web.UI.Controllers
             return View(products);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> ManageProducts(bool bulkUpdatePrices)
+        {
+            if (bulkUpdatePrices)
+            {
+                int count = await _productService.BulkUpdatePricesForNoSizeProductsAsync();
+                TempData["Success"] = $"Updated {count} products without sizes using their BasePrice.";
+            }
+            var products = await _productService.GetAllProductsAsync();
+            return View(products);
+        }
+
         [HttpGet]
         public async Task<IActionResult> CreateProduct()
         {
@@ -204,18 +216,23 @@ namespace EaglesTeam.Web.UI.Controllers
             return View();
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateProduct(Product product, IFormFileCollection? images)
+[HttpPost]
+        public async Task<IActionResult> CreateProduct(Product product, decimal? basePrice, IFormFileCollection? images)
         {
+            if (basePrice.HasValue)
+            {
+                product.BasePrice = basePrice;
+            }
+            
             ModelState.Remove("Category");
-            ModelState.Remove("Images"); // Managed manually
-            ModelState.Remove("Sizes");  // Managed manually if needed, but usually bound
+            ModelState.Remove("Images");
+            ModelState.Remove("Sizes");
+            ModelState.Remove("BasePrice");
+            ModelState.Remove("Sizes");  
+            ModelState.Remove("BasePrice");
             
             if (ModelState.IsValid)
             {
-                // Sizes are bound automatically if form names are correct (Sizes[0].SizeName, etc)
-                // Images are passed separately
-                
                 await _productService.CreateProductAsync(product, images);
                 return RedirectToAction(nameof(ManageProducts));
             }

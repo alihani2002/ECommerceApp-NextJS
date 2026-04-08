@@ -9,18 +9,27 @@
 <div class="row">
     <div class="col-md-6">
         <form asp-action="CreateCategory" method="post" enctype="multipart/form-data">
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" />
+<div class="mb-3">
+                <label asp-for="Name" class="form-label">
+                    <i class="bi bi-folder text-info me-1"></i> Category Name
+                </label>
+                <input asp-for="Name" class="form-control" placeholder="Enter category name (e.g. Tables, Chairs)" />
+                <div class="form-text">Category name shown in navigation and filters.</div>
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
-             <div class="mb-3">
-                <label asp-for="Description" class="form-label"></label>
-                <textarea asp-for="Description" class="form-control"></textarea>
+<div class="mb-3">
+                <label asp-for="Description" class="form-label">
+                    <i class="bi bi-card-text text-info me-1"></i> Description (Optional)
+                </label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Category description..."></textarea>
+                <div class="form-text">Optional description shown on category page.</div>
             </div>
-            <div class="mb-3">
-                <label class="form-label">Image</label>
-                <input type="file" name="imageFile" class="form-control" />
+<div class="mb-3">
+                <label class="form-label">
+                    <i class="bi bi-image text-info me-1"></i> Category Image
+                </label>
+                <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                <div class="form-text">Square image recommended (300x300px ideal). Used in category listings.</div>
             </div>
             <button type="submit" class="btn btn-primary">Create</button>
         </form>

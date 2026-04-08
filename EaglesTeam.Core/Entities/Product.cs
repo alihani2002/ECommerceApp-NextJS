@@ -12,6 +12,9 @@ namespace EaglesTeam.Core.Entities
         //public decimal Price { get; set; }
         //public string? ImageUrl { get; set; }
 
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? BasePrice { get; set; }
+
         public virtual ICollection<ProductImage> Images { get; set; } = new List<ProductImage>();
         public virtual ICollection<ProductSize> Sizes { get; set; } = new List<ProductSize>();
 

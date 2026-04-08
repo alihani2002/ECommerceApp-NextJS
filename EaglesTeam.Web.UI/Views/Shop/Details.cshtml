@@ -3,9 +3,10 @@
 @{
     ViewData["Title"] = Model.Name;
     var images = Model.Images?.ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
-    var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : 0;
-    var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : 0;
-var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0.00} L.E - {maxPrice:0.00} L.E";
+    var productPrice = Model.BasePrice ?? Model.Sizes?.FirstOrDefault()?.Price ?? 0;
+    var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : productPrice;
+    var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : productPrice;
+var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0.00} L.E - {maxPrice:0.00} L.E") : $"{productPrice:0.00} L.E";
     var inStock = Model.Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
     var primaryImage = images.FirstOrDefault()?.ImageUrl ?? "https://attiika.runasp.net/assets/images/icon.png";
 }
@@ -267,7 +268,6 @@ var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0
 
         <div class="product-description">
             <p>@Model.Description</p>
-            <div class="shipping-info">Shipping: @Model.ShippingPrice.ToString("0.00") L.E</div>
         </div>
 
         <form asp-controller="Cart" asp-action="AddToCart" method="post" id="addToCartForm">
@@ -281,17 +281,35 @@ var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0
                         @foreach (var size in Model.Sizes)
                         {
                             <div class="size-option @(Model.Stock <= 0 ? "out-of-stock" : "")">
-                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price" @(Model.Stock <= 0 ? "disabled" : "required")>
+                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price" @(Model.Stock <= 0 ? "disabled" : "")>
                                 <label class="size-label" for="size-@size.Id">@size.SizeName</label>
                             </div>
                         }
                     }
                     else
                     {
-                        <p class="text-danger small">Out of stock</p>
+                        <p>No sizes available.</p>
                     }
                 </div>
             </div>
+
+            @if (ViewBag.WoodColors != null)
+            {
+                <div class="mb-4">
+                    <span class="size-selector-label">Wood Color <span class="text-danger">*</span></span>
+                    <input type="hidden" class="wood-color-input" name="woodColorId" required />
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var wc in ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>)
+                        {
+                            <div class="wood-color-option border rounded p-1 text-center" data-wood-id="@wc.Id" style="cursor:pointer; transition: all 0.2s; width: 75px;">
+                                <img src="@wc.DisplayImageUrl" alt="@wc.Name" class="img-fluid rounded mb-1" style="height: 50px; width: 50px; object-fit: cover;" />
+                                <div class="small fw-bold" style="font-size: 0.7rem;">@wc.Name</div>
+                            </div>
+                        }
+                    </div>
+                    <div class="wood-color-error text-danger small mt-1" style="display:none;">Please select a wood color.</div>
+                </div>
+            }
 
             <div class="buy-actions">
                 <div class="quantity-selector">
@@ -300,12 +318,12 @@ var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0
                     <button type="button" class="qty-btn" onclick="incrementQty()">+</button>
                 </div>
 
-                <button type="submit" id="addToCartBtn" class="add-to-cart-btn" @(Model.Sizes?.Any() == true ? "" : "disabled")>
+                <button type="submit" id="addToCartBtn" class="add-to-cart-btn" @(Model.Stock > 0 ? "" : "disabled")>
                     Add to Cart
                 </button>
             </div>
 
-            <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(Model.Sizes?.Any() == true ? "" : "disabled")>BUY IT NOW</button>
+            <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(Model.Stock > 0 ? "" : "disabled")>BUY IT NOW</button>
         </form>
 
        
@@ -346,13 +364,17 @@ var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0
                     e.preventDefault();
                     
                     const sizes = document.querySelectorAll('input[name="productSizeId"]');
-                    if (sizes.length > 0) {
-                        let selected = false;
-                        sizes.forEach(s => { if (s.checked) selected = true; });
-                        if (!selected) {
-                            alert('Please select a size.');
-                            return;
-                        }
+                    let selectedSize = false;
+                    sizes.forEach(s => { if (s.checked) selectedSize = true; });
+                    if (sizes.length > 0 && !selectedSize) {
+                        alert('Please select a size.');
+                        return;
+                    }
+
+                    const woodInput = document.querySelector('.wood-color-input');
+                    if (woodInput && !woodInput.value) {
+                        alert('Please select a wood color.');
+                        return;
                     }
 
                     $.ajax({
@@ -376,13 +398,17 @@ var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0
 
                 document.getElementById('buyItNowBtn').addEventListener('click', function() {
                     const sizes = document.querySelectorAll('input[name="productSizeId"]');
-                    if (sizes.length > 0) {
-                        let selected = false;
-                        sizes.forEach(s => { if (s.checked) selected = true; });
-                        if (!selected) {
-                            alert('Please select a size first.');
-                            return;
-                        }
+                    let selectedSize = false;
+                    sizes.forEach(s => { if (s.checked) selectedSize = true; });
+                    if (sizes.length > 0 && !selectedSize) {
+                        alert('Please select a size first.');
+                        return;
+                    }
+
+                    const woodInput = document.querySelector('.wood-color-input');
+                    if (woodInput && !woodInput.value) {
+                        alert('Please select a wood color first.');
+                        return;
                     }
 
                     const formData = $(addToCartForm).serialize();
@@ -401,5 +427,22 @@ var priceDisplay = minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0
                 });
             }
         });
+        
+        // Wood Color JS
+        document.querySelectorAll('.wood-color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.wood-color-option').forEach(o => {
+                    o.style.borderColor = '';
+                    o.style.boxShadow = '';
+                    o.style.backgroundColor = '';
+                });
+                this.style.borderColor = '#1F3327';
+                this.style.boxShadow = '0 0 0 3px rgba(31,51,39,0.3)';
+                this.style.backgroundColor = '#f8f9fa';
+                document.querySelector('.wood-color-input').value = this.dataset.woodId;
+                document.querySelector('.wood-color-error').style.display = 'none';
+            });
+        });
     </script>
 }
+

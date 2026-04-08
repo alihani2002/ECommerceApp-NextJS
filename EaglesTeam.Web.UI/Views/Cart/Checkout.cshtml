@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Checkout";
-    var itemsSubtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? 0));
+    var itemsSubtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? i.Product.BasePrice ?? 0));
     var shippingTotal = Model.Sum(i => i.Quantity * i.Product.ShippingPrice);
     var subtotal = itemsSubtotal + shippingTotal; // Actually usually subtotal excludes shipping?
     // User requirement: "Total order amount includes: SUM(itemPrice × qty) + SUM(shippingPrice × qty) - discount"
@@ -150,27 +150,9 @@
                                                         <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("0.00")) L.E</small>
                                                     }
                                                 </td>
-                                                <td>@((item.Quantity * (item.ProductSize?.Price ?? 0)).ToString("0.00")) L.E</td>
+                                                <td>@((item.Quantity * (item.ProductSize?.Price ?? item.Product.BasePrice ?? 0)).ToString("0.00")) L.E</td>
                                             </tr>
-                                            @if (woodColors != null && woodColors.Any())
-                                            {
-                                                <tr>
-                                                    <td colspan="2" class="pt-1 pb-3">
-                                                        <div class="small fw-bold text-muted mb-2">Wood Color for @item.Product.Name <span class="text-danger">*</span></div>
-                                                        <input type="hidden" class="wood-color-input" name="ItemWoodColors[@item.Id]" data-item-id="@item.Id" required />
-                                                        <div class="d-flex flex-wrap gap-2">
-                                                            @foreach (var wc in woodColors)
-                                                            {
-                                                                <div class="wood-color-option border rounded p-1 text-center" data-wood-id="@wc.Id" data-item-id="@item.Id" style="cursor:pointer; transition: all 0.2s; width: 75px;">
-                                                                    <img src="@wc.DisplayImageUrl" alt="@wc.Name" class="img-fluid rounded mb-1" style="height: 50px; width: 50px; object-fit: cover;" />
-                                                                    <div class="small fw-bold" style="font-size: 0.6rem;">@wc.Name</div>
-                                                                </div>
-                                                            }
-                                                        </div>
-                                                        <div class="wood-color-error text-danger small mt-1" data-item-id="@item.Id" style="display:none;">Please select a wood color.</div>
-                                                    </td>
-                                                </tr>
-                                            }
+<!-- Wood color selection moved to product details page -->
                                         }
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Cart Subtotal</strong></td>
@@ -243,51 +225,7 @@
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            var woodColorOptions = document.querySelectorAll('.wood-color-option');
-
-            woodColorOptions.forEach(function (option) {
-                option.addEventListener('click', function () {
-                    var itemId = this.getAttribute('data-item-id');
-                    // Remove active from same item's options only
-                    document.querySelectorAll('.wood-color-option[data-item-id="' + itemId + '"]').forEach(function (o) {
-                        o.style.borderColor = '';
-                        o.style.boxShadow = '';
-                        o.style.backgroundColor = '';
-                    });
-                    // Set active
-                    this.style.borderColor = '#1F3327';
-                    this.style.boxShadow = '0 0 0 3px rgba(31,51,39,0.3)';
-                    this.style.backgroundColor = '#f8f9fa';
-                    // Set the hidden input for this item
-                    var input = document.querySelector('.wood-color-input[data-item-id="' + itemId + '"]');
-                    if (input) input.value = this.getAttribute('data-wood-id');
-                    // Hide error
-                    var error = document.querySelector('.wood-color-error[data-item-id="' + itemId + '"]');
-                    if (error) error.style.display = 'none';
-                });
-            });
-
-            // Validate all wood color selections on form submit
-            var form = document.querySelector('form[action*="Checkout"]');
-            if (form) {
-                form.addEventListener('submit', function (e) {
-                    var allInputs = document.querySelectorAll('.wood-color-input');
-                    var valid = true;
-                    allInputs.forEach(function (input) {
-                        if (!input.value) {
-                            valid = false;
-                            var itemId = input.getAttribute('data-item-id');
-                            var error = document.querySelector('.wood-color-error[data-item-id="' + itemId + '"]');
-                            if (error) error.style.display = 'block';
-                        }
-                    });
-                    if (!valid) {
-                        e.preventDefault();
-                        var firstError = document.querySelector('.wood-color-error[style*="block"]');
-                        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                });
-            }
+        // Wood color validation removed - handled at add to cart
 
             // AJAX Coupon Application
             const applyCouponBtn = document.getElementById('apply-coupon-btn');

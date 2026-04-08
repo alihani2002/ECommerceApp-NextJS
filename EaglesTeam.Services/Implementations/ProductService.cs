@@ -3,6 +3,7 @@ using EaglesTeam.Core.Interfaces;
 
 using EaglesTeam.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace EaglesTeam.Services.Implementations
 {
@@ -105,5 +106,31 @@ namespace EaglesTeam.Services.Implementations
                                           .Include(p => p.Sizes)
                                           .ToListAsync();
         }
+
+        public async Task<int> BulkUpdatePricesForNoSizeProductsAsync()
+        {
+var productsWithoutSizes = await _context.Products
+                .Include(p => p.Sizes)
+                .Where(p => !p.Sizes.Any() && p.BasePrice.HasValue && !p.IsDeleted)
+                .ToListAsync();
+
+            int updated = 0;
+            foreach (var product in productsWithoutSizes)
+            {
+                _context.ProductSizes.Add(new ProductSize
+                {
+                    ProductId = product.Id,
+                    SizeName = "Default",
+                    Price = product.BasePrice!.Value
+                });
+                updated++;
+            }
+
+            if (updated > 0)
+                await _context.SaveChangesAsync();
+
+            return updated;
+        }
+
     }
 }

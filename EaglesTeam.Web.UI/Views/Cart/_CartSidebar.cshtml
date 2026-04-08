@@ -1,7 +1,7 @@
 @model IEnumerable<EaglesTeam.Core.Entities.CartItem>
 
 @{
-    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? 0));
+    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? i.Product.BasePrice ?? 0));
 }
 
 <div class="offcanvas-header">
@@ -28,7 +28,7 @@
                         {
                             <small class="text-muted">Size: @item.ProductSize.SizeName</small><br/>
                         }
-                        <small class="text-muted">@item.Quantity x @((item.ProductSize?.Price ?? 0).ToString("0.00")) L.E</small>
+                        <small class="text-muted">@item.Quantity x @((item.ProductSize?.Price ?? item.Product.BasePrice ?? 0).ToString("0.00")) L.E</small>
                     </div>
                     <button type="button" class="btn btn-black btn-sm remove-from-cart-btn" data-cart-item-id="@item.Id">X</button>
                 </div>

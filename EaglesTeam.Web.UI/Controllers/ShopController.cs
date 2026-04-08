@@ -8,11 +8,13 @@ namespace EaglesTeam.Web.UI.Controllers
     {
         private readonly IProductService _productService;
         private readonly ICategoryService _categoryService;
+        private readonly IWoodColorService _woodColorService;
 
-        public ShopController(IProductService productService, ICategoryService categoryService)
+        public ShopController(IProductService productService, ICategoryService categoryService, IWoodColorService woodColorService)
         {
             _productService = productService;
             _categoryService = categoryService;
+            _woodColorService = woodColorService;
         }
 
         public async Task<IActionResult> Index(List<int>? categoryIds, decimal? minPrice, decimal? maxPrice)
@@ -34,12 +36,12 @@ namespace EaglesTeam.Web.UI.Controllers
 
             if (minPrice.HasValue)
             {
-                products = products.Where(p => p.Sizes.Any(s => s.Price >= minPrice.Value));
+                products = products.Where(p => (p.BasePrice.HasValue && p.BasePrice >= minPrice.Value) || p.Sizes.Any(s => s.Price >= minPrice.Value));
             }
 
             if (maxPrice.HasValue)
             {
-                products = products.Where(p => p.Sizes.Any(s => s.Price <= maxPrice.Value));
+                products = products.Where(p => (p.BasePrice.HasValue && p.BasePrice <= maxPrice.Value) || p.Sizes.Any(s => s.Price <= maxPrice.Value));
             }
 
             return View(products);
@@ -49,6 +51,7 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             var product = await _productService.GetProductByIdAsync(id);
             if (product == null) return NotFound();
+            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View(product);
         }
 

@@ -12,9 +12,12 @@
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="ImageUrl" />
             
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label"></label>
+<div class="mb-3">
+                <label asp-for="Name" class="form-label">
+                    <i class="bi bi-folder text-info me-1"></i> Category Name
+                </label>
                 <input asp-for="Name" class="form-control" />
+                <div class="form-text">Category name shown in navigation and filters.</div>
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
              <div class="mb-3">

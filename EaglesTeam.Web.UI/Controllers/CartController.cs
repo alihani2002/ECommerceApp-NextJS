@@ -153,7 +153,7 @@ namespace EaglesTeam.Web.UI.Controllers
                     ViewBag.CouponId = coupon.Id;
                     
                      // Calculate discount for display
-                    decimal totalAmount = items.Sum(i => ((i.ProductSize?.Price ?? 0) + i.Product.ShippingPrice) * i.Quantity);
+                    decimal totalAmount = items.Sum(i => ((i.ProductSize?.Price ?? i.Product.BasePrice ?? 0) + i.Product.ShippingPrice) * i.Quantity);
                     decimal discount = 0;
                     
                     if (coupon.IsGlobal)
@@ -165,7 +165,7 @@ namespace EaglesTeam.Web.UI.Controllers
                         var eligible = items.Where(i => i.ProductId == coupon.ProductId.Value);
                         if (eligible.Any())
                         {
-                             var eligibleAmount = eligible.Sum(i => ((i.ProductSize?.Price ?? 0) + i.Product.ShippingPrice) * i.Quantity);
+                             var eligibleAmount = eligible.Sum(i => ((i.ProductSize?.Price ?? i.Product.BasePrice ?? 0) + i.Product.ShippingPrice) * i.Quantity);
                              discount = coupon.Type == Core.Entities.DiscountType.Percentage ? eligibleAmount * (coupon.Value / 100) : coupon.Value;
                              if (discount > eligibleAmount) discount = eligibleAmount;
                         }

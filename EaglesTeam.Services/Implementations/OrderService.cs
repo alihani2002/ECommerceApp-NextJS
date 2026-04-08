@@ -38,11 +38,11 @@ namespace EaglesTeam.Services.Implementations
                 throw new InvalidOperationException("Cart is empty");
             }
 
-            // Calculate Total Amount based on ProductSize Price + Shipping
+            // Calculate Total Amount based on ProductSize Price or BasePrice + Shipping
             decimal totalAmount = 0;
             foreach (var item in cartItems)
             {
-                decimal price = item.ProductSize != null ? item.ProductSize.Price : 0;
+                decimal price = item.ProductSize != null ? item.ProductSize.Price : item.Product.BasePrice ?? 0;
                 decimal shipping = item.Product.ShippingPrice;
                 totalAmount += (price + shipping) * item.Quantity;
             }
@@ -131,7 +131,7 @@ namespace EaglesTeam.Services.Implementations
 
             foreach (var item in cartItems)
             {
-                var price = item.ProductSize?.Price ?? 0;
+                var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
                 var orderItem = new OrderItem
                 {
                     OrderId = order.Id,

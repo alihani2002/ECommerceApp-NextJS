@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Cart";
-    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? 0));
+    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? i.Product.BasePrice ?? 0));
     var total = subtotal;
 }
 
@@ -45,8 +45,8 @@
                                     <tr>
                                         <td class="product-thumbnail">
                                             @{
-                                                 var imgUrl = item.Product.Images?.FirstOrDefault()?.ImageUrl;
-                                                 var price = item.ProductSize?.Price ?? 0;
+                                            var imgUrl = item.Product.Images?.FirstOrDefault()?.ImageUrl;
+                                                 var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
                                             }
                                             @if(!string.IsNullOrEmpty(imgUrl))
                                             {
