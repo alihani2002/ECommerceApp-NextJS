@@ -75,12 +75,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
         color: #000;
     }
 
-    .price {
-        font-size: 1.1rem;
-        color: #000;
-        margin-bottom: 0.25rem;
-        font-weight: 700;
-    }
+
 
     .size-selector-label {
         font-weight: 600;
@@ -261,9 +256,27 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
     <!-- Info Section -->
     <div class="product-info-wrap">
         <h1>@Model.Name</h1>
-        <div class="price">
-            <span id="priceDisplay">@priceDisplay</span>
-        </div>
+        @{
+            decimal fullPrice = productPrice; // Base or first size
+            decimal? discountPct = Model.DiscountPercentage;
+            DateTime? expiry = Model.DiscountExpiryDate;
+
+            decimal currentPrice = fullPrice;
+            decimal? oldPrice = null;
+
+            if (discountPct.HasValue && discountPct > 0 && expiry.HasValue && expiry > DateTime.UtcNow)
+            {
+                oldPrice = fullPrice;
+                currentPrice = fullPrice * (1m - discountPct.Value / 100m);
+            }
+        }
+        @await Html.PartialAsync("_ProductPricingDiscount", new EaglesTeam.Web.UI.Models.ProductPricingViewModel
+        {
+            Price = currentPrice,
+            OldPrice = oldPrice,
+            DiscountEndDate = expiry ?? DateTime.MinValue,
+            Currency = "L.E"
+        })
         <div class="shipping-info">Shipping: @Model.ShippingPrice.ToString("0.00") L.E</div>
 
         <div class="product-description">
@@ -281,7 +294,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                         @foreach (var size in Model.Sizes)
                         {
                             <div class="size-option @(Model.Stock <= 0 ? "out-of-stock" : "")">
-                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price" @(Model.Stock <= 0 ? "disabled" : "")>
+                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" @(Model.Stock <= 0 ? "disabled" : "")>
                                 <label class="size-label" for="size-@size.Id">@size.SizeName</label>
                             </div>
                         }
@@ -293,7 +306,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                 </div>
             </div>
 
-            @if (ViewBag.WoodColors != null)
+            @if (ViewBag.RequiresWoodColor != false && ViewBag.WoodColors != null)
             {
                 <div class="mb-4">
                     <span class="size-selector-label">Wood Color <span class="text-danger">*</span></span>
@@ -348,14 +361,55 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            const priceDisplay = document.getElementById('priceDisplay');
+            // Note: priceDisplay removed, handled by partial. Size change could update partial data if extended.
             const sizeInputs = document.querySelectorAll('input[name="productSizeId"]');
             const addToCartForm = document.getElementById('addToCartForm');
             
+            const discountPct = parseFloat('@(Model.DiscountPercentage?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")') || 0;
+            const expiryStr = '@(Model.DiscountExpiryDate?.ToString("O") ?? "")';
+            const expiry = expiryStr ? new Date(expiryStr) : null;
+
             sizeInputs.forEach(input => {
                 input.addEventListener('change', function() {
-                    const price = parseFloat(this.getAttribute('data-price'));
-                    priceDisplay.textContent = price.toFixed(2) + ' L.E';
+                    const rawPrice = parseFloat(this.getAttribute('data-price'));
+                    if (isNaN(rawPrice)) return;
+
+                    const now = new Date();
+                    const discountActive = discountPct > 0 && expiry && expiry > now;
+                    const discountedPrice = discountActive ? rawPrice * (1 - discountPct / 100) : rawPrice;
+
+                    const currentPriceEl = document.querySelector('.current-price');
+                    const oldPriceEl = document.querySelector('.old-price');
+                    const badgeEl = document.querySelector('.discount-badge');
+                    const timerEl = document.querySelector('.discount-timer');
+
+                    // Keep dataset in sync so the partial's updatePricing() reads correct values if called (e.g. by timer)
+                    const pricingContainer = document.querySelector('.product-pricing-discount');
+                    if (pricingContainer) {
+                        pricingContainer.dataset.currentPrice = discountedPrice.toFixed(2);
+                        pricingContainer.dataset.currentFullPrice = rawPrice.toFixed(2);
+                        pricingContainer.dataset.currentDiscountPrice = discountedPrice.toFixed(2);
+                        pricingContainer.dataset.fullPrice = discountActive ? rawPrice.toFixed(2) : '';
+                    }
+
+                    if (currentPriceEl) {
+                        currentPriceEl.textContent = discountedPrice.toFixed(2) + ' L.E';
+                    }
+
+                    if (discountActive && oldPriceEl) {
+                        oldPriceEl.textContent = rawPrice.toFixed(2) + ' L.E';
+                        oldPriceEl.style.display = 'inline';
+                        if (badgeEl) {
+                            const pct = Math.round((1 - discountedPrice / rawPrice) * 100);
+                            badgeEl.innerHTML = `Save <strong>-${pct}%</strong>`;
+                            badgeEl.style.display = 'inline-flex';
+                        }
+                        if (timerEl) timerEl.style.display = 'block';
+                    } else {
+                        if (oldPriceEl) oldPriceEl.style.display = 'none';
+                        if (badgeEl) badgeEl.style.display = 'none';
+                        if (timerEl) timerEl.style.display = 'none';
+                    }
                 });
             });
 

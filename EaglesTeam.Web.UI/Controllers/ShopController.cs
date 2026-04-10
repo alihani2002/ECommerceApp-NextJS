@@ -47,11 +47,20 @@ namespace EaglesTeam.Web.UI.Controllers
             return View(products);
         }
 
+        public async Task<IActionResult> Discounts()
+        {
+            var allProducts = await _productService.GetAllProductsAsync();
+            var discountedProducts = allProducts.Where(p => p.DiscountPercentage.HasValue && p.DiscountPercentage > 0 && p.DiscountExpiryDate > DateTime.UtcNow).ToList();
+            ViewBag.PageTitle = "Discounted Products - On Sale!";
+            return View(discountedProducts);
+        }
+
         public async Task<IActionResult> Details(int id)
         {
             var product = await _productService.GetProductByIdAsync(id);
             if (product == null) return NotFound();
             ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+            ViewBag.RequiresWoodColor = product.RequiresWoodColor;
             return View(product);
         }
 

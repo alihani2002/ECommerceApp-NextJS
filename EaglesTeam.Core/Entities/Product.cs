@@ -26,5 +26,13 @@ namespace EaglesTeam.Core.Entities
         public int CategoryId { get; set; }
         [ForeignKey("CategoryId")]
         public virtual Category Category { get; set; }
+
+        // Product-wide Discount Percentage (applies to BasePrice or selected Size.Price)
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? DiscountPercentage { get; set; }
+
+        public DateTime? DiscountExpiryDate { get; set; }
+
+        public bool RequiresWoodColor { get; set; } = true;
     }
 }

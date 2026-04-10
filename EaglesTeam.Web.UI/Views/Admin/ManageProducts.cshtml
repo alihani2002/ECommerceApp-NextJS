@@ -45,13 +45,18 @@
                             <td class="align-middle fw-bold">@item.Name</td> 
                             <td class="align-middle">
                                 @{
-                                    var minP = item.Sizes?.Any() == true ? item.Sizes.Min(s => s.Price) : 0;
-                                    var maxP = item.Sizes?.Any() == true ? item.Sizes.Max(s => s.Price) : 0;
-                                    var pDisplay = minP == maxP ? minP.ToString("C") : $"{minP:C} - {maxP:C}";
-                                    var imgUrl = item.Images?.FirstOrDefault()?.ImageUrl;
+                                    var baseOrMin = item.BasePrice ?? (item.Sizes?.Any() == true ? item.Sizes.Min(s => s.Price) : 0);
+                                    var discountPct = item.DiscountPercentage;
+                                    var hasPromo = discountPct.HasValue && discountPct.Value > 0 && item.DiscountExpiryDate > DateTime.Now;
+                                    var displayPrice = baseOrMin;
+                                    <text>@displayPrice.ToString("C")</text>
+                                    @if(hasPromo)
+                                    {
+                                        <br />
+                                        <small class="text-success badge">@((int)discountPct.Value)% OFF<small class="text-muted ms-1">(ends @item.DiscountExpiryDate?.ToString("MMM dd"))</small></small>
+                                    }
                                 }
-                                @pDisplay
-                            </td> 
+                            </td>
                             <td class="align-middle">@(item.BasePrice?.ToString("C") ?? "N/A")</td>
                             <td class="align-middle">
                                 @if (item.Sizes?.Any() == true)
@@ -75,6 +80,9 @@
                             </td> 
                             <td class="align-middle">@item.Category?.Name</td> 
                             <td class="align-middle">
+                                @{
+                                    var imgUrl = item.Images?.FirstOrDefault()?.ImageUrl;
+                                }
                                 @if(!string.IsNullOrEmpty(imgUrl))
                                 {
                                     <img src="@imgUrl" class="rounded" style="height: 50px; width: 50px; object-fit: cover;" />

@@ -25,6 +25,9 @@
                     <a class="nav-link" asp-controller="Shop" asp-action="Index">@Localizer["Shop"]</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" asp-controller="Shop" asp-action="Discounts"><i class="bi bi-tag-fill text-warning me-1"></i>@Localizer["Discounts"]</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" asp-controller="Orders" asp-action="@(User.Identity.IsAuthenticated ? "Index" : "GuestTrack")">@Localizer["Orders"]</a>
                 </li>
                 @if (User.IsInRole("Admin"))
@@ -38,7 +41,7 @@
                  
                     <li class="nav-item me-3">
                         <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Context.Request.Path">
-                            <button type="submit" class="nav-link btn btn-link text-white p-0" style="font-size: 0.9rem;">@Localizer["Logout"]</button>
+                            <button type="submit" class="nav-link nav-logout-btn">@Localizer["Logout"]</button>
                         </form>
                     </li>
                 }

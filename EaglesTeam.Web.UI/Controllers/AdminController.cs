@@ -434,16 +434,20 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditProduct(Product product, IFormFileCollection? images, List<int>? deletedImageIds)
+        public async Task<IActionResult> EditProduct(Product product, decimal? discountPercentage, DateTime? discountExpiryDate, IFormFileCollection? images, List<int>? deletedImageIds)
         {
+            // Populate discount fields
+            product.DiscountPercentage = discountPercentage;
+            product.DiscountExpiryDate = discountExpiryDate;
+
             // Remove validation on Category navigation property and Images
             ModelState.Remove("Category");
             ModelState.Remove("Images");
 
             if (ModelState.IsValid)
             {
-                // Update images and sizes via service
                 await _productService.UpdateProductAsync(product, images, deletedImageIds);
+                TempData["Success"] = $"Product '{product.Name}' updated with {discountPercentage}% discount!";
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();

@@ -38,6 +38,8 @@ namespace EaglesTeam.Services.Implementations
 
         public async Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, List<int>? deletedImageIds = null)
         {
+            // Promo fields are directly on Product - EF will handle update automatically
+            // Model binding populates PromotionalPrice, OriginalPrice, DiscountExpiryDate from form
             // Handle Image Deletion
             if (deletedImageIds != null && deletedImageIds.Any())
             {
