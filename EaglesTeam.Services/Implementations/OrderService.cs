@@ -43,6 +43,13 @@ namespace EaglesTeam.Services.Implementations
             foreach (var item in cartItems)
             {
                 decimal price = item.ProductSize != null ? item.ProductSize.Price : item.Product.BasePrice ?? 0;
+                // Apply product-level discount if active
+                var discPct = item.Product.DiscountPercentage;
+                var discExpiry = item.Product.DiscountExpiryDate;
+                if (discPct.HasValue && discPct > 0 && discExpiry.HasValue && discExpiry > DateTime.UtcNow)
+                {
+                    price = price * (1m - discPct.Value / 100m);
+                }
                 decimal shipping = item.Product.ShippingPrice;
                 totalAmount += (price + shipping) * item.Quantity;
             }
@@ -132,6 +139,13 @@ namespace EaglesTeam.Services.Implementations
             foreach (var item in cartItems)
             {
                 var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
+                // Apply product-level discount if active
+                var itemDiscPct = item.Product.DiscountPercentage;
+                var itemDiscExpiry = item.Product.DiscountExpiryDate;
+                if (itemDiscPct.HasValue && itemDiscPct > 0 && itemDiscExpiry.HasValue && itemDiscExpiry > DateTime.UtcNow)
+                {
+                    price = price * (1m - itemDiscPct.Value / 100m);
+                }
                 var orderItem = new OrderItem
                 {
                     OrderId = order.Id,

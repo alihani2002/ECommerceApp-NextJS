@@ -2,17 +2,20 @@
 
 @{
     ViewData["Title"] = "Checkout";
-    var itemsSubtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? i.Product.BasePrice ?? 0));
+
+    // Helper: get effective price for a cart item, applying product discount if active
+    Func<EaglesTeam.Core.Entities.CartItem, decimal> effectivePrice = item =>
+    {
+        decimal p = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
+        var dp = item.Product.DiscountPercentage;
+        var de = item.Product.DiscountExpiryDate;
+        if (dp.HasValue && dp > 0 && de.HasValue && de > DateTime.UtcNow)
+            p = p * (1m - dp.Value / 100m);
+        return p;
+    };
+
+    var itemsSubtotal = Model.Sum(i => i.Quantity * effectivePrice(i));
     var shippingTotal = Model.Sum(i => i.Quantity * i.Product.ShippingPrice);
-    var subtotal = itemsSubtotal + shippingTotal; // Actually usually subtotal excludes shipping?
-    // User requirement: "Total order amount includes: SUM(itemPrice × qty) + SUM(shippingPrice × qty) - discount"
-    // And "Show total shipping as a separate line before grand total"
-    // Usually Subtotal is just Items. Shipping is added.
-    // Let's stick to standard: Subtotal = Items. Total = Items + Shipping - Discount.
-    
-    // Correction: variable 'subtotal' in original code was used as "Cart Subtotal".
-    // I will use 'itemsSubtotal' as "Cart Subtotal".
-    
     var total = itemsSubtotal + shippingTotal;
     var woodColors = ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>;
 }
@@ -150,7 +153,7 @@
                                                         <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("0.00")) L.E</small>
                                                     }
                                                 </td>
-                                                <td>@((item.Quantity * (item.ProductSize?.Price ?? item.Product.BasePrice ?? 0)).ToString("0.00")) L.E</td>
+                                                <td>@((item.Quantity * effectivePrice(item)).ToString("0.00")) L.E</td>
                                             </tr>
 <!-- Wood color selection moved to product details page -->
                                         }
