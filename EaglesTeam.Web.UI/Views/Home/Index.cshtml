@@ -1,4 +1,4 @@
-﻿@model IEnumerable<EaglesTeam.Core.Entities.Category>
+﻿@model IEnumerable<EaglesTeam.Core.Entities.Product>
 @{
     ViewData["Title"] = "Home";
 }
@@ -38,7 +38,6 @@
             const muteBtn = document.getElementById('muteToggle');
             const muteIcon = muteBtn.querySelector('i');
 
-            // Start muted by default for autoplay compatibility
             video.muted = true;
 
             muteBtn.addEventListener('click', function () {
@@ -52,6 +51,57 @@
                     muteIcon.classList.add('bi-volume-mute-fill');
                 }
             });
+
+            const searchInput = document.getElementById('productSearch');
+            const sortSelect = document.getElementById('productSort');
+            const productsGrid = document.getElementById('productsGrid');
+            const noProductsMessage = document.getElementById('noProductsFound');
+            const productCards = Array.from(document.querySelectorAll('.product-card'));
+
+            let debounceTimer;
+
+            function filterAndSortProducts() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                const sortValue = sortSelect.value;
+
+                let filteredCards = productCards.filter(card => {
+                    const productName = card.getAttribute('data-name');
+                    return productName.includes(searchTerm);
+                });
+
+                filteredCards.sort((a, b) => {
+                    const priceA = parseFloat(a.getAttribute('data-price'));
+                    const priceB = parseFloat(b.getAttribute('data-price'));
+                    
+                    if (sortValue === 'price-asc') {
+                        return priceA - priceB;
+                    } else if (sortValue === 'price-desc') {
+                        return priceB - priceA;
+                    }
+                    return 0;
+                });
+
+                productCards.forEach(card => card.style.display = 'none');
+
+                if (filteredCards.length === 0) {
+                    noProductsMessage.style.display = 'block';
+                    productsGrid.style.display = 'none';
+                } else {
+                    noProductsMessage.style.display = 'none';
+                    productsGrid.style.display = 'block';
+                    filteredCards.forEach((card, index) => {
+                        card.style.display = '';
+                        productsGrid.appendChild(card);
+                    });
+                }
+            }
+
+            searchInput.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(filterAndSortProducts, 150);
+            });
+
+            sortSelect.addEventListener('change', filterAndSortProducts);
         });
     </script>
 }
@@ -109,45 +159,99 @@
 <br />
 <br />
 <br />
-<!-- Start Browse Categories Section -->
+<!-- Start Products Section -->
 <div class="product-section pt-0">
     <div class="container">
         <div class="row mb-5">
             <div class="col-md-12 text-center">
-                <h2 class="section-title">Browse Categories</h2>
+                <h2 class="section-title">Our Products</h2>
             </div>
         </div>
-        <div class="row justify-content-center">
-            @foreach (var category in Model)
+        
+        <div class="product-filters mb-4">
+            <div class="product-filters-inner">
+                <div class="search-wrapper">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" id="productSearch" class="product-search-input" placeholder="Search products..." autocomplete="off">
+                </div>
+                <div class="sort-wrapper">
+                    <select id="productSort" class="product-sort-select">
+                        <option value="default">Default</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                    </select>
+                    <i class="bi bi-chevron-down sort-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" id="productsGrid">
+            @foreach (var product in Model)
             {
-                <div class="col-12 col-md-6 col-lg-3 mb-4">
-                    <a asp-controller="Shop" asp-action="Category" asp-route-id="@category.Id" class="category-card">
-                        <div class="category-card-img-wrap">
-                            @if (!string.IsNullOrEmpty(category.ImageUrl))
-                            {
-                                <img src="@category.ImageUrl" class="category-card-img" alt="@category.Name">
-                            }
-                            else
-                            {
-                                <div class="h-100 w-100 bg-secondary d-flex align-items-center justify-content-center">
-                                    <i class="bi bi-image fs-1 text-white-50"></i>
-                                </div>
-                            }
-                        </div>
-                        <div class="category-card-overlay">
-                            <div class="category-card-content">
-                                <h3 class="category-card-title">@category.Name</h3>
-                                <span class="category-card-count">@(category.Products?.Count() ?? 0) Products</span>
-                                <span class="category-btn">Shop Now <i class="bi bi-arrow-right ms-2"></i></span>
+                var firstImage = product.Images?.FirstOrDefault();
+                var firstSize = product.Sizes?.FirstOrDefault();
+                decimal? nullablePrice = firstSize != null ? firstSize.Price : product.BasePrice;
+                decimal displayPriceValue = nullablePrice ?? 0;
+                decimal finalPrice = displayPriceValue;
+                if (product.DiscountPercentage > 0)
+                {
+                    finalPrice = displayPriceValue * (1 - (product.DiscountPercentage ?? 0) / 100);
+                }
+                <div class="col-12 col-md-6 col-lg-3 mb-4 product-card" data-name="@product.Name.ToLower()" data-price="@finalPrice">
+                    <div class="product-item">
+                        <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="d-block mb-3">
+                            <div class="product-thumbnail-wrap position-relative" style="overflow: hidden;">
+                                @if (firstImage != null && !string.IsNullOrEmpty(firstImage.ImageUrl))
+                                {
+                                    <img src="@firstImage.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 1/1;" alt="@product.Name">
+                                }
+                                else
+                                {
+                                    <div class="product-thumbnail bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="bi bi-image fs-1 text-muted"></i>
+                                    </div>
+                                }
+                                @if (product.DiscountPercentage > 0)
+                                {
+                                    var discount = product.DiscountPercentage ?? 0;
+                                    <span class="product-badge-container">
+                                        <span class="product-badge">-@discount.ToString("F2")%</span>
+                                        <span class="sale-label">SALE</span>
+                                    </span>
+                                }
                             </div>
+                        </a>
+                        <h3 class="product-title"><a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">@product.Name</a></h3>
+                        @if (product.DiscountPercentage > 0)
+                        {
+                            var discountedPrice = displayPriceValue * (1 - (product.DiscountPercentage ?? 0) / 100);
+                            <div class="product-prices">
+                                <span class="original-price">$@displayPriceValue.ToString("F2")</span>
+                                <span class="discounted-price">$@discountedPrice.ToString("F2")</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <strong class="product-price">$@displayPriceValue.ToString("F2")</strong>
+                        }
+                        <div class="mt-3">
+                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="btn-view-details">
+                                View Details
+                            </a>
                         </div>
-                    </a>
+                    </div>
                 </div>
             }
         </div>
+        
+        <div id="noProductsFound" class="no-products-message" style="display: none;">
+            <i class="bi bi-search"></i>
+            <h3>No products found</h3>
+            <p>Try adjusting your search or filter criteria</p>
+        </div>
     </div>
 </div>
-<!-- End Browse Categories Section -->
+<!-- End Products Section -->
 <!-- Start Why Choose Us Section -->
 @* <div class="why-choose-section">
     <div class="container">

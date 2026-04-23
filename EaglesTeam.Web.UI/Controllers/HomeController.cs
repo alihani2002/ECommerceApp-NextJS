@@ -1,5 +1,5 @@
 using EaglesTeam.Web.UI.Models;
-using EaglesTeam.Services.Interfaces; // Added namespace
+using EaglesTeam.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -7,17 +7,17 @@ namespace EaglesTeam.Web.UI.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ICategoryService _categoryService;
+        private readonly IProductService _productService;
 
-        public HomeController(ICategoryService categoryService)
+        public HomeController(IProductService productService)
         {
-            _categoryService = categoryService;
+            _productService = productService;
         }
 
         public async Task<IActionResult> Index()
         {
-            var categories = await _categoryService.GetAllCategoriesAsync();
-            return View(categories);
+            var products = await _productService.GetAllProductsAsync();
+            return View(products);
         }
 
         public IActionResult Privacy()
