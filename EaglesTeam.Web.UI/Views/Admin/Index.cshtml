@@ -198,7 +198,7 @@
                                 </div>
                             </td>
                             <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
-                            <td class="fw-bold">@order.TotalAmount.ToString("C")</td>
+                            <td class="fw-bold">@order.TotalAmount.ToString("0.00") L.E</td>
                             <td>
                                 <span class="badge @(order.Status == EaglesTeam.Core.Entities.OrderStatus.Pending ? "bg-warning" : "bg-info")">
                                     @order.Status

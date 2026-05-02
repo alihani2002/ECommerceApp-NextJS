@@ -285,9 +285,8 @@
                      sizes.forEach(function(size, index) {
                          var checked = index === 0 ? 'checked' : '';
                          // Important: name="productSizeId" to match Controller action parameter
-                         var formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EGP' });
                          // Since we want L.E, we can just manually format
-                         var priceStr = size.Price + " L.E";
+                         var priceStr = parseFloat(size.Price).toFixed(2) + " L.E";
 
                          var radioHtml = `
                             <div class="form-check me-3">

@@ -49,7 +49,7 @@
                     var tr = document.createElement('tr');
                     
                     // Format Total currency (assuming EGP based on previous context, but user just wants value)
-                    var totalDisplay = parseFloat(order.total).toLocaleString('en-EG', { style: 'currency', currency: 'EGP' });
+                    var totalDisplay = parseFloat(order.total).toFixed(2) + ' L.E';
 
                     tr.innerHTML = `
                         <td>#${order.id}</td>
