@@ -366,7 +366,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
             const addToCartForm = document.getElementById('addToCartForm');
             
             const discountPct = parseFloat('@(Model.DiscountPercentage?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")') || 0;
-            const expiryStr = '@(Model.DiscountExpiryDate?.ToString("O") ?? "")';
+            const expiryStr = '@(Model.DiscountExpiryDate.HasValue ? DateTime.SpecifyKind(Model.DiscountExpiryDate.Value, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ssZ") : "")';
             const expiry = expiryStr ? new Date(expiryStr) : null;
 
             sizeInputs.forEach(input => {

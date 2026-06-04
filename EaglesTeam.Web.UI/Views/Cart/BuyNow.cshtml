@@ -21,10 +21,29 @@
                 </div>
                 @{
                     var price = Model.Sizes?.FirstOrDefault()?.Price ?? 0;
+                    var originalPrice = price;
+                    var discountPct = Model.DiscountPercentage;
+                    var discountExpiry = Model.DiscountExpiryDate;
+                    bool discountActive = discountPct.HasValue && discountPct > 0 && discountExpiry.HasValue && discountExpiry > DateTime.UtcNow;
+                    if (discountActive)
+                    {
+                        price = Math.Round(price * (1m - discountPct!.Value / 100m), 2);
+                    }
                     var shipping = Model.ShippingPrice;
                     var total = price + shipping;
                 }
-                <span class="text-muted">@price.ToString("0.00") L.E</span>
+                <div>
+                    @if (discountActive)
+                    {
+                        <span class="text-decoration-line-through text-muted me-2" style="font-size: 0.9em;">@originalPrice.ToString("0.00") L.E</span>
+                        <span class="fw-bold text-success">@price.ToString("0.00") L.E</span>
+                        <span class="badge bg-danger ms-1">-@discountPct!.Value.ToString("0")%</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">@price.ToString("0.00") L.E</span>
+                    }
+                </div>
             </li>
             <li class="list-group-item d-flex justify-content-between lh-sm">
                 <div>

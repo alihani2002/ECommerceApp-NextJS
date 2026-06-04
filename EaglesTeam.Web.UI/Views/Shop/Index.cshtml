@@ -61,7 +61,7 @@
                                             <strong class="shop-price-current">@discountedPrice.ToString("0.00") L.E</strong>
                                             <span class="shop-price-old text-muted text-decoration-line-through">@minPrice.ToString("0.00") L.E</span>
                                         </div>
-                                        <div class="shop-timer-wrap" data-discount-end="@discExpiry!.Value.ToString("O")">
+                                        <div class="shop-timer-wrap" data-discount-end="@(DateTime.SpecifyKind(discExpiry!.Value, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ssZ"))">
                                             <span class="shop-timer-text">Offer ends in: </span>
                                             <span class="shop-timer-display">
                                                 <span class="sh-days">00</span>d

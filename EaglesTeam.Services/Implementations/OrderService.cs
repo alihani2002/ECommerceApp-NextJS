@@ -253,6 +253,12 @@ namespace EaglesTeam.Services.Implementations
             
             var size = product.Sizes.FirstOrDefault();
             decimal price = size?.Price ?? 0;
+            var discPct = product.DiscountPercentage;
+            var discExpiry = product.DiscountExpiryDate;
+            if (discPct.HasValue && discPct > 0 && discExpiry.HasValue && discExpiry > DateTime.UtcNow)
+            {
+                price = price * (1m - discPct.Value / 100m);
+            }
             decimal shipping = product.ShippingPrice;
 
             var order = new Order
@@ -405,6 +411,20 @@ namespace EaglesTeam.Services.Implementations
             if (order != null)
             {
                 order.Status = OrderStatus.Delivered;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task DeleteOrderAsync(int orderId)
+        {
+            var order = await _context.Orders
+                .Include(o => o.OrderItems)
+                .FirstOrDefaultAsync(o => o.Id == orderId);
+
+            if (order != null)
+            {
+                _context.OrderItems.RemoveRange(order.OrderItems);
+                _context.Orders.Remove(order);
                 await _context.SaveChangesAsync();
             }
         }

@@ -62,6 +62,7 @@ namespace EaglesTeam.Web.UI.Controllers
                 TotalUsers = users,
                 TotalVisitorsToday = totalVisitorsToday,
                 TotalVisitorsAllTime = totalVisitorsAllTime,
+                TotalSales = orders.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.TotalAmount),
                 RecentOrders = orders.OrderByDescending(o => o.OrderDate).Take(10),
                 ActiveOrders = orders.Where(o => o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled).OrderByDescending(o => o.OrderDate)
             };
@@ -354,6 +355,21 @@ namespace EaglesTeam.Web.UI.Controllers
             await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Delivered");
 
             return RedirectToAction(nameof(ManageOrders));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteOrder(int id, string returnUrl)
+        {
+            await _orderService.DeleteOrderAsync(id);
+            
+            // Notify Hub
+            await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Deleted");
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+            return RedirectToAction(nameof(Index));
         }
 
         // --- Users ---

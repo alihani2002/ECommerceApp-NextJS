@@ -193,7 +193,8 @@
                 decimal? nullablePrice = firstSize != null ? firstSize.Price : product.BasePrice;
                 decimal displayPriceValue = nullablePrice ?? 0;
                 decimal finalPrice = displayPriceValue;
-                if (product.DiscountPercentage > 0)
+                var discountActive = product.DiscountPercentage.HasValue && product.DiscountPercentage > 0 && product.DiscountExpiryDate.HasValue && product.DiscountExpiryDate > DateTime.UtcNow;
+                if (discountActive)
                 {
                     finalPrice = displayPriceValue * (1 - (product.DiscountPercentage ?? 0) / 100);
                 }
@@ -211,18 +212,18 @@
                                         <i class="bi bi-image fs-1 text-muted"></i>
                                     </div>
                                 }
-                                @if (product.DiscountPercentage > 0)
+                                @if (discountActive)
                                 {
                                     var discount = product.DiscountPercentage ?? 0;
                                     <span class="product-badge-container">
-                                        <span class="product-badge">-@discount.ToString("F2")%</span>
+                                        <span class="product-badge">-@discount.ToString("0")%</span>
                                         <span class="sale-label">SALE</span>
                                     </span>
                                 }
                             </div>
                         </a>
                         <h3 class="product-title"><a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">@product.Name</a></h3>
-                        @if (product.DiscountPercentage > 0)
+                        @if (discountActive)
                         {
                             var discountedPrice = displayPriceValue * (1 - (product.DiscountPercentage ?? 0) / 100);
                             <div class="product-prices">

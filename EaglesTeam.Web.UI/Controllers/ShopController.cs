@@ -47,12 +47,9 @@ namespace EaglesTeam.Web.UI.Controllers
             return View(products);
         }
 
-        public async Task<IActionResult> Discounts()
+        public IActionResult Discounts()
         {
-            var allProducts = await _productService.GetAllProductsAsync();
-            var discountedProducts = allProducts.Where(p => p.DiscountPercentage.HasValue && p.DiscountPercentage > 0 && p.DiscountExpiryDate > DateTime.UtcNow).ToList();
-            ViewBag.PageTitle = "Discounted Products - On Sale!";
-            return View(discountedProducts);
+            return RedirectToAction("Index", "Home");
         }
 
         public async Task<IActionResult> Details(int id)

@@ -7,7 +7,7 @@
     var oldPriceFormatted = Model.OldPrice.HasValue ? $"{Model.OldPrice.Value:0.00} {Model.Currency}" : null;
 }
 
-<div class="product-pricing-discount" data-discount-end="@Model.DiscountEndDate.ToString("O")" data-full-price="@Model.OldPrice?.ToString("0.00")" data-current-price="@Model.Price.ToString("0.00")"  >
+<div class="product-pricing-discount" data-discount-end="@(Model.DiscountEndDate != DateTime.MinValue ? DateTime.SpecifyKind(Model.DiscountEndDate, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ssZ") : "")" data-full-price="@Model.OldPrice?.ToString("0.00")" data-current-price="@Model.Price.ToString("0.00")"  >
     <div class="prices-container">
         <span class="current-price">@Html.Raw(priceFormatted)</span>
 @if (hasDiscount)

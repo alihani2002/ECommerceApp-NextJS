@@ -12,6 +12,7 @@ namespace EaglesTeam.Web.UI.Models
         public IEnumerable<Order> ActiveOrders { get; set; } = new List<Order>();
         public int TotalVisitorsToday { get; set; }
         public int TotalVisitorsAllTime { get; set; }
+        public decimal TotalSales { get; set; }
 
         // Chart Data
         public List<ChartData> DailyOrders { get; set; } = new();
