@@ -29,7 +29,7 @@
                 <div class="row">
                     @foreach (var product in Model)
                     {
-                        var mainImage = product.Images?.FirstOrDefault()?.ImageUrl;
+                        var mainImage = product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl;
                         var minPrice = product.Sizes?.Any() == true ? product.Sizes.Min(s => s.Price) : (product.BasePrice ?? 0);
 
                         var discPct = product.DiscountPercentage;

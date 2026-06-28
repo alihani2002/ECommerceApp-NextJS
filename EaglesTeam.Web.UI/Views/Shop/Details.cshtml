@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = Model.Name;
-    var images = Model.Images?.ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
+    var images = Model.Images?.OrderBy(i => i.DisplayOrder).ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
     var productPrice = Model.BasePrice ?? Model.Sizes?.FirstOrDefault()?.Price ?? 0;
     var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : productPrice;
     var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : productPrice;

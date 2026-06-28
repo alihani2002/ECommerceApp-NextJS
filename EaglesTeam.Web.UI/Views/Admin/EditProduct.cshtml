@@ -67,6 +67,12 @@
                     <option value="">-- Select Category --</option>
                 </select>
             </div>
+            <div class="mb-3">
+                <label asp-for="DisplayOrder" class="form-label">Display Order</label>
+                <input asp-for="DisplayOrder" class="form-control" type="number" required />
+                <div class="form-text">Specify ordering rank for this product (lower values display first).</div>
+                <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+            </div>
 
             <hr />
             <h4>Images</h4>
@@ -75,13 +81,21 @@
                 {
                     foreach (var img in Model.Images)
                     {
-                        <div class="col-md-3 mb-2 text-center">
-                            <img src="@img.ImageUrl" class="img-thumbnail" style="height: 100px;" />
-                            <div class="form-check mt-1">
-                                <input class="form-check-input" type="checkbox" name="deletedImageIds" value="@img.Id" id="img-@img.Id">
-                                <label class="form-check-label text-danger" for="img-@img.Id">
-                                    Remove
-                                </label>
+                        <div class="col-md-3 mb-3 text-center">
+                            <div class="position-relative border rounded p-2">
+                                <img src="@img.ImageUrl" class="img-thumbnail mb-2" style="height: 120px; width: 100%; object-fit: cover;" />
+                                
+                                <div class="mb-2">
+                                    <label class="form-label small mb-0 fw-bold">Sort Order</label>
+                                    <input type="number" name="imageOrders[@img.Id]" value="@img.DisplayOrder" class="form-control form-control-sm text-center mx-auto" style="max-width: 80px;" min="0" required />
+                                </div>
+                                
+                                <div class="form-check d-flex justify-content-center align-items-center gap-1">
+                                    <input class="form-check-input" type="checkbox" name="deletedImageIds" value="@img.Id" id="img-@img.Id">
+                                    <label class="form-check-label text-danger small fw-bold" for="img-@img.Id">
+                                        Remove
+                                    </label>
+                                </div>
                             </div>
                         </div>
                     }

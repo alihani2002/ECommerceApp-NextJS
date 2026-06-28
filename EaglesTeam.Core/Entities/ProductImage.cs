@@ -11,5 +11,7 @@ namespace EaglesTeam.Core.Entities
         public int ProductId { get; set; }
         [ForeignKey("ProductId")]
         public virtual Product? Product { get; set; }
+
+        public int DisplayOrder { get; set; } = 0;
     }
 }

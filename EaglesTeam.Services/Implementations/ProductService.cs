@@ -36,7 +36,7 @@ namespace EaglesTeam.Services.Implementations
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, List<int>? deletedImageIds = null)
+        public async Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, List<int>? deletedImageIds = null, Dictionary<int, int>? imageOrders = null)
         {
             // Promo fields are directly on Product - EF will handle update automatically
             // Model binding populates PromotionalPrice, OriginalPrice, DiscountExpiryDate from form
@@ -47,6 +47,20 @@ namespace EaglesTeam.Services.Implementations
                 if (imagesToDelete.Any())
                 {
                     _context.ProductImages.RemoveRange(imagesToDelete);
+                }
+            }
+
+            // Update existing image display orders
+            if (imageOrders != null && imageOrders.Any())
+            {
+                var existingImages = await _context.ProductImages.Where(i => i.ProductId == product.Id).ToListAsync();
+                foreach (var img in existingImages)
+                {
+                    if (imageOrders.TryGetValue(img.Id, out var order))
+                    {
+                        img.DisplayOrder = order;
+                        _context.ProductImages.Update(img);
+                    }
                 }
             }
 
@@ -61,7 +75,7 @@ namespace EaglesTeam.Services.Implementations
                         // Since we passed 'product' which might be detached, we need to be careful.
                         // However, assuming 'product' is what we are updating.
                         // Safest is to add to the context directly if we have the ID.
-                         _context.ProductImages.Add(new ProductImage { ImageUrl = url, ProductId = product.Id });
+                         _context.ProductImages.Add(new ProductImage { ImageUrl = url, ProductId = product.Id, DisplayOrder = 0 });
                     }
                 }
             }
@@ -86,8 +100,9 @@ namespace EaglesTeam.Services.Implementations
         {
             return await _context.Products
                 .Include(p => p.Category)
-                .Include(p => p.Images)
+                .Include(p => p.Images.OrderBy(i => i.DisplayOrder))
                 .Include(p => p.Sizes)
+                .OrderBy(p => p.DisplayOrder)
                 .ToListAsync();
         }
 
@@ -95,7 +110,7 @@ namespace EaglesTeam.Services.Implementations
         {
             return await _context.Products
                 .Include(p => p.Category)
-                .Include(p => p.Images)
+                .Include(p => p.Images.OrderBy(i => i.DisplayOrder))
                 .Include(p => p.Sizes)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
@@ -104,8 +119,9 @@ namespace EaglesTeam.Services.Implementations
         {
             return await _context.Products.Where(p => p.CategoryId == categoryId)
                                           .Include(p => p.Category)
-                                          .Include(p => p.Images)
+                                          .Include(p => p.Images.OrderBy(i => i.DisplayOrder))
                                           .Include(p => p.Sizes)
+                                          .OrderBy(p => p.DisplayOrder)
                                           .ToListAsync();
         }
 

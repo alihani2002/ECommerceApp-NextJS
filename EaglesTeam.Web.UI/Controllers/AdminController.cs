@@ -450,7 +450,7 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditProduct(Product product, decimal? discountPercentage, DateTime? discountExpiryDate, IFormFileCollection? images, List<int>? deletedImageIds)
+        public async Task<IActionResult> EditProduct(Product product, decimal? discountPercentage, DateTime? discountExpiryDate, IFormFileCollection? images, List<int>? deletedImageIds, Dictionary<int, int>? imageOrders)
         {
             // Populate discount fields
             product.DiscountPercentage = discountPercentage;
@@ -462,7 +462,7 @@ namespace EaglesTeam.Web.UI.Controllers
 
             if (ModelState.IsValid)
             {
-                await _productService.UpdateProductAsync(product, images, deletedImageIds);
+                await _productService.UpdateProductAsync(product, images, deletedImageIds, imageOrders);
                 TempData["Success"] = $"Product '{product.Name}' updated with {discountPercentage}% discount!";
                 return RedirectToAction(nameof(ManageProducts));
             }

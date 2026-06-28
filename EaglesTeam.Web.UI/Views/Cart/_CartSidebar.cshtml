@@ -17,7 +17,7 @@
                 <div class="cart-item d-flex align-items-center mb-3">
                     <div class="cart-item-image me-3" style="width: 60px;">
                         @{
-                            var imgUrl = item.Product.Images?.FirstOrDefault()?.ImageUrl;
+                            var imgUrl = item.Product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl;
                             if (string.IsNullOrEmpty(imgUrl)) imgUrl = "/assests/images/icon.png";
                         }
                         <img src="@imgUrl" alt="@item.Product.Name" class="img-fluid rounded">

@@ -45,7 +45,7 @@
                                     <tr>
                                         <td class="product-thumbnail">
                                             @{
-                                            var imgUrl = item.Product.Images?.FirstOrDefault()?.ImageUrl;
+                                            var imgUrl = item.Product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl;
                                                  var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
                                             }
                                             @if(!string.IsNullOrEmpty(imgUrl))

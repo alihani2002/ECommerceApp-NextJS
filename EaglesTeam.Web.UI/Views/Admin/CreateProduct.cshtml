@@ -55,6 +55,14 @@
                 </select>
                 <div class="form-text">Choose product category for organization and filtering.</div>
             </div>
+<div class="mb-3">
+                <label asp-for="DisplayOrder" class="form-label">
+                    <i class="bi bi-sort-numeric-down text-info me-1"></i> Display Order
+                </label>
+                <input asp-for="DisplayOrder" class="form-control" type="number" required value="0" />
+                <div class="form-text">Specify ordering rank for this product (lower values display first).</div>
+                <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+            </div>
             
 <div class="mb-3">
                 <label class="form-label">

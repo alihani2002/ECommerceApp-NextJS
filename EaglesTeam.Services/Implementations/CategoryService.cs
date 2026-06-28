@@ -42,7 +42,7 @@ namespace EaglesTeam.Services.Implementations
         public async Task<IEnumerable<Category>> GetAllCategoriesAsync()
         {
             return await _context.Categories
-                .Include(c => c.Products).ThenInclude(p => p.Images)
+                .Include(c => c.Products).ThenInclude(p => p.Images.OrderBy(i => i.DisplayOrder))
                 .Include(c => c.Products).ThenInclude(p => p.Sizes)
                 .ToListAsync();
         }
@@ -50,7 +50,7 @@ namespace EaglesTeam.Services.Implementations
         public async Task<IEnumerable<Category>> GetAllCategoriesForAdminAsync()
         {
             return await _context.Categories.IgnoreQueryFilters()
-                .Include(c => c.Products).ThenInclude(p => p.Images)
+                .Include(c => c.Products).ThenInclude(p => p.Images.OrderBy(i => i.DisplayOrder))
                 .Include(c => c.Products).ThenInclude(p => p.Sizes)
                 .ToListAsync();
         }

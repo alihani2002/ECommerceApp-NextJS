@@ -34,5 +34,6 @@ namespace EaglesTeam.Core.Entities
         public DateTime? DiscountExpiryDate { get; set; }
 
         public bool RequiresWoodColor { get; set; } = true;
+        public int DisplayOrder { get; set; } = 0;
     }
 }

@@ -34,6 +34,7 @@
                         <th>Has Sizes</th>
                         <th>Stock</th>
                         <th>Category</th>
+                        <th>Display Order</th>
                         <th>Image</th> 
                         <th>Actions</th> 
                     </tr> 
@@ -79,9 +80,10 @@
                                 }
                             </td> 
                             <td class="align-middle">@item.Category?.Name</td> 
+                            <td class="align-middle fw-bold">@item.DisplayOrder</td> 
                             <td class="align-middle">
                                 @{
-                                    var imgUrl = item.Images?.FirstOrDefault()?.ImageUrl;
+                                    var imgUrl = item.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl;
                                 }
                                 @if(!string.IsNullOrEmpty(imgUrl))
                                 {

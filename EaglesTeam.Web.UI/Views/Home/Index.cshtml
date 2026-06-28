@@ -188,7 +188,7 @@
         <div class="row" id="productsGrid">
             @foreach (var product in Model)
             {
-                var firstImage = product.Images?.FirstOrDefault();
+                var firstImage = product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault();
                 var firstSize = product.Sizes?.FirstOrDefault();
                 decimal? nullablePrice = firstSize != null ? firstSize.Price : product.BasePrice;
                 decimal displayPriceValue = nullablePrice ?? 0;

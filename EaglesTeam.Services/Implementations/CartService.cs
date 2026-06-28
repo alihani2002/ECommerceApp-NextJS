@@ -56,7 +56,7 @@ namespace EaglesTeam.Services.Implementations
             return await _context.CartItems
                 .Where(c => c.UserId == userId)
                 .Include(c => c.Product)
-                    .ThenInclude(p => p.Images)
+                    .ThenInclude(p => p.Images.OrderBy(i => i.DisplayOrder))
                 .Include(c => c.ProductSize)
                 .ToListAsync();
         }
