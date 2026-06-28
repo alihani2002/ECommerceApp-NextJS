@@ -354,6 +354,7 @@ namespace EaglesTeam.Services.Implementations
         public async Task<IEnumerable<Order>> GetAllOrdersAsync()
         {
             return await _context.Orders
+                .Where(o => !o.IsDeleted)
                 .Include(o => o.User)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.Product)
@@ -366,6 +367,7 @@ namespace EaglesTeam.Services.Implementations
         public async Task<Order?> GetOrderByIdAsync(int id)
         {
             return await _context.Orders
+                .Where(o => !o.IsDeleted)
                 .Include(o => o.User)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.Product)
@@ -377,7 +379,7 @@ namespace EaglesTeam.Services.Implementations
         public async Task<IEnumerable<Order>> GetUserOrdersAsync(string userId)
         {
             return await _context.Orders
-                .Where(o => o.UserId == userId)
+                .Where(o => o.UserId == userId && !o.IsDeleted)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.Product)
                 .Include(o => o.OrderItems)
@@ -417,14 +419,10 @@ namespace EaglesTeam.Services.Implementations
 
         public async Task DeleteOrderAsync(int orderId)
         {
-            var order = await _context.Orders
-                .Include(o => o.OrderItems)
-                .FirstOrDefaultAsync(o => o.Id == orderId);
-
+            var order = await _context.Orders.FindAsync(orderId);
             if (order != null)
             {
-                _context.OrderItems.RemoveRange(order.OrderItems);
-                _context.Orders.Remove(order);
+                order.IsDeleted = true;
                 await _context.SaveChangesAsync();
             }
         }

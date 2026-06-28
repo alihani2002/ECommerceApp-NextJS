@@ -254,6 +254,9 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<string>("FirstName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsSeenByAdmin")
                         .HasColumnType("bit");
 

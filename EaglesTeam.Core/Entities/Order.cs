@@ -52,6 +52,7 @@ namespace EaglesTeam.Core.Entities
         public DateTime? SeenAt { get; set; }
         
         public DateTime? EstimatedDeliveryTime { get; set; }
+        public bool IsDeleted { get; set; } = false;
 
         public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
