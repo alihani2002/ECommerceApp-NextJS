@@ -69,15 +69,47 @@
                 <div class="card-body p-4">
                     <div asp-validation-summary="All" class="text-danger"></div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Delivery Address</label>
-                        <textarea name="address" class="form-control" rows="3" required placeholder="1234 Main St, Apartment, Studio, or Floor"></textarea>
-                        <div class="form-text">Please provide full address details to ensure accurate delivery.</div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name <span class="text-danger">*</span></label>
+                            <input type="text" name="FirstName" class="form-control" required placeholder="First Name" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" name="LastName" class="form-control" required placeholder="Last Name" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="Email" class="form-control" required placeholder="email@example.com" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <input type="text" name="phoneNumber" class="form-control" required placeholder="+20 1xx xxx xxxx" />
+                        </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Phone Number</label>
-                        <input type="text" name="phoneNumber" class="form-control" required placeholder="+20 1xx xxx xxxx" />
+                        <label class="form-label">Delivery Address <span class="text-danger">*</span></label>
+                        <textarea name="address" class="form-control" rows="2" required placeholder="Street address, building, floor, etc."></textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">State / Governorate <span class="text-danger">*</span></label>
+                            <input type="text" name="State" class="form-control" required placeholder="Governorate / State" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Postal / Zip Code</label>
+                            <input type="text" name="PostZip" class="form-control" placeholder="Postal Code" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Order Notes</label>
+                        <textarea name="OrderNotes" class="form-control" rows="2" placeholder="Write any notes here..."></textarea>
                     </div>
 
                     <!-- Wood Color Selection -->

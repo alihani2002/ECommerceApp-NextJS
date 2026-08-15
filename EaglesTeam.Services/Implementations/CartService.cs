@@ -15,10 +15,10 @@ namespace EaglesTeam.Services.Implementations
             _context = context;
         }
 
-        public async Task AddToCartAsync(string userId, int productId, int quantity, int? productSizeId = null)
+        public async Task AddToCartAsync(string userId, int productId, int quantity, int? productSizeId = null, int? woodColorId = null)
         {
             var existingItem = await _context.CartItems
-                .FirstOrDefaultAsync(c => c.UserId == userId && c.ProductId == productId && c.ProductSizeId == productSizeId);
+                .FirstOrDefaultAsync(c => c.UserId == userId && c.ProductId == productId && c.ProductSizeId == productSizeId && c.WoodColorId == woodColorId);
 
             if (existingItem != null)
             {
@@ -31,7 +31,8 @@ namespace EaglesTeam.Services.Implementations
                     UserId = userId,
                     ProductId = productId,
                     Quantity = quantity,
-                    ProductSizeId = productSizeId
+                    ProductSizeId = productSizeId,
+                    WoodColorId = woodColorId
                 };
                 _context.CartItems.Add(cartItem);
             }
@@ -58,6 +59,7 @@ namespace EaglesTeam.Services.Implementations
                 .Include(c => c.Product)
                     .ThenInclude(p => p.Images.OrderBy(i => i.DisplayOrder))
                 .Include(c => c.ProductSize)
+                .Include(c => c.WoodColor)
                 .ToListAsync();
         }
 

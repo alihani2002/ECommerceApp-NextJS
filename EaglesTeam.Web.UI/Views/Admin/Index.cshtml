@@ -191,17 +191,21 @@
                 <tbody id="ordersTableBody">
                     @foreach (var order in Model.ActiveOrders)
                     {
+                        var custName = $"{order.FirstName} {order.LastName}".Trim();
+                        if (string.IsNullOrEmpty(custName))
+                        {
+                            custName = order.User != null ? order.User.UserName : "Guest";
+                        }
+                        var initial = !string.IsNullOrEmpty(custName) ? custName.Substring(0, 1).ToUpper() : "G";
                         <tr id="order-@order.Id">
                             <td class="ps-4">#@order.Id</td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="avatar-sm bg-light rounded-circle me-2 d-flex align-items-center justify-content-center" style="width:32px;height:32px;">
-                                        <span class="fs-6 fw-bold">
-                                            @(order.User != null ? order.User.UserName.Substring(0, 1).ToUpper() : "G")
-                                        </span>
+                                        <span class="fs-6 fw-bold">@initial</span>
                                     </div>
                                     <div>
-                                        <div>@(order.FirstName) @(order.LastName)</div>
+                                        <div>@custName</div>
                                         <small class="text-muted">@order.RequiredPhoneNumber</small>
                                     </div>
                                 </div>

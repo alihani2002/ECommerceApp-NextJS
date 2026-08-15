@@ -25,12 +25,28 @@ namespace EaglesTeam.Services.Implementations
             _telegramService = telegramService;
         }
 
-        public async Task<Order> CreateOrderAsync(string cartIdentifier, string? userId, string address, string phoneNumber, string? couponCode = null, Dictionary<int, int>? itemWoodColors = null)
+        public async Task<Order> CreateOrderAsync(
+            string cartIdentifier,
+            string? userId,
+            string address,
+            string phoneNumber,
+            string? couponCode = null,
+            Dictionary<int, int>? itemWoodColors = null,
+            string? firstName = null,
+            string? lastName = null,
+            string? email = null,
+            string? orderNotes = null,
+            string? companyName = null,
+            string? country = null,
+            string? addressLine2 = null,
+            string? state = null,
+            string? postZip = null)
         {
             var cartItems = await _context.CartItems
                 .Where(c => c.UserId == cartIdentifier)
                 .Include(c => c.Product)
-                .Include(c => c.ProductSize) // Include Size
+                .Include(c => c.ProductSize)
+                .Include(c => c.WoodColor)
                 .ToListAsync();
 
             if (!cartItems.Any())
@@ -43,7 +59,6 @@ namespace EaglesTeam.Services.Implementations
             foreach (var item in cartItems)
             {
                 decimal price = item.ProductSize != null ? item.ProductSize.Price : item.Product.BasePrice ?? 0;
-                // Apply product-level discount if active
                 var discPct = item.Product.DiscountPercentage;
                 var discExpiry = item.Product.DiscountExpiryDate;
                 if (discPct.HasValue && discPct > 0 && discExpiry.HasValue && discExpiry > DateTime.UtcNow)
@@ -65,65 +80,58 @@ namespace EaglesTeam.Services.Implementations
 
                 if (coupon != null)
                 {
-                    // Basic validation already done in query, detailed validation (product specific) could be here
-                    // If global
                     if (coupon.IsGlobal)
                     {
-                        if (coupon.Type == DiscountType.Percentage)
-                        {
-                            discount = totalAmount * (coupon.Value / 100);
-                        }
-                        else
-                        {
-                            discount = coupon.Value;
-                        }
+                        discount = coupon.Type == DiscountType.Percentage ? totalAmount * (coupon.Value / 100) : coupon.Value;
                     }
                     else if (coupon.ProductId.HasValue)
                     {
-                        // Product specific discount
-                        // Check if cart contains product
                         var eligibleItems = cartItems.Where(i => i.ProductId == coupon.ProductId.Value);
                         if (eligibleItems.Any())
                         {
-                            // Calculate discountable amount (includes shipping)
-                            var eligibleAmount = eligibleItems.Sum(i => ((i.ProductSize?.Price ?? 0) + i.Product.ShippingPrice) * i.Quantity);
-                             if (coupon.Type == DiscountType.Percentage)
+                            var eligibleAmount = eligibleItems.Sum(i => ((i.ProductSize?.Price ?? i.Product.BasePrice ?? 0) + i.Product.ShippingPrice) * i.Quantity);
+                            if (coupon.Type == DiscountType.Percentage)
                             {
                                 discount = eligibleAmount * (coupon.Value / 100);
                             }
                             else
                             {
-                                discount = coupon.Value; // Fixed amount off the product(s)? Or total? Usually total discount if product is present. 
-                                // Let's assume fixed amount off the relevant subtotal, capped at subtotal?
-                                // For simplicity: Fixed amount if product exists.
-                                if (discount > eligibleAmount) discount = eligibleAmount; // Cap at item value
+                                discount = coupon.Value;
+                                if (discount > eligibleAmount) discount = eligibleAmount;
                             }
                         }
                     }
                     couponId = coupon.Id;
                 }
             }
-            
-            // Cap total discount at total amount
+
             if (discount > totalAmount) discount = totalAmount;
-
             var finalAmount = totalAmount - discount;
-
 
             var order = new Order
             {
                 UserId = userId,
                 RequiredAddress = address,
                 RequiredPhoneNumber = phoneNumber,
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                OrderNotes = orderNotes,
+                CompanyName = companyName,
+                Country = country,
+                AddressLine2 = addressLine2,
+                State = state,
+                PostZip = postZip,
                 Status = OrderStatus.Pending,
                 TotalAmount = finalAmount,
                 DiscountAmount = discount,
                 CouponId = couponId,
-                IsSeenByAdmin = false
+                IsSeenByAdmin = false,
+                OrderDate = DateTime.Now
             };
 
             _context.Orders.Add(order);
-            await _context.SaveChangesAsync(); // generate Order Id
+            await _context.SaveChangesAsync();
 
             // Pre-load wood colors if needed
             Dictionary<int, WoodColor> woodColorCache = new();
@@ -139,7 +147,6 @@ namespace EaglesTeam.Services.Implementations
             foreach (var item in cartItems)
             {
                 var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
-                // Apply product-level discount if active
                 var itemDiscPct = item.Product.DiscountPercentage;
                 var itemDiscExpiry = item.Product.DiscountExpiryDate;
                 if (itemDiscPct.HasValue && itemDiscPct > 0 && itemDiscExpiry.HasValue && itemDiscExpiry > DateTime.UtcNow)
@@ -152,8 +159,8 @@ namespace EaglesTeam.Services.Implementations
                     ProductId = item.ProductId,
                     ProductName = item.Product.Name,
                     SizeName = item.ProductSize?.SizeName,
-                    Price = price, // Snapshot
-                    ShippingPrice = item.Product.ShippingPrice, // Snapshot
+                    Price = price,
+                    ShippingPrice = item.Product.ShippingPrice,
                     Quantity = item.Quantity
                 };
 
@@ -163,32 +170,44 @@ namespace EaglesTeam.Services.Implementations
                     orderItem.WoodColorId = wc.Id;
                     orderItem.WoodColorName = wc.Name;
                 }
+                else if (item.WoodColor != null)
+                {
+                    orderItem.WoodColorId = item.WoodColor.Id;
+                    orderItem.WoodColorName = item.WoodColor.Name;
+                }
 
                 _context.OrderItems.Add(orderItem);
             }
 
             await _context.SaveChangesAsync();
 
-            // Notify Admin via Email
+            // Clear the cart
+            _context.CartItems.RemoveRange(cartItems);
+            await _context.SaveChangesAsync();
+
+            // Customer display name
+            var customerName = $"{order.FirstName} {order.LastName}".Trim();
+            if (string.IsNullOrEmpty(customerName)) customerName = "Guest";
+
             // Notify Admin via Email
             if (!string.IsNullOrEmpty(_smtpSettings.AdminEmail))
             {
                 var subject = $"New Order Placed: #{order.Id}";
-                
                 var itemsRows = "";
-                foreach(var item in cartItems)
+                foreach (var item in order.OrderItems)
                 {
-                    itemsRows += $"<tr><td>{item.Product.Name} {(item.ProductSize != null ? $"({item.ProductSize.SizeName})" : "")}</td><td>{item.Quantity}</td><td>{(item.ProductSize?.Price ?? 0):C}</td></tr>";
+                    var woodInfo = !string.IsNullOrEmpty(item.WoodColorName) ? $" (Wood: {item.WoodColorName})" : "";
+                    itemsRows += $"<tr><td>{item.ProductName} {(item.SizeName != null ? $"({item.SizeName})" : "")}{woodInfo}</td><td>{item.Quantity}</td><td>{item.Price:C}</td></tr>";
                 }
 
                 var templatePath = System.IO.Path.Combine(_env.WebRootPath, "templates", "OrderNotification.html");
                 var body = "";
-                
+
                 if (System.IO.File.Exists(templatePath))
                 {
                     body = await System.IO.File.ReadAllTextAsync(templatePath);
                     body = body.Replace("{{OrderId}}", order.Id.ToString())
-                               .Replace("{{CustomerName}}", $"{order.FirstName} {order.LastName}")
+                               .Replace("{{CustomerName}}", customerName)
                                .Replace("{{PhoneNumber}}", order.RequiredPhoneNumber)
                                .Replace("{{Address}}", order.RequiredAddress)
                                .Replace("{{OrderDate}}", order.OrderDate.ToString("g"))
@@ -198,34 +217,45 @@ namespace EaglesTeam.Services.Implementations
                 }
                 else
                 {
-                    // Fallback if template missing
                     body = $"New Order #{order.Id}. Total: {order.TotalAmount:C}";
                 }
-                
+
                 await _emailService.SendAsync(_smtpSettings.AdminEmail, subject, body);
             }
 
             // Notify Admin via Telegram
             try
             {
-                var telegramMessage = $"<b>New Order #{order.Id}</b>\n\n"
-                    + $"<b>Customer:</b> {order.FirstName} {order.LastName}\n"
-                    + $"<b>Phone:</b> {order.RequiredPhoneNumber}\n"
-                    + $"<b>Address:</b> {order.RequiredAddress}\n"
-                    + $"<b>Date:</b> {order.OrderDate:g}\n\n"
-                    + $"<b>Items:</b>\n";
+                var addressParts = new List<string> { order.RequiredAddress };
+                if (!string.IsNullOrEmpty(order.AddressLine2)) addressParts.Add(order.AddressLine2);
+                if (!string.IsNullOrEmpty(order.State)) addressParts.Add($"State: {order.State}");
+                if (!string.IsNullOrEmpty(order.PostZip)) addressParts.Add($"Zip: {order.PostZip}");
+                if (!string.IsNullOrEmpty(order.Country)) addressParts.Add(order.Country);
+                var fullAddress = string.Join(", ", addressParts);
 
-                foreach (var item in cartItems)
+                var telegramMessage = $"<b>🛍️ New Order #{order.Id}</b>\n\n"
+                    + $"<b>👤 Customer:</b> {customerName}\n"
+                    + $"<b>📞 Phone:</b> {order.RequiredPhoneNumber}\n"
+                    + (string.IsNullOrEmpty(order.Email) ? "" : $"<b>✉️ Email:</b> {order.Email}\n")
+                    + $"<b>📍 Address:</b> {fullAddress}\n"
+                    + (string.IsNullOrEmpty(order.OrderNotes) ? "" : $"<b>📝 Notes:</b> {order.OrderNotes}\n")
+                    + $"<b>📅 Date:</b> {order.OrderDate:yyyy-MM-dd HH:mm}\n\n"
+                    + $"<b>📦 Items:</b>\n";
+
+                foreach (var item in order.OrderItems)
                 {
-                    var sizeName = item.ProductSize != null ? $" ({item.ProductSize.SizeName})" : "";
-                    var price = item.ProductSize?.Price ?? 0;
-                    telegramMessage += $"  - {item.Product.Name}{sizeName} x{item.Quantity} = {price * item.Quantity:C}\n";
+                    var details = new List<string>();
+                    if (!string.IsNullOrEmpty(item.SizeName)) details.Add($"Size: {item.SizeName}");
+                    if (!string.IsNullOrEmpty(item.WoodColorName)) details.Add($"Wood: {item.WoodColorName}");
+                    var detailsStr = details.Any() ? $" ({string.Join(", ", details)})" : "";
+
+                    telegramMessage += $"  • {item.ProductName}{detailsStr} x{item.Quantity} = {item.Price * item.Quantity:N2} L.E\n";
                 }
 
                 if (discount > 0)
-                    telegramMessage += $"\n<b>Discount:</b> -{discount:C}";
+                    telegramMessage += $"\n<b>🏷️ Discount:</b> -{discount:N2} L.E";
 
-                telegramMessage += $"\n<b>Total:</b> {order.TotalAmount:C}";
+                telegramMessage += $"\n<b>💰 Total:</b> {order.TotalAmount:N2} L.E";
 
                 await _telegramService.SendMessageAsync(telegramMessage);
             }
@@ -234,7 +264,22 @@ namespace EaglesTeam.Services.Implementations
             return order;
         }
 
-        public async Task<Order> CreateOrderFromProductAsync(string? userId, int productId, int quantity, string address, string phoneNumber, int? woodColorId = null)
+        public async Task<Order> CreateOrderFromProductAsync(
+            string? userId,
+            int productId,
+            int quantity,
+            string address,
+            string phoneNumber,
+            int? woodColorId = null,
+            string? firstName = null,
+            string? lastName = null,
+            string? email = null,
+            string? orderNotes = null,
+            string? companyName = null,
+            string? country = null,
+            string? addressLine2 = null,
+            string? state = null,
+            string? postZip = null)
         {
             var product = await _context.Products
                 .Include(p => p.Sizes)
@@ -244,15 +289,9 @@ namespace EaglesTeam.Services.Implementations
             {
                 throw new InvalidOperationException("Product not found");
             }
-            
-            // For "Buy Now" without size selection, we default to first size or 0 if none?
-            // "Buy Now" usually comes from a page where size is selected.
-            // If the user clicks Buy Now, we should ideally pass sizeId.
-            // I'll update signature implies simple buy now.
-            // I'll pick the first size if available.
-            
+
             var size = product.Sizes.FirstOrDefault();
-            decimal price = size?.Price ?? 0;
+            decimal price = size?.Price ?? product.BasePrice ?? 0;
             var discPct = product.DiscountPercentage;
             var discExpiry = product.DiscountExpiryDate;
             if (discPct.HasValue && discPct > 0 && discExpiry.HasValue && discExpiry > DateTime.UtcNow)
@@ -266,6 +305,15 @@ namespace EaglesTeam.Services.Implementations
                 UserId = userId,
                 RequiredAddress = address,
                 RequiredPhoneNumber = phoneNumber,
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                OrderNotes = orderNotes,
+                CompanyName = companyName,
+                Country = country,
+                AddressLine2 = addressLine2,
+                State = state,
+                PostZip = postZip,
                 Status = OrderStatus.Pending,
                 TotalAmount = (price + shipping) * quantity,
                 IsSeenByAdmin = false,
@@ -273,7 +321,7 @@ namespace EaglesTeam.Services.Implementations
             };
 
             _context.Orders.Add(order);
-            await _context.SaveChangesAsync(); // generate Order Id
+            await _context.SaveChangesAsync();
 
             var orderItem = new OrderItem
             {
@@ -286,7 +334,6 @@ namespace EaglesTeam.Services.Implementations
                 Quantity = quantity
             };
 
-            // Set wood color for BuyNow item
             if (woodColorId.HasValue)
             {
                 var woodColor = await _context.WoodColors.FindAsync(woodColorId.Value);
@@ -298,16 +345,17 @@ namespace EaglesTeam.Services.Implementations
             }
 
             _context.OrderItems.Add(orderItem);
-
             await _context.SaveChangesAsync();
 
-            // Notify Admin via Email
-            // Notify Admin via Email
+            var customerName = $"{order.FirstName} {order.LastName}".Trim();
+            if (string.IsNullOrEmpty(customerName)) customerName = "Guest";
+
+            // Email Notification
             if (!string.IsNullOrEmpty(_smtpSettings.AdminEmail))
             {
                 var subject = $"New Order Placed: #{order.Id} (Buy Now)";
-
-                var itemsRows = $"<tr><td>{product.Name} {(size != null ? $"({size.SizeName})" : "")}</td><td>{quantity}</td><td>{price:C}</td></tr>";
+                var woodColorInfo = !string.IsNullOrEmpty(orderItem.WoodColorName) ? $" (Wood: {orderItem.WoodColorName})" : "";
+                var itemsRows = $"<tr><td>{product.Name} {(size != null ? $"({size.SizeName})" : "")}{woodColorInfo}</td><td>{quantity}</td><td>{price:C}</td></tr>";
 
                 var templatePath = System.IO.Path.Combine(_env.WebRootPath, "templates", "OrderNotification.html");
                 var body = "";
@@ -316,7 +364,7 @@ namespace EaglesTeam.Services.Implementations
                 {
                     body = await System.IO.File.ReadAllTextAsync(templatePath);
                     body = body.Replace("{{OrderId}}", order.Id.ToString())
-                               .Replace("{{CustomerName}}", $"{order.FirstName} {order.LastName}")
+                               .Replace("{{CustomerName}}", customerName)
                                .Replace("{{PhoneNumber}}", order.RequiredPhoneNumber)
                                .Replace("{{Address}}", order.RequiredAddress)
                                .Replace("{{OrderDate}}", order.OrderDate.ToString("g"))
@@ -326,23 +374,37 @@ namespace EaglesTeam.Services.Implementations
                 }
                 else
                 {
-                     body = $"New Order #{order.Id}. Total: {order.TotalAmount:C}";
+                    body = $"New Order #{order.Id}. Total: {order.TotalAmount:C}";
                 }
 
                 await _emailService.SendAsync(_smtpSettings.AdminEmail, subject, body);
             }
 
-            // Notify Admin via Telegram
+            // Telegram Notification
             try
             {
-                var sizeName = size != null ? $" ({size.SizeName})" : "";
-                var telegramMessage = $"<b>New Order #{order.Id} (Buy Now)</b>\n\n"
-                    + $"<b>Phone:</b> {order.RequiredPhoneNumber}\n"
-                    + $"<b>Address:</b> {order.RequiredAddress}\n"
-                    + $"<b>Date:</b> {order.OrderDate:g}\n\n"
-                    + $"<b>Items:</b>\n"
-                    + $"  - {product.Name}{sizeName} x{quantity} = {price * quantity:C}\n\n"
-                    + $"<b>Total:</b> {order.TotalAmount:C}";
+                var addressParts = new List<string> { order.RequiredAddress };
+                if (!string.IsNullOrEmpty(order.AddressLine2)) addressParts.Add(order.AddressLine2);
+                if (!string.IsNullOrEmpty(order.State)) addressParts.Add($"State: {order.State}");
+                if (!string.IsNullOrEmpty(order.PostZip)) addressParts.Add($"Zip: {order.PostZip}");
+                if (!string.IsNullOrEmpty(order.Country)) addressParts.Add(order.Country);
+                var fullAddress = string.Join(", ", addressParts);
+
+                var details = new List<string>();
+                if (size != null) details.Add($"Size: {size.SizeName}");
+                if (!string.IsNullOrEmpty(orderItem.WoodColorName)) details.Add($"Wood: {orderItem.WoodColorName}");
+                var detailsStr = details.Any() ? $" ({string.Join(", ", details)})" : "";
+
+                var telegramMessage = $"<b>🛍️ New Order #{order.Id} (Buy Now)</b>\n\n"
+                    + $"<b>👤 Customer:</b> {customerName}\n"
+                    + $"<b>📞 Phone:</b> {order.RequiredPhoneNumber}\n"
+                    + (string.IsNullOrEmpty(order.Email) ? "" : $"<b>✉️ Email:</b> {order.Email}\n")
+                    + $"<b>📍 Address:</b> {fullAddress}\n"
+                    + (string.IsNullOrEmpty(order.OrderNotes) ? "" : $"<b>📝 Notes:</b> {order.OrderNotes}\n")
+                    + $"<b>📅 Date:</b> {order.OrderDate:yyyy-MM-dd HH:mm}\n\n"
+                    + $"<b>📦 Items:</b>\n"
+                    + $"  • {product.Name}{detailsStr} x{quantity} = {price * quantity:N2} L.E\n\n"
+                    + $"<b>💰 Total:</b> {order.TotalAmount:N2} L.E";
 
                 await _telegramService.SendMessageAsync(telegramMessage);
             }

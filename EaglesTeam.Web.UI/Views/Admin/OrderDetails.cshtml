@@ -100,24 +100,48 @@
                 <h6 class="m-0 fw-bold text-primary">Customer Details</h6>
             </div>
             <div class="card-body">
+                @{
+                    var customerDisplayName = $"{Model.FirstName} {Model.LastName}".Trim();
+                    if (string.IsNullOrEmpty(customerDisplayName))
+                    {
+                        customerDisplayName = Model.User != null ? Model.User.UserName : "Guest";
+                    }
+                    var customerEmail = !string.IsNullOrEmpty(Model.Email) ? Model.Email : (Model.User != null ? Model.User.Email : "No Email Account");
+                    var avatarInitial = !string.IsNullOrEmpty(customerDisplayName) ? customerDisplayName.Substring(0, 1).ToUpper() : "G";
+                }
                 <div class="d-flex align-items-center mb-3">
                     <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width:50px; height:50px; font-size:1.2rem;">
-                         @(Model.User != null ? Model.User.UserName.Substring(0, 1).ToUpper() : "G")
+                         @avatarInitial
                     </div>
                     <div>
-                        <h5 class="mb-0">@(Model.User != null ? Model.User.UserName : "Guest")</h5>
-                        <small class="text-muted">@(Model.User != null ? Model.User.Email : "No Email Account")</small>
+                        <h5 class="mb-0">@customerDisplayName</h5>
+                        <small class="text-muted">@customerEmail</small>
                     </div>
                 </div>
                 <hr>
                 <div class="mb-2">
                     <strong class="text-muted small text-uppercase">Shipping Address:</strong>
                     <p class="mb-0">@Model.RequiredAddress</p>
+                    @if (!string.IsNullOrEmpty(Model.AddressLine2))
+                    {
+                        <p class="mb-0 text-muted small">@Model.AddressLine2</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.State) || !string.IsNullOrEmpty(Model.PostZip))
+                    {
+                        <p class="mb-0 text-muted small">@Model.State @Model.PostZip @Model.Country</p>
+                    }
                 </div>
                 <div class="mb-2">
                     <strong class="text-muted small text-uppercase">Phone Number:</strong>
                     <p class="mb-0">@Model.RequiredPhoneNumber</p>
                 </div>
+                @if (!string.IsNullOrEmpty(Model.OrderNotes))
+                {
+                    <div class="mb-2">
+                        <strong class="text-muted small text-uppercase">Order Notes:</strong>
+                        <p class="mb-0 text-muted fst-italic">@Model.OrderNotes</p>
+                    </div>
+                }
                  <div class="mb-0">
                     <strong class="text-muted small text-uppercase">Order Date:</strong>
                     <p class="mb-0">@Model.OrderDate.ToString("MMM dd, yyyy HH:mm")</p>

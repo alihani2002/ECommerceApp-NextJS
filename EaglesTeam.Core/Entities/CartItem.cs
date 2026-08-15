@@ -18,6 +18,10 @@ namespace EaglesTeam.Core.Entities
         [ForeignKey("ProductSizeId")]
         public virtual ProductSize? ProductSize { get; set; }
 
+        public int? WoodColorId { get; set; }
+        [ForeignKey("WoodColorId")]
+        public virtual WoodColor? WoodColor { get; set; }
+
         public DateTime DateCreated { get; set; } = DateTime.Now;
     }
 }

@@ -62,10 +62,10 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddToCart(int productId, int quantity = 1, int? productSizeId = null, string? returnUrl = null)
+        public async Task<IActionResult> AddToCart(int productId, int quantity = 1, int? productSizeId = null, int? woodColorId = null, string? returnUrl = null)
         {
-            // Note: View needs to pass productSizeId if sizes are available
-            await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId);
+            // Note: View needs to pass productSizeId and woodColorId if available
+            await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId, woodColorId);
             
             if (!string.IsNullOrEmpty(returnUrl))
             {
@@ -89,11 +89,11 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddToCartJson(int productId, int quantity = 1, int? productSizeId = null)
+        public async Task<IActionResult> AddToCartJson(int productId, int quantity = 1, int? productSizeId = null, int? woodColorId = null)
         {
             try
             {
-                await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId);
+                await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId, woodColorId);
                 return Json(new { success = true });
             }
             catch (Exception ex)
@@ -233,20 +233,22 @@ namespace EaglesTeam.Web.UI.Controllers
                     couponCode = code;
                 }
 
-                var order = await _orderService.CreateOrderAsync(GetCartIdentifier(), userId, address, phoneNumber, couponCode, ItemWoodColors);
-
-                // Update order with additional fields
-                order.FirstName = FirstName;
-                order.LastName = LastName;
-                order.CompanyName = CompanyName;
-                order.Country = Country;
-                order.AddressLine2 = AddressLine2;
-                order.State = State;
-                order.PostZip = PostZip;
-                order.Email = Email;
-                order.OrderNotes = OrderNotes;
-
-                await _orderService.UpdateOrderAsync(order);
+                var order = await _orderService.CreateOrderAsync(
+                    GetCartIdentifier(),
+                    userId,
+                    address,
+                    phoneNumber,
+                    couponCode,
+                    ItemWoodColors,
+                    FirstName,
+                    LastName,
+                    Email,
+                    OrderNotes,
+                    CompanyName,
+                    Country,
+                    AddressLine2,
+                    State,
+                    PostZip);
 
                 // Notify Hub
                 await _hubContext.Clients.All.SendAsync("ReceiveNewOrder", order.Id);
@@ -275,7 +277,20 @@ namespace EaglesTeam.Web.UI.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        public async Task<IActionResult> BuyNow(int productId, string address, string phoneNumber, int? WoodColorId)
+        public async Task<IActionResult> BuyNow(
+            int productId,
+            string address,
+            string phoneNumber,
+            int? WoodColorId,
+            string? FirstName,
+            string? LastName,
+            string? Email,
+            string? OrderNotes,
+            string? CompanyName,
+            string? Country,
+            string? AddressLine2,
+            string? State,
+            string? PostZip)
         {
             if (string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(phoneNumber))
             {
@@ -288,7 +303,22 @@ namespace EaglesTeam.Web.UI.Controllers
             try
             {
                 var userId = GetAuthenticatedUserId();
-                var order = await _orderService.CreateOrderFromProductAsync(userId, productId, 1, address, phoneNumber, WoodColorId);
+                var order = await _orderService.CreateOrderFromProductAsync(
+                    userId,
+                    productId,
+                    1,
+                    address,
+                    phoneNumber,
+                    WoodColorId,
+                    FirstName,
+                    LastName,
+                    Email,
+                    OrderNotes,
+                    CompanyName,
+                    Country,
+                    AddressLine2,
+                    State,
+                    PostZip);
 
                 // Notify Hub
                 await _hubContext.Clients.All.SendAsync("ReceiveNewOrder", order.Id);

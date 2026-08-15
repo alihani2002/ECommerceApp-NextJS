@@ -148,6 +148,10 @@
                                             <tr>
                                                 <td>
                                                     @item.Product.Name <strong class="mx-2">x</strong> @item.Quantity (@(item.ProductSize?.SizeName ?? "Default"))
+                                                    @if (item.WoodColor != null)
+                                                    {
+                                                        <br /><small class="text-muted"><i class="bi bi-palette"></i> Wood: <strong>@item.WoodColor.Name</strong></small>
+                                                    }
                                                     @if(item.Product.ShippingPrice > 0)
                                                     {
                                                         <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("0.00")) L.E</small>
@@ -155,7 +159,6 @@
                                                 </td>
                                                 <td>@((item.Quantity * effectivePrice(item)).ToString("0.00")) L.E</td>
                                             </tr>
-<!-- Wood color selection moved to product details page -->
                                         }
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Cart Subtotal</strong></td>

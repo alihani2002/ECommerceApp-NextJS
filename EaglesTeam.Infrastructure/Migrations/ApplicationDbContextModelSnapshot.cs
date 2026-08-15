@@ -120,11 +120,16 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("WoodColorId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId");
 
                     b.HasIndex("ProductSizeId");
+
+                    b.HasIndex("WoodColorId");
 
                     b.ToTable("CartItems");
                 });
@@ -687,9 +692,15 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ProductSizeId");
 
+                    b.HasOne("EaglesTeam.Core.Entities.WoodColor", "WoodColor")
+                        .WithMany()
+                        .HasForeignKey("WoodColorId");
+
                     b.Navigation("Product");
 
                     b.Navigation("ProductSize");
+
+                    b.Navigation("WoodColor");
                 });
 
             modelBuilder.Entity("EaglesTeam.Core.Entities.Coupon", b =>

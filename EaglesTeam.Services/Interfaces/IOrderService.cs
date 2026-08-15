@@ -4,8 +4,39 @@ namespace EaglesTeam.Services.Interfaces
 {
     public interface IOrderService
     {
-        Task<Order> CreateOrderAsync(string cartIdentifier, string? userId, string address, string phoneNumber, string? couponCode = null, Dictionary<int, int>? itemWoodColors = null);
-        Task<Order> CreateOrderFromProductAsync(string? userId, int productId, int quantity, string address, string phoneNumber, int? woodColorId = null);
+        Task<Order> CreateOrderAsync(
+            string cartIdentifier,
+            string? userId,
+            string address,
+            string phoneNumber,
+            string? couponCode = null,
+            Dictionary<int, int>? itemWoodColors = null,
+            string? firstName = null,
+            string? lastName = null,
+            string? email = null,
+            string? orderNotes = null,
+            string? companyName = null,
+            string? country = null,
+            string? addressLine2 = null,
+            string? state = null,
+            string? postZip = null);
+
+        Task<Order> CreateOrderFromProductAsync(
+            string? userId,
+            int productId,
+            int quantity,
+            string address,
+            string phoneNumber,
+            int? woodColorId = null,
+            string? firstName = null,
+            string? lastName = null,
+            string? email = null,
+            string? orderNotes = null,
+            string? companyName = null,
+            string? country = null,
+            string? addressLine2 = null,
+            string? state = null,
+            string? postZip = null);
         Task<IEnumerable<Order>> GetUserOrdersAsync(string userId);
         Task<IEnumerable<Order>> GetAllOrdersAsync(); // For Admin
         Task<Order?> GetOrderByIdAsync(int id);
