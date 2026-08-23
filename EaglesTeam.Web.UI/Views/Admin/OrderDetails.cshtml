@@ -67,9 +67,9 @@
                                         }
                                     </td>
                                     <td class="align-middle text-center">@item.Quantity</td>
-                                    <td class="align-middle">@item.Price.ToString("0.00") L.E</td>
-                                    <td class="align-middle">@item.ShippingPrice.ToString("0.00") L.E</td>
-                                    <td class="align-middle fw-bold">@(((item.Price + item.ShippingPrice) * item.Quantity).ToString("0.00")) L.E</td>
+                                    <td class="align-middle">@item.Price.ToString("0") L.E</td>
+                                    <td class="align-middle">@item.ShippingPrice.ToString("0") L.E</td>
+                                    <td class="align-middle fw-bold">@(((item.Price + item.ShippingPrice) * item.Quantity).ToString("0")) L.E</td>
                                 </tr>
                             }
                         </tbody>
@@ -78,12 +78,12 @@
                             {
                                 <tr>
                                     <td class="text-end fw-bold text-success" colspan="5">Discount @(Model.Coupon != null ? $"({Model.Coupon.Code})" : ""):</td>
-                                    <td class="fw-bold fs-5 text-success">-@Model.DiscountAmount.ToString("0.00") L.E</td>
+                                    <td class="fw-bold fs-5 text-success">-@Model.DiscountAmount.ToString("0") L.E</td>
                                 </tr>
                             }
                             <tr>
                                 <td class="text-end fw-bold" colspan="5">Total Amount:</td>
-                                <td class="fw-bold fs-5 text-primary">@Model.TotalAmount.ToString("0.00") L.E</td>
+                                <td class="fw-bold fs-5 text-primary">@Model.TotalAmount.ToString("0") L.E</td>
                             </tr>
                         </tfoot>
                     </table>

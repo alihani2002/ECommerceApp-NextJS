@@ -3,11 +3,11 @@
 @{
     bool hasDiscount = Model.OldPrice.HasValue && Model.OldPrice > Model.Price;
     decimal? discountPercent = hasDiscount ? Math.Round((1 - Model.Price / Model.OldPrice.Value) * 100, 0) : null;
-    var priceFormatted = $"{Model.Price:0.00} {Model.Currency}";
-    var oldPriceFormatted = Model.OldPrice.HasValue ? $"{Model.OldPrice.Value:0.00} {Model.Currency}" : null;
+    var priceFormatted = $"{Model.Price:0} {Model.Currency}";
+    var oldPriceFormatted = Model.OldPrice.HasValue ? $"{Model.OldPrice.Value:0} {Model.Currency}" : null;
 }
 
-<div class="product-pricing-discount" data-discount-end="@(Model.DiscountEndDate != DateTime.MinValue ? DateTime.SpecifyKind(Model.DiscountEndDate, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ssZ") : "")" data-full-price="@Model.OldPrice?.ToString("0.00")" data-current-price="@Model.Price.ToString("0.00")"  >
+<div class="product-pricing-discount" data-discount-end="@(Model.DiscountEndDate != DateTime.MinValue ? DateTime.SpecifyKind(Model.DiscountEndDate, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ssZ") : "")" data-full-price="@Model.OldPrice?.ToString("0")" data-current-price="@Model.Price.ToString("0")"  >
     <div class="prices-container">
         <span class="current-price">@Html.Raw(priceFormatted)</span>
 @if (hasDiscount)
@@ -158,10 +158,10 @@
             const badgeEl = container.querySelector('.discount-badge');
             const timerEl = container.querySelector('.discount-timer');
             
-            currentEl.textContent = currentDiscountPrice.toFixed(2) + ' L.E';
+            currentEl.textContent = Math.round(currentDiscountPrice) + ' L.E';
             
             if (isActive && currentFullPrice !== currentDiscountPrice) {
-                oldEl.textContent = currentFullPrice.toFixed(2) + ' L.E';
+                oldEl.textContent = Math.round(currentFullPrice) + ' L.E';
                 oldEl.style.display = 'inline';
                 
                 const pct = Math.round((1 - currentDiscountPrice / currentFullPrice) * 100);

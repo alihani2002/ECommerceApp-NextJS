@@ -154,19 +154,19 @@
                                                     }
                                                     @if(item.Product.ShippingPrice > 0)
                                                     {
-                                                        <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("0.00")) L.E</small>
+                                                        <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("0")) L.E</small>
                                                     }
                                                 </td>
-                                                <td>@((item.Quantity * effectivePrice(item)).ToString("0.00")) L.E</td>
+                                                <td>@((item.Quantity * effectivePrice(item)).ToString("0")) L.E</td>
                                             </tr>
                                         }
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Cart Subtotal</strong></td>
-                                            <td class="text-black">@itemsSubtotal.ToString("0.00") L.E</td>
+                                            <td class="text-black">@itemsSubtotal.ToString("0") L.E</td>
                                         </tr>
                                         <tr>
                                             <td class="text-black font-weight-bold"><strong>Shipping</strong></td>
-                                            <td class="text-black">@shippingTotal.ToString("0.00") L.E</td>
+                                            <td class="text-black">@shippingTotal.ToString("0") L.E</td>
                                         </tr>
                                         
                                         @if (ViewBag.DiscountAmount != null && (decimal)ViewBag.DiscountAmount > 0)
@@ -176,18 +176,18 @@
                                                     <strong>Discount (Coupon: @ViewBag.CouponCode)</strong>
                                                     <button type="submit" asp-action="RemoveCoupon" formnovalidate class="btn btn-sm btn-link text-danger p-0 d-inline ml-2" style="font-size: 0.8em;">(Remove)</button>
                                                 </td>
-                                                <td class="font-weight-bold">-@(((decimal)ViewBag.DiscountAmount).ToString("0.00")) L.E</td>
+                                                <td class="font-weight-bold">-@(((decimal)ViewBag.DiscountAmount).ToString("0")) L.E</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
-                                                <td class="text-black font-weight-bold"><strong>@((total - (decimal)ViewBag.DiscountAmount).ToString("0.00")) L.E</strong></td>
+                                                <td class="text-black font-weight-bold"><strong>@((total - (decimal)ViewBag.DiscountAmount).ToString("0")) L.E</strong></td>
                                             </tr>
                                         }
                                         else
                                         {
                                             <tr>
                                                 <td class="text-black font-weight-bold"><strong>Order Total</strong></td>
-                                                <td class="text-black font-weight-bold"><strong>@total.ToString("0.00") L.E</strong></td>
+                                                <td class="text-black font-weight-bold"><strong>@total.ToString("0") L.E</strong></td>
                                             </tr>
                                         }
                                     </tbody>

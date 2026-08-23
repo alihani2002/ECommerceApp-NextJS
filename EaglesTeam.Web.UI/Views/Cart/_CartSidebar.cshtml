@@ -28,7 +28,7 @@
                         {
                             <small class="text-muted">Size: @item.ProductSize.SizeName</small><br/>
                         }
-                        <small class="text-muted">@item.Quantity x @((item.ProductSize?.Price ?? item.Product.BasePrice ?? 0).ToString("0.00")) L.E</small>
+                        <small class="text-muted">@item.Quantity x @((item.ProductSize?.Price ?? item.Product.BasePrice ?? 0).ToString("0")) L.E</small>
                     </div>
                     <button type="button" class="btn btn-black btn-sm remove-from-cart-btn" data-cart-item-id="@item.Id">X</button>
                 </div>
@@ -37,7 +37,7 @@
         <div class="cart-footer mt-auto pt-3 border-top">
             <div class="d-flex justify-content-between mb-3">
                 <strong>Subtotal:</strong>
-                <strong>@subtotal.ToString("0.00") L.E</strong>
+                <strong>@subtotal.ToString("0") L.E</strong>
             </div>
             <a asp-controller="Cart" asp-action="Checkout" class="btn btn-primary btn-block w-100">Checkout</a>
             <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary btn-block w-100 mt-2">View Cart</a>

@@ -50,7 +50,7 @@
                                     var discountPct = item.DiscountPercentage;
                                     var hasPromo = discountPct.HasValue && discountPct.Value > 0 && item.DiscountExpiryDate > DateTime.UtcNow;
                                     var displayPrice = baseOrMin;
-                                    <text>@displayPrice.ToString("0.00") L.E</text>
+                                    <text>@displayPrice.ToString("0") L.E</text>
                                     @if(hasPromo)
                                     {
                                         <br />
@@ -58,7 +58,7 @@
                                     }
                                 }
                             </td>
-                            <td class="align-middle">@(item.BasePrice?.ToString("0.00") + " L.E" ?? "N/A")</td>
+                            <td class="align-middle">@(item.BasePrice?.ToString("0") + " L.E" ?? "N/A")</td>
                             <td class="align-middle">
                                 @if (item.Sizes?.Any() == true)
                                 {

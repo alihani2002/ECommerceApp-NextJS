@@ -27,7 +27,7 @@
                     bool discountActive = discountPct.HasValue && discountPct > 0 && discountExpiry.HasValue && discountExpiry > DateTime.UtcNow;
                     if (discountActive)
                     {
-                        price = Math.Round(price * (1m - discountPct!.Value / 100m), 2);
+                        price = Math.Round(price * (1m - discountPct!.Value / 100m));
                     }
                     var shipping = Model.ShippingPrice;
                     var total = price + shipping;
@@ -35,13 +35,13 @@
                 <div>
                     @if (discountActive)
                     {
-                        <span class="text-decoration-line-through text-muted me-2" style="font-size: 0.9em;">@originalPrice.ToString("0.00") L.E</span>
-                        <span class="fw-bold text-success">@price.ToString("0.00") L.E</span>
+                        <span class="text-decoration-line-through text-muted me-2" style="font-size: 0.9em;">@originalPrice.ToString("0") L.E</span>
+                        <span class="fw-bold text-success">@price.ToString("0") L.E</span>
                         <span class="badge bg-danger ms-1">-@discountPct!.Value.ToString("0")%</span>
                     }
                     else
                     {
-                        <span class="text-muted">@price.ToString("0.00") L.E</span>
+                        <span class="text-muted">@price.ToString("0") L.E</span>
                     }
                 </div>
             </li>
@@ -50,11 +50,11 @@
                     <h6 class="my-0">Shipping</h6>
                     <small class="text-muted">Flat Rate</small>
                 </div>
-                <span class="text-muted">@shipping.ToString("0.00") L.E</span>
+                <span class="text-muted">@shipping.ToString("0") L.E</span>
             </li>
             <li class="list-group-item d-flex justify-content-between bg-light">
                 <span class="fw-bold">Total (EGP)</span>
-                <strong class="fw-bold">@total.ToString("0.00") L.E</strong>
+                <strong class="fw-bold">@total.ToString("0") L.E</strong>
             </li>
         </ul>
     </div>

@@ -6,7 +6,7 @@
     var productPrice = Model.BasePrice ?? Model.Sizes?.FirstOrDefault()?.Price ?? 0;
     var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : productPrice;
     var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : productPrice;
-var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPrice:0.00} L.E" : $"{minPrice:0.00} L.E - {maxPrice:0.00} L.E") : $"{productPrice:0.00} L.E";
+var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{minPrice:0} L.E - {maxPrice:0} L.E") : $"{productPrice:0} L.E";
     var inStock = Model.Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
     var primaryImage = images.FirstOrDefault()?.ImageUrl ?? "https://attiika.runasp.net/assets/images/icon.png";
 }
@@ -277,7 +277,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
             DiscountEndDate = expiry ?? DateTime.MinValue,
             Currency = "L.E"
         })
-        <div class="shipping-info">Shipping: @Model.ShippingPrice.ToString("0.00") L.E</div>
+        <div class="shipping-info">Shipping: @Model.ShippingPrice.ToString("0") L.E</div>
 
         <div class="product-description">
             <p>@Model.Description</p>
@@ -386,18 +386,18 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                     // Keep dataset in sync so the partial's updatePricing() reads correct values if called (e.g. by timer)
                     const pricingContainer = document.querySelector('.product-pricing-discount');
                     if (pricingContainer) {
-                        pricingContainer.dataset.currentPrice = discountedPrice.toFixed(2);
-                        pricingContainer.dataset.currentFullPrice = rawPrice.toFixed(2);
-                        pricingContainer.dataset.currentDiscountPrice = discountedPrice.toFixed(2);
-                        pricingContainer.dataset.fullPrice = discountActive ? rawPrice.toFixed(2) : '';
+                        pricingContainer.dataset.currentPrice = Math.round(discountedPrice);
+                        pricingContainer.dataset.currentFullPrice = Math.round(rawPrice);
+                        pricingContainer.dataset.currentDiscountPrice = Math.round(discountedPrice);
+                        pricingContainer.dataset.fullPrice = discountActive ? Math.round(rawPrice) : '';
                     }
 
                     if (currentPriceEl) {
-                        currentPriceEl.textContent = discountedPrice.toFixed(2) + ' L.E';
+                        currentPriceEl.textContent = Math.round(discountedPrice) + ' L.E';
                     }
 
                     if (discountActive && oldPriceEl) {
-                        oldPriceEl.textContent = rawPrice.toFixed(2) + ' L.E';
+                        oldPriceEl.textContent = Math.round(rawPrice) + ' L.E';
                         oldPriceEl.style.display = 'inline';
                         if (badgeEl) {
                             const pct = Math.round((1 - discountedPrice / rawPrice) * 100);

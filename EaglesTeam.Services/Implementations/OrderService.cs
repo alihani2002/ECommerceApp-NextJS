@@ -25,6 +25,20 @@ namespace EaglesTeam.Services.Implementations
             _telegramService = telegramService;
         }
 
+        private string ToAbsoluteUrl(string? url, string baseUrl = "https://attiika.runasp.net")
+        {
+            if (string.IsNullOrWhiteSpace(url)) return "";
+            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                return url;
+            }
+            if (!url.StartsWith("/"))
+            {
+                url = "/" + url;
+            }
+            return baseUrl.TrimEnd('/') + url;
+        }
+
         public async Task<Order> CreateOrderAsync(
             string cartIdentifier,
             string? userId,
@@ -45,6 +59,7 @@ namespace EaglesTeam.Services.Implementations
             var cartItems = await _context.CartItems
                 .Where(c => c.UserId == cartIdentifier)
                 .Include(c => c.Product)
+                    .ThenInclude(p => p.Images)
                 .Include(c => c.ProductSize)
                 .Include(c => c.WoodColor)
                 .ToListAsync();
@@ -197,7 +212,7 @@ namespace EaglesTeam.Services.Implementations
                 foreach (var item in order.OrderItems)
                 {
                     var woodInfo = !string.IsNullOrEmpty(item.WoodColorName) ? $" (Wood: {item.WoodColorName})" : "";
-                    itemsRows += $"<tr><td>{item.ProductName} {(item.SizeName != null ? $"({item.SizeName})" : "")}{woodInfo}</td><td>{item.Quantity}</td><td>{item.Price:C}</td></tr>";
+                    itemsRows += $"<tr><td>{item.ProductName} {(item.SizeName != null ? $"({item.SizeName})" : "")}{woodInfo}</td><td>{item.Quantity}</td><td>{item.Price:N0} L.E</td></tr>";
                 }
 
                 var templatePath = System.IO.Path.Combine(_env.WebRootPath, "templates", "OrderNotification.html");
@@ -212,12 +227,12 @@ namespace EaglesTeam.Services.Implementations
                                .Replace("{{Address}}", order.RequiredAddress)
                                .Replace("{{OrderDate}}", order.OrderDate.ToString("g"))
                                .Replace("{{OrderItems}}", itemsRows)
-                               .Replace("{{TotalAmount}}", order.TotalAmount.ToString("C"))
+                               .Replace("{{TotalAmount}}", $"{order.TotalAmount:N0} L.E")
                                .Replace("{{AdminLink}}", $"https://eaglesteam.com/Admin/OrderDetails/{order.Id}");
                 }
                 else
                 {
-                    body = $"New Order #{order.Id}. Total: {order.TotalAmount:C}";
+                    body = $"New Order #{order.Id}. Total: {order.TotalAmount:N0} L.E";
                 }
 
                 await _emailService.SendAsync(_smtpSettings.AdminEmail, subject, body);
@@ -233,6 +248,44 @@ namespace EaglesTeam.Services.Implementations
                 if (!string.IsNullOrEmpty(order.Country)) addressParts.Add(order.Country);
                 var fullAddress = string.Join(", ", addressParts);
 
+                string? primaryPhotoUrl = null;
+                var itemsText = "";
+
+                foreach (var item in cartItems)
+                {
+                    var productImgUrl = ToAbsoluteUrl(item.Product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl);
+                    var woodColorImgUrl = item.WoodColor != null ? ToAbsoluteUrl(item.WoodColor.DisplayImageUrl) : "";
+
+                    if (string.IsNullOrEmpty(primaryPhotoUrl) && !string.IsNullOrEmpty(productImgUrl))
+                    {
+                        primaryPhotoUrl = productImgUrl;
+                    }
+
+                    var details = new List<string>();
+                    if (item.ProductSize != null) details.Add($"Size: {item.ProductSize.SizeName}");
+                    if (item.WoodColor != null) details.Add($"Wood: {item.WoodColor.Name}");
+                    var detailsStr = details.Any() ? $" ({string.Join(", ", details)})" : "";
+
+                    var itemPrice = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
+                    var itemDiscPct = item.Product.DiscountPercentage;
+                    var itemDiscExpiry = item.Product.DiscountExpiryDate;
+                    if (itemDiscPct.HasValue && itemDiscPct > 0 && itemDiscExpiry.HasValue && itemDiscExpiry > DateTime.UtcNow)
+                    {
+                        itemPrice = itemPrice * (1m - itemDiscPct.Value / 100m);
+                    }
+
+                    itemsText += $"  • <b>{item.Product.Name}</b>{detailsStr}\n";
+                    if (!string.IsNullOrEmpty(productImgUrl))
+                    {
+                        itemsText += $"    🖼️ <a href=\"{productImgUrl}\">Product Image</a>\n";
+                    }
+                    if (item.WoodColor != null && !string.IsNullOrEmpty(woodColorImgUrl))
+                    {
+                        itemsText += $"    🎨 <a href=\"{woodColorImgUrl}\">Wood Color Image ({item.WoodColor.Name})</a>\n";
+                    }
+                    itemsText += $"    {item.Quantity} x {itemPrice:N0} L.E = {itemPrice * item.Quantity:N0} L.E\n\n";
+                }
+
                 var telegramMessage = $"<b>🛍️ New Order #{order.Id}</b>\n\n"
                     + $"<b>👤 Customer:</b> {customerName}\n"
                     + $"<b>📞 Phone:</b> {order.RequiredPhoneNumber}\n"
@@ -240,24 +293,18 @@ namespace EaglesTeam.Services.Implementations
                     + $"<b>📍 Address:</b> {fullAddress}\n"
                     + (string.IsNullOrEmpty(order.OrderNotes) ? "" : $"<b>📝 Notes:</b> {order.OrderNotes}\n")
                     + $"<b>📅 Date:</b> {order.OrderDate:yyyy-MM-dd HH:mm}\n\n"
-                    + $"<b>📦 Items:</b>\n";
+                    + $"<b>📦 Items:</b>\n{itemsText}"
+                    + (discount > 0 ? $"<b>🏷️ Discount:</b> -{discount:N0} L.E\n" : "")
+                    + $"<b>💰 Total:</b> {order.TotalAmount:N0} L.E";
 
-                foreach (var item in order.OrderItems)
+                if (!string.IsNullOrEmpty(primaryPhotoUrl))
                 {
-                    var details = new List<string>();
-                    if (!string.IsNullOrEmpty(item.SizeName)) details.Add($"Size: {item.SizeName}");
-                    if (!string.IsNullOrEmpty(item.WoodColorName)) details.Add($"Wood: {item.WoodColorName}");
-                    var detailsStr = details.Any() ? $" ({string.Join(", ", details)})" : "";
-
-                    telegramMessage += $"  • {item.ProductName}{detailsStr} x{item.Quantity} = {item.Price * item.Quantity:N2} L.E\n";
+                    await _telegramService.SendPhotoAsync(primaryPhotoUrl, telegramMessage);
                 }
-
-                if (discount > 0)
-                    telegramMessage += $"\n<b>🏷️ Discount:</b> -{discount:N2} L.E";
-
-                telegramMessage += $"\n<b>💰 Total:</b> {order.TotalAmount:N2} L.E";
-
-                await _telegramService.SendMessageAsync(telegramMessage);
+                else
+                {
+                    await _telegramService.SendMessageAsync(telegramMessage);
+                }
             }
             catch { }
 
@@ -283,6 +330,7 @@ namespace EaglesTeam.Services.Implementations
         {
             var product = await _context.Products
                 .Include(p => p.Sizes)
+                .Include(p => p.Images)
                 .FirstOrDefaultAsync(p => p.Id == productId);
 
             if (product == null)
@@ -334,13 +382,14 @@ namespace EaglesTeam.Services.Implementations
                 Quantity = quantity
             };
 
+            WoodColor? woodColorObj = null;
             if (woodColorId.HasValue)
             {
-                var woodColor = await _context.WoodColors.FindAsync(woodColorId.Value);
-                if (woodColor != null)
+                woodColorObj = await _context.WoodColors.FindAsync(woodColorId.Value);
+                if (woodColorObj != null)
                 {
-                    orderItem.WoodColorId = woodColor.Id;
-                    orderItem.WoodColorName = woodColor.Name;
+                    orderItem.WoodColorId = woodColorObj.Id;
+                    orderItem.WoodColorName = woodColorObj.Name;
                 }
             }
 
@@ -355,7 +404,7 @@ namespace EaglesTeam.Services.Implementations
             {
                 var subject = $"New Order Placed: #{order.Id} (Buy Now)";
                 var woodColorInfo = !string.IsNullOrEmpty(orderItem.WoodColorName) ? $" (Wood: {orderItem.WoodColorName})" : "";
-                var itemsRows = $"<tr><td>{product.Name} {(size != null ? $"({size.SizeName})" : "")}{woodColorInfo}</td><td>{quantity}</td><td>{price:C}</td></tr>";
+                var itemsRows = $"<tr><td>{product.Name} {(size != null ? $"({size.SizeName})" : "")}{woodColorInfo}</td><td>{quantity}</td><td>{price:N0} L.E</td></tr>";
 
                 var templatePath = System.IO.Path.Combine(_env.WebRootPath, "templates", "OrderNotification.html");
                 var body = "";
@@ -369,12 +418,12 @@ namespace EaglesTeam.Services.Implementations
                                .Replace("{{Address}}", order.RequiredAddress)
                                .Replace("{{OrderDate}}", order.OrderDate.ToString("g"))
                                .Replace("{{OrderItems}}", itemsRows)
-                               .Replace("{{TotalAmount}}", order.TotalAmount.ToString("C"))
+                               .Replace("{{TotalAmount}}", $"{order.TotalAmount:N0} L.E")
                                .Replace("{{AdminLink}}", $"https://eaglesteam.com/Admin/OrderDetails/{order.Id}");
                 }
                 else
                 {
-                    body = $"New Order #{order.Id}. Total: {order.TotalAmount:C}";
+                    body = $"New Order #{order.Id}. Total: {order.TotalAmount:N0} L.E";
                 }
 
                 await _emailService.SendAsync(_smtpSettings.AdminEmail, subject, body);
@@ -390,10 +439,24 @@ namespace EaglesTeam.Services.Implementations
                 if (!string.IsNullOrEmpty(order.Country)) addressParts.Add(order.Country);
                 var fullAddress = string.Join(", ", addressParts);
 
+                var productImgUrl = ToAbsoluteUrl(product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl);
+                var woodColorImgUrl = woodColorObj != null ? ToAbsoluteUrl(woodColorObj.DisplayImageUrl) : "";
+
                 var details = new List<string>();
                 if (size != null) details.Add($"Size: {size.SizeName}");
-                if (!string.IsNullOrEmpty(orderItem.WoodColorName)) details.Add($"Wood: {orderItem.WoodColorName}");
+                if (woodColorObj != null) details.Add($"Wood: {woodColorObj.Name}");
                 var detailsStr = details.Any() ? $" ({string.Join(", ", details)})" : "";
+
+                var itemsText = $"  • <b>{product.Name}</b>{detailsStr}\n";
+                if (!string.IsNullOrEmpty(productImgUrl))
+                {
+                    itemsText += $"    🖼️ <a href=\"{productImgUrl}\">Product Image</a>\n";
+                }
+                if (woodColorObj != null && !string.IsNullOrEmpty(woodColorImgUrl))
+                {
+                    itemsText += $"    🎨 <a href=\"{woodColorImgUrl}\">Wood Color Image ({woodColorObj.Name})</a>\n";
+                }
+                itemsText += $"    {quantity} x {price:N0} L.E = {price * quantity:N0} L.E\n\n";
 
                 var telegramMessage = $"<b>🛍️ New Order #{order.Id} (Buy Now)</b>\n\n"
                     + $"<b>👤 Customer:</b> {customerName}\n"
@@ -402,11 +465,17 @@ namespace EaglesTeam.Services.Implementations
                     + $"<b>📍 Address:</b> {fullAddress}\n"
                     + (string.IsNullOrEmpty(order.OrderNotes) ? "" : $"<b>📝 Notes:</b> {order.OrderNotes}\n")
                     + $"<b>📅 Date:</b> {order.OrderDate:yyyy-MM-dd HH:mm}\n\n"
-                    + $"<b>📦 Items:</b>\n"
-                    + $"  • {product.Name}{detailsStr} x{quantity} = {price * quantity:N2} L.E\n\n"
-                    + $"<b>💰 Total:</b> {order.TotalAmount:N2} L.E";
+                    + $"<b>📦 Items:</b>\n{itemsText}"
+                    + $"<b>💰 Total:</b> {order.TotalAmount:N0} L.E";
 
-                await _telegramService.SendMessageAsync(telegramMessage);
+                if (!string.IsNullOrEmpty(productImgUrl))
+                {
+                    await _telegramService.SendPhotoAsync(productImgUrl, telegramMessage);
+                }
+                else
+                {
+                    await _telegramService.SendMessageAsync(telegramMessage);
+                }
             }
             catch { }
 

@@ -48,8 +48,8 @@
                 guestOrders.forEach(function(order) {
                     var tr = document.createElement('tr');
                     
-                    // Format Total currency (assuming EGP based on previous context, but user just wants value)
-                    var totalDisplay = parseFloat(order.total).toFixed(2) + ' L.E';
+                    // Format Total currency as integer
+                    var totalDisplay = Math.round(parseFloat(order.total)) + ' L.E';
 
                     tr.innerHTML = `
                         <td>#${order.id}</td>

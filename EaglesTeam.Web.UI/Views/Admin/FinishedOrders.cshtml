@@ -33,7 +33,7 @@
                                 <small class="text-muted">@order.RequiredPhoneNumber</small>
                             </td>
                             <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
-                            <td class="fw-bold">@order.TotalAmount.ToString("0.00") L.E</td>
+                            <td class="fw-bold">@order.TotalAmount.ToString("0") L.E</td>
                             <td>
                                 <span class="badge @(order.Status == EaglesTeam.Core.Entities.OrderStatus.Delivered ? "bg-success" : "bg-danger")">
                                     @order.Status

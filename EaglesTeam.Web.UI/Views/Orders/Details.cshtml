@@ -29,10 +29,10 @@
                         <div class="flex-grow-1">
                             <h6 class="mb-1 fw-bold">@item.ProductName</h6>
                             <div class="small text-muted">
-                                @item.Quantity x @item.Price.ToString("0.00") L.E 
+                                @item.Quantity x @item.Price.ToString("0") L.E 
                                 @if (item.ShippingPrice > 0)
                                 {
-                                    <span class="ms-1">(Shipping: @item.ShippingPrice.ToString("0.00") L.E)</span>
+                                    <span class="ms-1">(Shipping: @item.ShippingPrice.ToString("0") L.E)</span>
                                 }
                             </div>
                             @if (item.WoodColor != null || !string.IsNullOrEmpty(item.WoodColorName))
@@ -47,7 +47,7 @@
                             }
                         </div>
                         <div class="text-end">
-                            <span class="fw-bold">@((item.Quantity * item.Price).ToString("0.00")) L.E</span>
+                            <span class="fw-bold">@((item.Quantity * item.Price).ToString("0")) L.E</span>
                         </div>
                     </div>
                 </div>
@@ -55,22 +55,22 @@
             <div class="list-group-item bg-light p-3">
                  <div class="d-flex justify-content-between align-items-center mb-2">
                     <span>Subtotal</span>
-                    <span>@Model.OrderItems.Sum(i => i.Price * i.Quantity).ToString("0.00") L.E</span>
+                    <span>@Model.OrderItems.Sum(i => i.Price * i.Quantity).ToString("0") L.E</span>
                 </div>
                  <div class="d-flex justify-content-between align-items-center mb-2">
                     <span>Shipping</span>
-                    <span>@Model.OrderItems.Sum(i => i.ShippingPrice * i.Quantity).ToString("0.00") L.E</span>
+                    <span>@Model.OrderItems.Sum(i => i.ShippingPrice * i.Quantity).ToString("0") L.E</span>
                 </div>
                  @if(Model.DiscountAmount > 0)
                 {
                      <div class="d-flex justify-content-between align-items-center mb-2 text-success">
                         <span>Discount</span>
-                        <span>-@Model.DiscountAmount.ToString("0.00") L.E</span>
+                        <span>-@Model.DiscountAmount.ToString("0") L.E</span>
                     </div>
                 }
                  <div class="d-flex justify-content-between align-items-center border-top pt-2">
                     <span class="fw-bold">Total Amount</span>
-                    <span class="fs-4 fw-bold text-primary">@Model.TotalAmount.ToString("0.00") L.E</span>
+                    <span class="fs-4 fw-bold text-primary">@Model.TotalAmount.ToString("0") L.E</span>
                 </div>
             </div>
         </div>
