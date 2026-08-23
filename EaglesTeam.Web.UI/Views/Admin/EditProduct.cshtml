@@ -111,6 +111,47 @@
             </div>
 
             <hr />
+            <h4 class="mt-4"><i class="bi bi-palette text-primary me-2"></i>Wood Color Images</h4>
+            <p class="text-muted small">Upload or replace the product image associated with each wood color option. Customers will see the image update dynamically when selecting colors.</p>
+
+            <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+                @if (ViewBag.WoodColors != null)
+                {
+                    var woodColors = ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>;
+                    foreach (var color in woodColors!)
+                    {
+                        var existingColorImg = Model.Images?.FirstOrDefault(i => i.WoodColorId == color.Id);
+                        <div class="col">
+                            <div class="card h-100 shadow-sm border-0 bg-light p-3 text-center">
+                                <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                                    <img src="@color.DisplayImageUrl" alt="@color.Name" style="width: 32px; height: 32px; object-fit: cover; border-radius: 6px;" />
+                                    <span class="fw-bold text-dark small">@color.Name</span>
+                                </div>
+
+                                @if (existingColorImg != null)
+                                {
+                                    <div class="position-relative mb-2">
+                                        <img src="@existingColorImg.ImageUrl" class="img-fluid rounded border" style="max-height: 110px; object-fit: cover;" />
+                                        <span class="badge bg-success position-absolute top-0 end-0 m-1">Configured</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="border rounded p-3 mb-2 bg-white text-muted small">
+                                        <i class="bi bi-image d-block fs-4 text-secondary mb-1"></i>
+                                        No image assigned
+                                    </div>
+                                }
+
+                                <label class="form-label small text-muted mb-1">@(existingColorImg != null ? "Replace Image" : "Upload Image")</label>
+                                <input type="file" name="colorImage_@color.Id" class="form-control form-control-sm" accept="image/*" />
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <hr />
             <h4>Product Sizes & Prices</h4>
             <div id="sizes-container">
                 @if (Model.Sizes != null && Model.Sizes.Any())

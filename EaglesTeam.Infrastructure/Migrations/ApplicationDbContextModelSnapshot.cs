@@ -450,9 +450,14 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("WoodColorId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("WoodColorId");
 
                     b.ToTable("ProductImages");
                 });
@@ -771,7 +776,13 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("EaglesTeam.Core.Entities.WoodColor", "WoodColor")
+                        .WithMany()
+                        .HasForeignKey("WoodColorId");
+
                     b.Navigation("Product");
+
+                    b.Navigation("WoodColor");
                 });
 
             modelBuilder.Entity("EaglesTeam.Core.Entities.ProductSize", b =>

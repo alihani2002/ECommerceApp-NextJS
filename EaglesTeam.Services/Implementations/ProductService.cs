@@ -18,7 +18,7 @@ namespace EaglesTeam.Services.Implementations
             _cloudinaryService = cloudinaryService;
         }
 
-        public async Task CreateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images)
+        public async Task CreateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, IDictionary<int, Microsoft.AspNetCore.Http.IFormFile>? colorImages = null)
         {
             if (images != null && images.Count > 0)
             {
@@ -32,55 +32,114 @@ namespace EaglesTeam.Services.Implementations
                 }
             }
 
+            if (colorImages != null && colorImages.Count > 0)
+            {
+                foreach (var kvp in colorImages)
+                {
+                    var woodColorId = kvp.Key;
+                    var file = kvp.Value;
+                    if (file != null && file.Length > 0)
+                    {
+                        var url = await _cloudinaryService.UploadImageAsync(file);
+                        if (!string.IsNullOrEmpty(url))
+                        {
+                            product.Images.Add(new ProductImage
+                            {
+                                ImageUrl = url,
+                                WoodColorId = woodColorId
+                            });
+                        }
+                    }
+                }
+            }
+
             _context.Products.Add(product);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, List<int>? deletedImageIds = null, Dictionary<int, int>? imageOrders = null)
+        public async Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, List<int>? deletedImageIds = null, Dictionary<int, int>? imageOrders = null, IDictionary<int, Microsoft.AspNetCore.Http.IFormFile>? colorImages = null)
         {
-            // Promo fields are directly on Product - EF will handle update automatically
-            // Model binding populates PromotionalPrice, OriginalPrice, DiscountExpiryDate from form
+            var dbProduct = await _context.Products.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == product.Id);
+            if (dbProduct == null) return;
+
+            dbProduct.Name = product.Name;
+            dbProduct.Description = product.Description;
+            dbProduct.Stock = product.Stock;
+            dbProduct.ShippingPrice = product.ShippingPrice;
+            dbProduct.BasePrice = product.BasePrice;
+            dbProduct.CategoryId = product.CategoryId;
+            dbProduct.DisplayOrder = product.DisplayOrder;
+            dbProduct.RequiresWoodColor = product.RequiresWoodColor;
+            dbProduct.DiscountPercentage = product.DiscountPercentage;
+            dbProduct.DiscountExpiryDate = product.DiscountExpiryDate;
+
             // Handle Image Deletion
             if (deletedImageIds != null && deletedImageIds.Any())
             {
-                var imagesToDelete = await _context.ProductImages.Where(i => deletedImageIds.Contains(i.Id)).ToListAsync();
-                if (imagesToDelete.Any())
+                var imagesToDelete = dbProduct.Images.Where(i => deletedImageIds.Contains(i.Id)).ToList();
+                foreach (var img in imagesToDelete)
                 {
-                    _context.ProductImages.RemoveRange(imagesToDelete);
+                    _context.ProductImages.Remove(img);
                 }
             }
 
             // Update existing image display orders
             if (imageOrders != null && imageOrders.Any())
             {
-                var existingImages = await _context.ProductImages.Where(i => i.ProductId == product.Id).ToListAsync();
-                foreach (var img in existingImages)
+                foreach (var img in dbProduct.Images)
                 {
                     if (imageOrders.TryGetValue(img.Id, out var order))
                     {
                         img.DisplayOrder = order;
-                        _context.ProductImages.Update(img);
                     }
                 }
             }
 
+            // Handle New General Images
             if (images != null && images.Count > 0)
             {
-                 foreach (var file in images)
+                foreach (var file in images)
                 {
                     var url = await _cloudinaryService.UploadImageAsync(file);
                     if (!string.IsNullOrEmpty(url))
                     {
-                        // Enable change tracking for the product if not already attached, or just add to collection
-                        // Since we passed 'product' which might be detached, we need to be careful.
-                        // However, assuming 'product' is what we are updating.
-                        // Safest is to add to the context directly if we have the ID.
-                         _context.ProductImages.Add(new ProductImage { ImageUrl = url, ProductId = product.Id, DisplayOrder = 0 });
+                        dbProduct.Images.Add(new ProductImage { ImageUrl = url, DisplayOrder = 0 });
+                    }
+                }
+            }
+
+            // Handle Color-Specific Images
+            if (colorImages != null && colorImages.Count > 0)
+            {
+                foreach (var kvp in colorImages)
+                {
+                    var woodColorId = kvp.Key;
+                    var file = kvp.Value;
+                    if (file != null && file.Length > 0)
+                    {
+                        var url = await _cloudinaryService.UploadImageAsync(file);
+                        if (!string.IsNullOrEmpty(url))
+                        {
+                            var existingImg = dbProduct.Images.FirstOrDefault(i => i.WoodColorId == woodColorId);
+                            if (existingImg != null)
+                            {
+                                existingImg.ImageUrl = url;
+                            }
+                            else
+                            {
+                                dbProduct.Images.Add(new ProductImage
+                                {
+                                    ImageUrl = url,
+                                    WoodColorId = woodColorId,
+                                    DisplayOrder = 0
+                                });
+                            }
+                        }
                     }
                 }
             }
             
-            _context.Products.Update(product);
+            _context.Products.Update(dbProduct);
             await _context.SaveChangesAsync();
         }
 
@@ -101,6 +160,7 @@ namespace EaglesTeam.Services.Implementations
             return await _context.Products
                 .Include(p => p.Category)
                 .Include(p => p.Images.OrderBy(i => i.DisplayOrder))
+                    .ThenInclude(i => i.WoodColor)
                 .Include(p => p.Sizes)
                 .OrderBy(p => p.DisplayOrder)
                 .ToListAsync();
@@ -111,6 +171,7 @@ namespace EaglesTeam.Services.Implementations
             return await _context.Products
                 .Include(p => p.Category)
                 .Include(p => p.Images.OrderBy(i => i.DisplayOrder))
+                    .ThenInclude(i => i.WoodColor)
                 .Include(p => p.Sizes)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
@@ -120,6 +181,7 @@ namespace EaglesTeam.Services.Implementations
             return await _context.Products.Where(p => p.CategoryId == categoryId)
                                           .Include(p => p.Category)
                                           .Include(p => p.Images.OrderBy(i => i.DisplayOrder))
+                                              .ThenInclude(i => i.WoodColor)
                                           .Include(p => p.Sizes)
                                           .OrderBy(p => p.DisplayOrder)
                                           .ToListAsync();

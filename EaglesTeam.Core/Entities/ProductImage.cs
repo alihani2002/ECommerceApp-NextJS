@@ -13,5 +13,9 @@ namespace EaglesTeam.Core.Entities
         public virtual Product? Product { get; set; }
 
         public int DisplayOrder { get; set; } = 0;
+
+        public int? WoodColorId { get; set; }
+        [ForeignKey("WoodColorId")]
+        public virtual WoodColor? WoodColor { get; set; }
     }
 }

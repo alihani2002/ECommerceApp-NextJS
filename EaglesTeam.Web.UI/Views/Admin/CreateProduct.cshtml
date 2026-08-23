@@ -73,6 +73,29 @@
             </div>
 
             <hr />
+            <h4 class="mt-4"><i class="bi bi-palette text-primary me-2"></i>Wood Color Images</h4>
+            <p class="text-muted small">Upload specific product images corresponding to each wood color option. When customers choose a wood color, this image will automatically be shown on the product page.</p>
+
+            <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+                @if (ViewBag.WoodColors != null)
+                {
+                    foreach (var color in ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>)
+                    {
+                        <div class="col">
+                            <div class="card h-100 shadow-sm border-0 bg-light p-2">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <img src="@color.DisplayImageUrl" alt="@color.Name" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px;" />
+                                    <span class="fw-bold text-dark small">@color.Name</span>
+                                </div>
+                                <label class="form-label small text-muted mb-1">Product Image for @color.Name</label>
+                                <input type="file" name="colorImage_@color.Id" class="form-control form-control-sm" accept="image/*" />
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <hr />
             <h4>Product Sizes & Prices</h4>
 <div class="mb-3">
                 <label class="form-label">

@@ -23,6 +23,7 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHubContext<OrderHub> _hubContext;
         private readonly IVisitorService _visitorService;
+        private readonly IWoodColorService _woodColorService;
 
         public AdminController(
             ICategoryService categoryService, 
@@ -32,7 +33,8 @@ namespace EaglesTeam.Web.UI.Controllers
             ICouponService couponService,
             UserManager<ApplicationUser> userManager,
             IHubContext<OrderHub> hubContext,
-            IVisitorService visitorService)
+            IVisitorService visitorService,
+            IWoodColorService woodColorService)
         {
             _categoryService = categoryService;
             _productService = productService;
@@ -42,6 +44,7 @@ namespace EaglesTeam.Web.UI.Controllers
             _userManager = userManager;
             _hubContext = hubContext;
             _visitorService = visitorService;
+            _woodColorService = woodColorService;
         }
 
         public async Task<IActionResult> Index()
@@ -210,14 +213,35 @@ namespace EaglesTeam.Web.UI.Controllers
             return View(products);
         }
 
+        private Dictionary<int, IFormFile> ExtractColorImagesFromForm()
+        {
+            var colorImages = new Dictionary<int, IFormFile>();
+            if (Request.HasFormContentType && Request.Form.Files != null && Request.Form.Files.Count > 0)
+            {
+                foreach (var file in Request.Form.Files)
+                {
+                    if (file.Name.StartsWith("colorImage_") && file.Length > 0)
+                    {
+                        var idStr = file.Name.Substring("colorImage_".Length);
+                        if (int.TryParse(idStr, out int colorId))
+                        {
+                            colorImages[colorId] = file;
+                        }
+                    }
+                }
+            }
+            return colorImages;
+        }
+
         [HttpGet]
         public async Task<IActionResult> CreateProduct()
         {
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
+            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View();
         }
 
-[HttpPost]
+        [HttpPost]
         public async Task<IActionResult> CreateProduct(Product product, decimal? basePrice, IFormFileCollection? images)
         {
             if (basePrice.HasValue)
@@ -229,15 +253,15 @@ namespace EaglesTeam.Web.UI.Controllers
             ModelState.Remove("Images");
             ModelState.Remove("Sizes");
             ModelState.Remove("BasePrice");
-            ModelState.Remove("Sizes");  
-            ModelState.Remove("BasePrice");
             
             if (ModelState.IsValid)
             {
-                await _productService.CreateProductAsync(product, images);
+                var colorImages = ExtractColorImagesFromForm();
+                await _productService.CreateProductAsync(product, images, colorImages);
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
+            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View(product);
         }
 
@@ -446,6 +470,7 @@ namespace EaglesTeam.Web.UI.Controllers
             var product = await _productService.GetProductByIdAsync(id);
             if (product == null) return NotFound();
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
+            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View(product);
         }
 
@@ -462,11 +487,13 @@ namespace EaglesTeam.Web.UI.Controllers
 
             if (ModelState.IsValid)
             {
-                await _productService.UpdateProductAsync(product, images, deletedImageIds, imageOrders);
-                TempData["Success"] = $"Product '{product.Name}' updated with {discountPercentage}% discount!";
+                var colorImages = ExtractColorImagesFromForm();
+                await _productService.UpdateProductAsync(product, images, deletedImageIds, imageOrders, colorImages);
+                TempData["Success"] = $"Product '{product.Name}' updated successfully!";
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
+            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View(product);
         }
         [HttpPost]
