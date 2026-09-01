@@ -11,13 +11,12 @@ namespace EaglesTeam.Services
         {
             // Options
             services.Configure<MailjetSettings>(configuration.GetSection("MailjetSettings"));
-            services.Configure<CloudinarySettings>(configuration.GetSection("CloudinarySettings"));
             services.Configure<TelegramSettings>(configuration.GetSection("TelegramSettings"));
 
             // Services
             services.AddHttpClient<ITelegramService, TelegramNotificationService>();
             services.AddScoped<IEmailService, NullEmailService>();
-            services.AddScoped<ICloudinaryService, CloudinaryService>(); 
+            services.AddScoped<IImageStorageService, ImageStorageService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IProductService, ProductService>();
             services.AddScoped<ICartService, CartService>();

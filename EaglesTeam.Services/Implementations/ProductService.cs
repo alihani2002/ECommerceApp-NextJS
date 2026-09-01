@@ -10,12 +10,12 @@ namespace EaglesTeam.Services.Implementations
     public class ProductService : IProductService
     {
         private readonly IApplicationDbContext _context;
-        private readonly ICloudinaryService _cloudinaryService;
+        private readonly IImageStorageService _imageStorageService;
 
-        public ProductService(IApplicationDbContext context, ICloudinaryService cloudinaryService)
+        public ProductService(IApplicationDbContext context, IImageStorageService imageStorageService)
         {
             _context = context;
-            _cloudinaryService = cloudinaryService;
+            _imageStorageService = imageStorageService;
         }
 
         public async Task CreateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, IDictionary<int, Microsoft.AspNetCore.Http.IFormFile>? colorImages = null)
@@ -24,7 +24,7 @@ namespace EaglesTeam.Services.Implementations
             {
                 foreach (var file in images)
                 {
-                    var url = await _cloudinaryService.UploadImageAsync(file);
+                    var url = await _imageStorageService.UploadImageAsync(file);
                     if (!string.IsNullOrEmpty(url))
                     {
                         product.Images.Add(new ProductImage { ImageUrl = url });
@@ -40,7 +40,7 @@ namespace EaglesTeam.Services.Implementations
                     var file = kvp.Value;
                     if (file != null && file.Length > 0)
                     {
-                        var url = await _cloudinaryService.UploadImageAsync(file);
+                        var url = await _imageStorageService.UploadImageAsync(file);
                         if (!string.IsNullOrEmpty(url))
                         {
                             product.Images.Add(new ProductImage
@@ -100,7 +100,7 @@ namespace EaglesTeam.Services.Implementations
             {
                 foreach (var file in images)
                 {
-                    var url = await _cloudinaryService.UploadImageAsync(file);
+                    var url = await _imageStorageService.UploadImageAsync(file);
                     if (!string.IsNullOrEmpty(url))
                     {
                         dbProduct.Images.Add(new ProductImage { ImageUrl = url, DisplayOrder = 0 });
@@ -117,7 +117,7 @@ namespace EaglesTeam.Services.Implementations
                     var file = kvp.Value;
                     if (file != null && file.Length > 0)
                     {
-                        var url = await _cloudinaryService.UploadImageAsync(file);
+                        var url = await _imageStorageService.UploadImageAsync(file);
                         if (!string.IsNullOrEmpty(url))
                         {
                             var existingImg = dbProduct.Images.FirstOrDefault(i => i.WoodColorId == woodColorId);

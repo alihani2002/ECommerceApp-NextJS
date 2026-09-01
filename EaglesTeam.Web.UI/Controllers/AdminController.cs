@@ -18,7 +18,7 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly ICategoryService _categoryService;
         private readonly IProductService _productService;
         private readonly IOrderService _orderService;
-        private readonly ICloudinaryService _cloudinaryService;
+        private readonly IImageStorageService _imageStorageService;
         private readonly ICouponService _couponService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHubContext<OrderHub> _hubContext;
@@ -29,7 +29,7 @@ namespace EaglesTeam.Web.UI.Controllers
             ICategoryService categoryService, 
             IProductService productService, 
             IOrderService orderService, 
-            ICloudinaryService cloudinaryService,
+            IImageStorageService imageStorageService,
             ICouponService couponService,
             UserManager<ApplicationUser> userManager,
             IHubContext<OrderHub> hubContext,
@@ -39,7 +39,7 @@ namespace EaglesTeam.Web.UI.Controllers
             _categoryService = categoryService;
             _productService = productService;
             _orderService = orderService;
-            _cloudinaryService = cloudinaryService;
+            _imageStorageService = imageStorageService;
             _couponService = couponService;
             _userManager = userManager;
             _hubContext = hubContext;
@@ -185,7 +185,7 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 if (imageFile != null)
                 {
-                    category.ImageUrl = await _cloudinaryService.UploadImageAsync(imageFile, "categories");
+                    category.ImageUrl = await _imageStorageService.UploadImageAsync(imageFile, "categories");
                 }
                 
                 await _categoryService.CreateCategoryAsync(category);
@@ -455,7 +455,7 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 if (imageFile != null)
                 {
-                    category.ImageUrl = await _cloudinaryService.UploadImageAsync(imageFile, "categories");
+                    category.ImageUrl = await _imageStorageService.UploadImageAsync(imageFile, "categories");
                 }
                 
                 await _categoryService.UpdateCategoryAsync(category);
