@@ -31,7 +31,18 @@ namespace EaglesTeam.Services.Implementations
 
             if (file.Length > MaxImageSizeBytes)
             {
-                (fileBytes, extension) = await CompressImageAsync(file);
+                try
+                {
+                    (fileBytes, extension) = await CompressImageAsync(file);
+                }
+                catch (UnknownImageFormatException)
+                {
+                    // Format ImageSharp can't decode (e.g. HEIC from iPhones) - store the original untouched
+                    // rather than failing the whole upload.
+                    using var ms = new MemoryStream();
+                    await file.CopyToAsync(ms);
+                    fileBytes = ms.ToArray();
+                }
             }
             else
             {

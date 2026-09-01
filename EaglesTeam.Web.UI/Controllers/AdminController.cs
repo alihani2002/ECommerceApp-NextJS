@@ -233,6 +233,26 @@ namespace EaglesTeam.Web.UI.Controllers
             return colorImages;
         }
 
+        private Dictionary<int, int> ExtractImageOrdersFromForm()
+        {
+            var imageOrders = new Dictionary<int, int>();
+            if (Request.HasFormContentType)
+            {
+                foreach (var key in Request.Form.Keys)
+                {
+                    if (key.StartsWith("imageOrders[") && key.EndsWith("]"))
+                    {
+                        var idStr = key.Substring("imageOrders[".Length, key.Length - "imageOrders[".Length - 1);
+                        if (int.TryParse(idStr, out int imageId) && int.TryParse(Request.Form[key], out int order))
+                        {
+                            imageOrders[imageId] = order;
+                        }
+                    }
+                }
+            }
+            return imageOrders;
+        }
+
         [HttpGet]
         public async Task<IActionResult> CreateProduct()
         {
@@ -475,7 +495,7 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditProduct(Product product, decimal? discountPercentage, DateTime? discountExpiryDate, IFormFileCollection? images, List<int>? deletedImageIds, Dictionary<int, int>? imageOrders)
+        public async Task<IActionResult> EditProduct(Product product, decimal? discountPercentage, DateTime? discountExpiryDate, IFormFileCollection? images, List<int>? deletedImageIds)
         {
             // Populate discount fields
             product.DiscountPercentage = discountPercentage;
@@ -488,6 +508,7 @@ namespace EaglesTeam.Web.UI.Controllers
             if (ModelState.IsValid)
             {
                 var colorImages = ExtractColorImagesFromForm();
+                var imageOrders = ExtractImageOrdersFromForm();
                 await _productService.UpdateProductAsync(product, images, deletedImageIds, imageOrders, colorImages);
                 TempData["Success"] = $"Product '{product.Name}' updated successfully!";
                 return RedirectToAction(nameof(ManageProducts));
