@@ -7,7 +7,7 @@
 <div class="hero hero-home">
     <picture class="hero-picture-bg">
         <source media="(min-width: 768px)" srcset="@Url.Content("~/assets/images/banner.jpeg")">
-        <img src="~/assets/images/home.jpeg" alt="Home Hero" class="hero-img-bg" />
+        <img src="~/assets/images/home.jpeg" alt="Home Hero" class="hero-img-bg" fetchpriority="high" />
     </picture>
     <div class="hero-overlay"></div>
 
@@ -149,10 +149,10 @@
             <div class="product-filters-inner">
                 <div class="search-wrapper">
                     <i class="bi bi-search search-icon"></i>
-                    <input type="text" id="productSearch" class="product-search-input" placeholder="Search products..." autocomplete="off">
+                    <input type="text" id="productSearch" class="product-search-input" placeholder="Search products..." aria-label="Search products" autocomplete="off">
                 </div>
                 <div class="sort-wrapper">
-                    <select id="productSort" class="product-sort-select">
+                    <select id="productSort" class="product-sort-select" aria-label="Sort products">
                         <option value="default">Default</option>
                         <option value="price-asc">Price: Low to High</option>
                         <option value="price-desc">Price: High to Low</option>
@@ -177,11 +177,11 @@
                 }
                 <div class="col-12 col-md-6 col-lg-3 mb-4 product-card" data-name="@product.Name.ToLower()" data-price="@finalPrice">
                     <div class="product-item">
-                        <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="d-block mb-3">
+                        <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="d-block mb-3" aria-label="@product.Name">
                             <div class="product-thumbnail-wrap position-relative" style="overflow: hidden;">
                                 @if (firstImage != null && !string.IsNullOrEmpty(firstImage.ImageUrl))
                                 {
-                                    <img src="@firstImage.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 1/1;" alt="@product.Name">
+                                    <img src="@firstImage.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 1/1;" alt="@product.Name" loading="lazy" width="400" height="400">
                                 }
                                 else
                                 {
@@ -213,7 +213,7 @@
                             <strong class="product-price">@displayPriceValue.ToString("0") L.E</strong>
                         }
                         <div class="mt-3">
-                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="btn-view-details">
+                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="btn-view-details" aria-label="View Details for @product.Name">
                                 View Details
                             </a>
                         </div>
