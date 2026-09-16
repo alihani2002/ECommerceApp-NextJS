@@ -5,16 +5,11 @@
 
 <!-- Start Hero Section -->
 <div class="hero hero-home">
-    <video autoplay loop playsinline class="hero-video-bg" id="heroVideo">
-        <source src="~/assets/video/video.mp4" type="video/mp4">
-        Your browser does not support the video tag.
-    </video>
+    <picture class="hero-picture-bg">
+        <source media="(min-width: 768px)" srcset="@Url.Content("~/assets/images/banner.jpeg")">
+        <img src="~/assets/images/home.jpeg" alt="Home Hero" class="hero-img-bg" />
+    </picture>
     <div class="hero-overlay"></div>
-    
-    <!-- Mute Toggle -->
-    <button id="muteToggle" class="mute-toggle" title="Toggle Mute">
-        <i class="bi bi-volume-mute-fill"></i>
-    </button>
 
     <div class="container">
         <div class="row justify-content-center align-items-center">
@@ -34,24 +29,6 @@
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const video = document.getElementById('heroVideo');
-            const muteBtn = document.getElementById('muteToggle');
-            const muteIcon = muteBtn.querySelector('i');
-
-            video.muted = true;
-
-            muteBtn.addEventListener('click', function () {
-                if (video.muted) {
-                    video.muted = false;
-                    muteIcon.classList.remove('bi-volume-mute-fill');
-                    muteIcon.classList.add('bi-volume-up-fill');
-                } else {
-                    video.muted = true;
-                    muteIcon.classList.remove('bi-volume-up-fill');
-                    muteIcon.classList.add('bi-volume-mute-fill');
-                }
-            });
-
             const searchInput = document.getElementById('productSearch');
             const sortSelect = document.getElementById('productSort');
             const productsGrid = document.getElementById('productsGrid');
