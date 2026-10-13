@@ -1,14 +1,16 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IViewLocalizer Localizer
+@inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 
 @{
     var isHomePage = ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && 
                      ViewContext.RouteData.Values["action"]?.ToString() == "Index";
     var navbarClass = isHomePage ? "home-navbar" : "default-navbar";
+    var siteSettings = await SiteSettingsService.GetAsync();
 }
 
 <!-- Start Header/Navigation -->
-<nav class="custom-navbar navbar navbar-expand-md @navbarClass" aria-label="Attiika navigation bar">
+<nav class="custom-navbar navbar navbar-expand-md @navbarClass" aria-label="@siteSettings.BrandName navigation bar">
     <div class="container">
         
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsAttiika" aria-controls="navbarsAttiika" aria-expanded="false" aria-label="Toggle navigation" style="border: none;">
@@ -55,7 +57,7 @@
         </div>
 
         <!-- Center: Brand name (Remains centered absolute via CSS) -->
-        <a class="navbar-brand-centered" asp-controller="Home" asp-action="Index">Attiika</a>
+        <a class="navbar-brand-centered" asp-controller="Home" asp-action="Index">@if (!string.IsNullOrWhiteSpace(siteSettings.LogoUrl)) { <img src="@siteSettings.LogoUrl" alt="@siteSettings.BrandName" class="site-nav-logo" /> } else { @siteSettings.BrandName }</a>
 
         <!-- Right: Icons -->
         <ul class="navbar-nav align-items-center ms-auto flex-row gap-3">

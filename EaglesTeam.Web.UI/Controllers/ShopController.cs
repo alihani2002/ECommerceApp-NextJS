@@ -8,13 +8,11 @@ namespace EaglesTeam.Web.UI.Controllers
     {
         private readonly IProductService _productService;
         private readonly ICategoryService _categoryService;
-        private readonly IWoodColorService _woodColorService;
 
-        public ShopController(IProductService productService, ICategoryService categoryService, IWoodColorService woodColorService)
+        public ShopController(IProductService productService, ICategoryService categoryService)
         {
             _productService = productService;
             _categoryService = categoryService;
-            _woodColorService = woodColorService;
         }
 
         public async Task<IActionResult> Index(List<int>? categoryIds, decimal? minPrice, decimal? maxPrice)
@@ -56,8 +54,6 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             var product = await _productService.GetProductByIdAsync(id);
             if (product == null) return NotFound();
-            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
-            ViewBag.RequiresWoodColor = product.RequiresWoodColor;
             return View(product);
         }
 

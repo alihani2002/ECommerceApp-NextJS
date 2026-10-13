@@ -24,6 +24,7 @@ namespace EaglesTeam.Services
             services.AddScoped<ICouponService, CouponService>();
             services.AddScoped<IWoodColorService, WoodColorService>();
             services.AddScoped<IVisitorService, VisitorService>();
+            services.AddScoped<ISiteSettingsService, SiteSettingsService>();
         }
     }
 }

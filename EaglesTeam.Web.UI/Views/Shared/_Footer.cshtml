@@ -1,5 +1,10 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IViewLocalizer Localizer
+@inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
+
+@{
+    var siteSettings = await SiteSettingsService.GetAsync();
+}
 
 <!-- Start Footer Section -->
 <footer class="footer-section">
@@ -12,13 +17,16 @@
             <div class="col-lg-4">
                 <div class="mb-4 footer-logo-wrap">
                     <a asp-controller="Home" asp-action="Index" class="footer-logo">
-                        <img src="~/assets/images/logoGreen.png" alt="Attiika Logo" width="134" height="50" style="height: 50px; width: auto;" asp-append-version="true">
+                        @if (!string.IsNullOrWhiteSpace(siteSettings.LogoUrl)) { <img src="@siteSettings.LogoUrl" alt="@siteSettings.BrandName" width="134" height="50" style="height: 50px; width: auto;" /> }
+                        else { @siteSettings.BrandName }
                     </a>
                 </div>
-                <p class="mb-4">@Localizer["Premium Furniture Experience. Quality wooden furniture for homes delivered to your doorstep."]</p>
+                <p class="mb-4">@(siteSettings.Description ?? siteSettings.Tagline)</p>
 
                 <ul class="list-unstyled custom-social">
-                    <li><a href="https://www.instagram.com/attiika.furniture" target="_blank" aria-label="Instagram"><span class="fa fa-brands fa-instagram"></span></a></li>
+                    @if (!string.IsNullOrWhiteSpace(siteSettings.InstagramUrl)) { <li><a href="@siteSettings.InstagramUrl" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span class="fa fa-brands fa-instagram"></span></a></li> }
+                    @if (!string.IsNullOrWhiteSpace(siteSettings.FacebookUrl)) { <li><a href="@siteSettings.FacebookUrl" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span class="fa fa-brands fa-facebook-f"></span></a></li> }
+                    @if (!string.IsNullOrWhiteSpace(siteSettings.TikTokUrl)) { <li><a href="@siteSettings.TikTokUrl" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span class="fa fa-brands fa-tiktok"></span></a></li> }
                 </ul>
             </div>
 
@@ -64,7 +72,7 @@
         <div class="border-top copyright">
             <div class="row pt-4">
                 <div class="col-lg-6">
-                    <p class="mb-2 text-center text-lg-start">Copyright &copy; @DateTime.Now.Year Attiika. All Rights Reserved.</p>
+                    <p class="mb-2 text-center text-lg-start">Copyright &copy; @DateTime.Now.Year @siteSettings.BrandName. All Rights Reserved.</p>
                 </div>
 
                 <div class="col-lg-6 text-center text-lg-end">

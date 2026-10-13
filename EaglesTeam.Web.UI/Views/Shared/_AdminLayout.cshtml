@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Attiika Admin</title>
+    <title>@ViewData["Title"] - Agha-Clothes.eg Admin</title>
     <link id="bootstrap-theme" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EaglesTeam.Web.UI.styles.css" asp-append-version="true" />
@@ -11,7 +11,9 @@
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
     <style>
-        /* Admin Specific Overrides */
+        /* Agha-Clothes.eg administration shell */
+        :root { --admin-ink: #15171a; --admin-muted: #8b929c; --admin-line: #e9eaec; --admin-panel: #ffffff; --admin-bg: #f5f6f8; }
+        body { background: var(--admin-bg); color: var(--admin-ink); font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
         #wrapper {
             display: flex;
             width: 100%;
@@ -22,42 +24,63 @@
         #sidebar-wrapper {
             min-height: 100vh;
             width: 250px;
-            background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
+            background: #ffffff;
+            border-right: 1px solid var(--admin-line);
             transition: margin 0.25s ease-out;
             flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
         }
 
         #page-content-wrapper {
             flex: 1;
             width: 100%;
             overflow-y: auto;
-            background-color: var(--bg-primary);
+            background: var(--admin-bg);
         }
 
         .sidebar-heading {
-            padding: 1.5rem 1.25rem;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--text-primary);
+            padding: 1.6rem 1.25rem 1.25rem;
+            font-size: 1.05rem;
+            font-weight: 750;
+            color: #16181c;
+            letter-spacing: -.02em;
         }
 
         .list-group-item {
             border: none;
-            background-color: transparent;
-            color: var(--text-secondary);
-            font-weight: 500;
+            background: transparent;
+            color: #505762;
+            font-weight: 550;
+            font-size: .91rem;
+            margin: 2px 10px;
+            border-radius: 8px !important;
+            padding: .72rem .85rem;
         }
 
         .list-group-item:hover {
-            background-color: var(--input-border); /* Slightly darker/lighter depending on theme */
-            color: var(--text-primary);
+            background: #f1f2f4;
+            color: #16181c;
         }
 
         .list-group-item.active {
-            background-color: var(--accent-color);
-            color: var(--bg-primary);
+            background: #17191d;
+            color: #fff;
+            box-shadow: 0 5px 14px rgba(0,0,0,.12);
         }
+        .list-group-item i { width: 20px; text-align: center; }
+        #sidebar-wrapper .list-group { display:flex; flex:1; flex-direction:column; }
+        .admin-wordmark { display:flex; align-items:center; gap:10px; }
+        .admin-mark { display:grid; place-items:center; width:32px; height:32px; background:#17191d; color:#fff; border-radius:9px; font-size:.8rem; font-weight:900; letter-spacing:-1px; }
+        .admin-subtitle { display:block; color:#7c8490; font-size:.68rem; font-weight:650; letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
+        .sidebar-section { color:#858c96; font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:1.25rem 1.25rem .45rem; }
+        .sidebar-bottom { margin-top:auto; padding:14px; border-top:1px solid var(--admin-line); }
+        .sidebar-bottom .btn { border-radius:8px; font-size:.83rem; }
+        .admin-topbar { height:68px; background:rgba(255,255,255,.94); border-bottom:1px solid var(--admin-line)!important; padding:0 28px!important; }
+        .admin-topbar .btn { padding:8px 10px; border-radius:8px; }
+        .admin-page { max-width:1600px; margin:0 auto; padding:30px 32px!important; }
+        .admin-user { color:#5d6470; font-size:.86rem; padding-left:12px; border-left:1px solid var(--admin-line); }
+        .card { border:1px solid var(--admin-line)!important; border-radius:12px!important; box-shadow:0 2px 8px rgba(20,26,35,.035)!important; }
         
         /* Mobile Toggle */
         @@media (max-width: 768px) {
@@ -74,16 +97,18 @@
     <div id="wrapper">
         <!-- Sidebar -->
         <div id="sidebar-wrapper">
-            <div class="sidebar-heading d-flex align-items-center gap-2">
-                Attiika Admin
+            <div class="sidebar-heading">
+                <div class="admin-wordmark"><span class="admin-mark">AC</span><span>Agha-Clothes.eg<small class="admin-subtitle">Store administration</small></span></div>
             </div>
             <div class="list-group list-group-flush">
+                <div class="sidebar-section">Overview</div>
                 <a asp-controller="Admin" asp-action="Index" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">
                     <i class="bi bi-speedometer2 me-2"></i> Dashboard
                 </a>
                 <a asp-controller="Admin" asp-action="ProductAnalysis" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ProductAnalysis" ? "active" : "")">
                     <i class="bi bi-graph-up-arrow me-2"></i> Product Analysis
                 </a>
+                <div class="sidebar-section">Store management</div>
                 <a asp-controller="Admin" asp-action="ManageOrders" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageOrders" ? "active" : "")">
                     <i class="bi bi-cart me-2"></i> Manage Orders
                 </a>
@@ -102,9 +127,12 @@
                 <a asp-controller="Admin" asp-action="ManageCoupons" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageCoupons" ? "active" : "")">
                     <i class="bi bi-ticket-perforated me-2"></i> Coupons
                 </a>
-                <div class="mt-auto border-top p-3">
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary w-100 btn-sm">
-                        <i class="bi bi-arrow-left"></i> Back to Site
+                <a asp-controller="Admin" asp-action="SiteSettings" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "SiteSettings" ? "active" : "")">
+                    <i class="bi bi-gear me-2"></i> Site Settings
+                </a>
+                <div class="sidebar-bottom">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-dark w-100 btn-sm">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> View storefront
                     </a>
                 </div>
             </div>
@@ -112,7 +140,7 @@
 
         <!-- Page Content -->
         <div id="page-content-wrapper">
-            <nav class="navbar navbar-expand-lg border-bottom px-4">
+            <nav class="navbar navbar-expand-lg admin-topbar">
                 <button class="btn btn-sm btn-outline-secondary" id="menu-toggle">
                      <i class="bi bi-list"></i>
                 </button>
@@ -124,11 +152,12 @@
                     <button class="btn btn-sm btn-outline-secondary border-0" onclick="toggleLanguage()" title="Toggle Language">
                         <i class="bi bi-translate"></i>
                     </button>
+                    <span class="admin-user d-none d-md-inline">@User.Identity?.Name</span>
                     <partial name="_LoginPartial" />
                 </div>
             </nav>
 
-            <div class="container-fluid px-4 py-4">
+            <div class="container-fluid admin-page">
                 @RenderBody()
             </div>
         </div>

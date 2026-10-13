@@ -1,5 +1,12 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IViewLocalizer Localizer
+@inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
+
+@{
+    var siteSettings = await SiteSettingsService.GetAsync();
+    var siteTitle = string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? siteSettings.BrandName : $"{ViewData["Title"]} - {siteSettings.BrandName}";
+    var siteDescription = string.IsNullOrWhiteSpace(siteSettings.Description) ? $"Shop {siteSettings.BrandName}." : siteSettings.Description;
+}
 
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -8,29 +15,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- Primary Meta Tags -->
-    <meta name="title" content="Attiika - Premium Furniture | أثاث خشبي فاخر">
-    <meta name="description" content="Attiika - Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep. أثاث خشبي فاخر للمنازل العصرية بجودة عالية وتصميم أنيق مع توصيل حتى باب المنزل.">
-    <meta name="keywords" content="Attiika, furniture, wood furniture, home furniture, wooden furniture, ecommerce, Attika, Atiika, أثاث, أثاث خشبي, أثاث منزلي, أثاث مودرن, متجر أثاث, أثاث فاخر, أثاث خشب طبيعي">
-    <meta name="author" content="Attiika">
-    <meta name="application-name" content="Attiika" />
+    <meta name="title" content="@siteTitle">
+    <meta name="description" content="@siteDescription">
+    <meta name="keywords" content="Agha Clothes, T-shirts, Egyptian clothing, fashion, apparel">
+    <meta name="author" content="@siteSettings.BrandName">
+    <meta name="application-name" content="@siteSettings.BrandName" />
     <meta name="theme-color" content="#ffffff">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://attiika.runasp.net@Context.Request.Path">
-    <meta property="og:title" content="@ViewData["Title"] | Attiika - Premium Furniture">
+    <meta property="og:title" content="@siteTitle">
     <meta property="og:description" content="Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep. أثاث خشبي فاخر للمنازل العصرية بجودة عالية.">
-    <meta property="og:image" content="https://attiika.runasp.net/assets/images/icon.png">
-    <meta property="og:site_name" content="Attiika">
+    <meta property="og:image" content="@(siteSettings.LogoUrl ?? "/assets/images/icon.png")">
+    <meta property="og:site_name" content="@siteSettings.BrandName">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="ar_EG">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://attiika.runasp.net@Context.Request.Path">
-    <meta property="twitter:title" content="@ViewData["Title"] | Attiika - Premium Furniture">
+    <meta property="twitter:title" content="@siteTitle">
     <meta property="twitter:description" content="Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep. أثاث خشبي فاخر للمنازل العصرية بجودة عالية.">
-    <meta property="twitter:image" content="https://attiika.runasp.net/assets/images/icon.png">
+    <meta property="twitter:image" content="@(siteSettings.LogoUrl ?? "/assets/images/icon.png")">
 
     <!-- Structured Data for WebSite & Organization (Rich Snippets) -->
     <script type="application/ld+json">
@@ -61,7 +68,7 @@
     </script>
     <meta name="google-site-verification" content="s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw" />
     
-    <title>@ViewData["Title"] - Attiika</title>
+    <title>@siteTitle</title>
     
     <!-- Google verification -->
     <meta name="google-site-verification" content="s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw" />
@@ -174,9 +181,11 @@
     </div>
 
     <!-- WhatsApp Float Button -->
-    <a href="https://wa.me/201115404705" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
-        <i class="bi bi-whatsapp"></i>
-    </a>
+    @if (!string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber))
+    {
+        var whatsappNumber = new string(siteSettings.WhatsAppNumber.Where(char.IsDigit).ToArray());
+        <a href="https://wa.me/@whatsappNumber" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+    }
 
     <!-- Global Scripts (loaded at bottom for performance) -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

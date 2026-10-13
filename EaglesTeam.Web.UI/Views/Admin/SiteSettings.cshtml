@@ -1,0 +1,54 @@
+@model EaglesTeam.Core.Entities.SiteSettings
+@{
+    ViewData["Title"] = "Site Settings";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Site settings</h1>
+        <p class="text-muted mb-0">Control your Agha-Clothes.eg branding, contact details, social links, and home hero.</p>
+    </div>
+    <a asp-controller="Home" asp-action="Index" target="_blank" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-1"></i>Preview site</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">@success<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<form asp-action="SiteSettings" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <h2 class="h5 mb-3"><i class="bi bi-shop me-2"></i>Brand identity</h2>
+                <div class="mb-3"><label asp-for="BrandName" class="form-label">Brand name</label><input asp-for="BrandName" class="form-control"/><span asp-validation-for="BrandName" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="Tagline" class="form-label">Tagline</label><input asp-for="Tagline" class="form-control" placeholder="Agha Clothes"/></div>
+                <div class="mb-3"><label asp-for="Description" class="form-label">About / SEO description</label><textarea asp-for="Description" class="form-control" rows="3"></textarea></div>
+                <div><label class="form-label">Logo</label><input name="logoFile" type="file" class="form-control" accept="image/*" />
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoUrl)) { <img src="@Model.LogoUrl" alt="Current logo" class="img-thumbnail mt-2" style="height:70px;max-width:220px;object-fit:contain;" /> }
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <h2 class="h5 mb-3"><i class="bi bi-telephone me-2"></i>Contact & social</h2>
+                <div class="mb-3"><label asp-for="WhatsAppNumber" class="form-label">WhatsApp number</label><input asp-for="WhatsAppNumber" class="form-control" placeholder="201234567890"/><div class="form-text">Country code and number only; this powers the floating WhatsApp button.</div></div>
+                <div class="row"><div class="col-md-6 mb-3"><label asp-for="PhoneNumber" class="form-label">Phone</label><input asp-for="PhoneNumber" class="form-control"/></div><div class="col-md-6 mb-3"><label asp-for="ContactEmail" class="form-label">Email</label><input asp-for="ContactEmail" class="form-control"/></div></div>
+                <div class="mb-3"><label asp-for="Address" class="form-label">Address</label><input asp-for="Address" class="form-control"/></div>
+                <div class="row"><div class="col-md-6 mb-3"><label asp-for="InstagramUrl" class="form-label">Instagram URL</label><input asp-for="InstagramUrl" class="form-control"/></div><div class="col-md-6 mb-3"><label asp-for="FacebookUrl" class="form-label">Facebook URL</label><input asp-for="FacebookUrl" class="form-control"/></div><div class="col-md-6"><label asp-for="TikTokUrl" class="form-label">TikTok URL</label><input asp-for="TikTokUrl" class="form-control"/></div><div class="col-md-6"><label asp-for="XUrl" class="form-label">X URL</label><input asp-for="XUrl" class="form-control"/></div></div>
+            </div></div>
+        </div>
+        <div class="col-12"><div class="card shadow-sm"><div class="card-body">
+            <h2 class="h5 mb-3"><i class="bi bi-stars me-2"></i>Home hero</h2>
+            <div class="row g-3"><div class="col-md-6"><label asp-for="HeroTitle" class="form-label">Hero title</label><input asp-for="HeroTitle" class="form-control"/></div><div class="col-md-6"><label asp-for="HeroSubtitle" class="form-label">Hero secondary title</label><input asp-for="HeroSubtitle" class="form-control"/></div><div class="col-12"><label asp-for="HeroDescription" class="form-label">Hero text</label><input asp-for="HeroDescription" class="form-control"/></div>
+            <div class="col-md-4"><label asp-for="HeroPrimaryColor" class="form-label">Primary color</label><input asp-for="HeroPrimaryColor" type="color" class="form-control form-control-color"/></div><div class="col-md-4"><label asp-for="HeroSecondaryColor" class="form-label">Secondary/text color</label><input asp-for="HeroSecondaryColor" type="color" class="form-control form-control-color"/></div><div class="col-md-4"><label asp-for="HeroOverlayColor" class="form-label">Image overlay color</label><input asp-for="HeroOverlayColor" type="color" class="form-control form-control-color"/></div>
+            <div class="col-md-4"><label asp-for="HeroOverlayOpacity" class="form-label">Overlay opacity</label><input asp-for="HeroOverlayOpacity" type="number" min="0" max="1" step="0.05" class="form-control"/></div><div class="col-md-8"><label class="form-label">Hero image</label><input name="heroImageFile" type="file" class="form-control" accept="image/*" /></div>
+            @if (!string.IsNullOrWhiteSpace(Model.HeroImageUrl)) { <div class="col-12"><img src="@Model.HeroImageUrl" alt="Current hero" class="img-fluid rounded border" style="max-height:220px;object-fit:cover;width:100%;" /></div> }</div>
+        </div></div></div>
+    </div>
+    <div class="mt-4 text-end"><button class="btn btn-primary px-4" type="submit"><i class="bi bi-check2-circle me-1"></i>Save site settings</button></div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

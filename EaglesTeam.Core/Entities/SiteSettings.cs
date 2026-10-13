@@ -1,0 +1,34 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace EaglesTeam.Core.Entities;
+
+/// <summary>Single, administrator-managed configuration record for the storefront.</summary>
+public class SiteSettings
+{
+    public int Id { get; set; }
+
+    [Required, StringLength(100)] public string BrandName { get; set; } = "Agha-Clothes.eg";
+    [StringLength(250)] public string? Tagline { get; set; } = "Agha Clothes";
+    [StringLength(500)] public string? Description { get; set; }
+    [StringLength(500)] public string? LogoUrl { get; set; }
+
+    [StringLength(500)] public string? HeroImageUrl { get; set; }
+    [StringLength(160)] public string? HeroTitle { get; set; } = "AGHA";
+    [StringLength(160)] public string? HeroSubtitle { get; set; } = "CLOTHES";
+    [StringLength(500)] public string? HeroDescription { get; set; } = "Discover our latest collection.";
+    [StringLength(80)] public string HeroPrimaryColor { get; set; } = "#111111";
+    [StringLength(80)] public string HeroSecondaryColor { get; set; } = "#ffffff";
+    [StringLength(80)] public string HeroOverlayColor { get; set; } = "#000000";
+    [Range(0, 1)] public decimal HeroOverlayOpacity { get; set; } = 0.45m;
+
+    [StringLength(40)] public string? WhatsAppNumber { get; set; }
+    [EmailAddress, StringLength(254)] public string? ContactEmail { get; set; }
+    [StringLength(100)] public string? PhoneNumber { get; set; }
+    [StringLength(250)] public string? Address { get; set; }
+    [Url, StringLength(500)] public string? InstagramUrl { get; set; }
+    [Url, StringLength(500)] public string? FacebookUrl { get; set; }
+    [Url, StringLength(500)] public string? TikTokUrl { get; set; }
+    [Url, StringLength(500)] public string? XUrl { get; set; }
+
+    public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+}

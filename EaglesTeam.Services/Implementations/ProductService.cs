@@ -87,7 +87,10 @@ namespace EaglesTeam.Services.Implementations
             dbProduct.BasePrice = product.BasePrice;
             dbProduct.CategoryId = product.CategoryId;
             dbProduct.DisplayOrder = product.DisplayOrder;
-            dbProduct.RequiresWoodColor = product.RequiresWoodColor;
+            dbProduct.TrackInventory = product.TrackInventory;
+            dbProduct.ContinueSellingWhenOutOfStock = product.ContinueSellingWhenOutOfStock;
+            dbProduct.Sku = product.Sku;
+            dbProduct.IsActive = product.IsActive;
             dbProduct.DiscountPercentage = product.DiscountPercentage;
             dbProduct.DiscountExpiryDate = product.DiscountExpiryDate;
 
@@ -120,6 +123,10 @@ namespace EaglesTeam.Services.Implementations
                     {
                         existing.SizeName = submitted.SizeName!.Trim();
                         existing.Price = submitted.Price;
+                        existing.Sku = submitted.Sku;
+                        existing.Stock = submitted.Stock;
+                        existing.TrackInventory = submitted.TrackInventory;
+                        existing.ContinueSellingWhenOutOfStock = submitted.ContinueSellingWhenOutOfStock;
                         existing.LastUpdatedOn = DateTime.UtcNow;
                     }
                 }
@@ -130,6 +137,10 @@ namespace EaglesTeam.Services.Implementations
                         ProductId = dbProduct.Id,
                         SizeName = submitted.SizeName!.Trim(),
                         Price = submitted.Price,
+                        Sku = submitted.Sku,
+                        Stock = submitted.Stock,
+                        TrackInventory = submitted.TrackInventory,
+                        ContinueSellingWhenOutOfStock = submitted.ContinueSellingWhenOutOfStock,
                         CreatedOn = DateTime.UtcNow
                     });
                 }

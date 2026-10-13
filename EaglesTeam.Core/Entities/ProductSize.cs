@@ -11,6 +11,11 @@ namespace EaglesTeam.Core.Entities
         [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
 
+        [StringLength(100)] public string? Sku { get; set; }
+        public int Stock { get; set; }
+        public bool TrackInventory { get; set; } = false;
+        public bool ContinueSellingWhenOutOfStock { get; set; } = true;
+
         public int ProductId { get; set; }
         [ForeignKey("ProductId")]
         public virtual Product? Product { get; set; }

@@ -23,7 +23,7 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHubContext<OrderHub> _hubContext;
         private readonly IVisitorService _visitorService;
-        private readonly IWoodColorService _woodColorService;
+        private readonly ISiteSettingsService _siteSettingsService;
 
         public AdminController(
             ICategoryService categoryService, 
@@ -34,7 +34,7 @@ namespace EaglesTeam.Web.UI.Controllers
             UserManager<ApplicationUser> userManager,
             IHubContext<OrderHub> hubContext,
             IVisitorService visitorService,
-            IWoodColorService woodColorService)
+            ISiteSettingsService siteSettingsService)
         {
             _categoryService = categoryService;
             _productService = productService;
@@ -44,7 +44,7 @@ namespace EaglesTeam.Web.UI.Controllers
             _userManager = userManager;
             _hubContext = hubContext;
             _visitorService = visitorService;
-            _woodColorService = woodColorService;
+            _siteSettingsService = siteSettingsService;
         }
 
         public async Task<IActionResult> Index()
@@ -257,7 +257,6 @@ namespace EaglesTeam.Web.UI.Controllers
         public async Task<IActionResult> CreateProduct()
         {
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
-            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View();
         }
 
@@ -311,7 +310,6 @@ namespace EaglesTeam.Web.UI.Controllers
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
-            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View(product);
         }
 
@@ -452,6 +450,49 @@ namespace EaglesTeam.Web.UI.Controllers
             var users = _userManager.Users.ToList();
             return View(users);
         }
+
+        // --- Storefront settings ---
+        [HttpGet]
+        public async Task<IActionResult> SiteSettings()
+        {
+            return View(await _siteSettingsService.GetAsync());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SiteSettings(SiteSettings model, IFormFile? logoFile, IFormFile? heroImageFile)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var settings = await _siteSettingsService.GetAsync();
+            settings.BrandName = model.BrandName;
+            settings.Tagline = model.Tagline;
+            settings.Description = model.Description;
+            settings.HeroTitle = model.HeroTitle;
+            settings.HeroSubtitle = model.HeroSubtitle;
+            settings.HeroDescription = model.HeroDescription;
+            settings.HeroPrimaryColor = model.HeroPrimaryColor;
+            settings.HeroSecondaryColor = model.HeroSecondaryColor;
+            settings.HeroOverlayColor = model.HeroOverlayColor;
+            settings.HeroOverlayOpacity = model.HeroOverlayOpacity;
+            settings.WhatsAppNumber = model.WhatsAppNumber;
+            settings.ContactEmail = model.ContactEmail;
+            settings.PhoneNumber = model.PhoneNumber;
+            settings.Address = model.Address;
+            settings.InstagramUrl = model.InstagramUrl;
+            settings.FacebookUrl = model.FacebookUrl;
+            settings.TikTokUrl = model.TikTokUrl;
+            settings.XUrl = model.XUrl;
+
+            if (logoFile?.Length > 0)
+                settings.LogoUrl = await _imageStorageService.UpdateImageAsync(logoFile, settings.LogoUrl, "uploads/site-settings");
+            if (heroImageFile?.Length > 0)
+                settings.HeroImageUrl = await _imageStorageService.UpdateImageAsync(heroImageFile, settings.HeroImageUrl, "uploads/site-settings");
+
+            await _siteSettingsService.SaveAsync(settings);
+            TempData["Success"] = "Site settings saved successfully.";
+            return RedirectToAction(nameof(SiteSettings));
+        }
         
         [HttpPost]
         public async Task<IActionResult> DeleteUser(string id)
@@ -520,7 +561,6 @@ namespace EaglesTeam.Web.UI.Controllers
             var product = await _productService.GetProductByIdAsync(id);
             if (product == null) return NotFound();
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
-            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View(product);
         }
 
@@ -575,7 +615,6 @@ namespace EaglesTeam.Web.UI.Controllers
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
-            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             return View(product);
         }
         [HttpPost]

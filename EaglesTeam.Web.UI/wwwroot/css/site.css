@@ -824,3 +824,39 @@ html[dir="rtl"] .ms-auto {
 [data-theme="dark"] .wood-color-option .small {
     color: var(--text-primary) !important;
 }
+/* Dynamic Agha storefront settings */
+.agha-hero.hero-home { background: var(--hero-primary) !important; }
+.agha-hero.hero-home .hero-overlay { background: var(--hero-overlay); opacity: var(--hero-overlay-opacity); }
+.agha-hero.hero-home .hero-brand,
+.agha-hero.hero-home .hero-tag,
+.agha-hero.hero-home .hero-desc { color: var(--hero-secondary) !important; }
+.agha-hero.hero-home .hero-brand { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(4rem, 13vw, 10rem); letter-spacing: .08em; }
+.agha-hero.hero-home .hero-tag { font-size: clamp(1rem, 2vw, 1.35rem); letter-spacing: .7em; }
+.agha-hero.hero-home .btn-hero-outline { border-color: var(--hero-secondary); color: var(--hero-secondary); }
+.agha-hero.hero-home .btn-hero-outline:hover { background: var(--hero-secondary); color: var(--hero-primary); }
+.site-nav-logo { display: block; max-height: 38px; max-width: 170px; object-fit: contain; }
+
+/* Agha-Clothes.eg: consistent dark actions — green is reserved for non-button status indicators. */
+.btn,
+.btn-primary,
+.btn-success,
+.btn-outline-success,
+.btn-outline-primary,
+.btn-outline-secondary {
+    background-color: #171717 !important;
+    border-color: #171717 !important;
+    color: #ffffff !important;
+}
+
+.btn:hover,
+.btn:focus,
+.btn-primary:hover,
+.btn-success:hover,
+.btn-outline-success:hover,
+.btn-outline-primary:hover,
+.btn-outline-secondary:hover {
+    background-color: #000000 !important;
+    border-color: #000000 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 .2rem rgba(0, 0, 0, .15) !important;
+}

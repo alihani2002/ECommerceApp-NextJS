@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using EaglesTeam.Core.Entities;
 using EaglesTeam.Core.Interfaces;
-using System.Reflection;
 
 namespace EaglesTeam.Infrastructure.Data
 {
@@ -23,12 +22,11 @@ namespace EaglesTeam.Infrastructure.Data
         public DbSet<Coupon> Coupons { get; set; }
         public DbSet<WoodColor> WoodColors { get; set; }
         public DbSet<Visitor> Visitors { get; set; }
+        public DbSet<SiteSettings> SiteSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-
             // Global Query Filter for Soft Delete
             modelBuilder.Entity<Category>().HasQueryFilter(e => !e.IsDeleted);
             modelBuilder.Entity<Product>().HasQueryFilter(e => !e.IsDeleted);

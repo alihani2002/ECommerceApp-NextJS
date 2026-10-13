@@ -19,6 +19,11 @@ namespace EaglesTeam.Core.Entities
         public virtual ICollection<ProductSize> Sizes { get; set; } = new List<ProductSize>();
 
         public int Stock { get; set; }
+        /// <summary>When false, this item is always available (unlimited stock).</summary>
+        public bool TrackInventory { get; set; } = false;
+        public bool ContinueSellingWhenOutOfStock { get; set; } = true;
+        [StringLength(100)] public string? Sku { get; set; }
+        public bool IsActive { get; set; } = true;
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal ShippingPrice { get; set; }
@@ -33,7 +38,6 @@ namespace EaglesTeam.Core.Entities
 
         public DateTime? DiscountExpiryDate { get; set; }
 
-        public bool RequiresWoodColor { get; set; } = true;
         public int DisplayOrder { get; set; } = 0;
     }
 }

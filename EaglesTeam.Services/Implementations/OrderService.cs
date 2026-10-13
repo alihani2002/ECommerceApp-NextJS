@@ -76,7 +76,7 @@ namespace EaglesTeam.Services.Implementations
                 decimal price = item.ProductSize != null ? item.ProductSize.Price : item.Product.BasePrice ?? 0;
                 var discPct = item.Product.DiscountPercentage;
                 var discExpiry = item.Product.DiscountExpiryDate;
-                if (discPct.HasValue && discPct > 0 && discExpiry.HasValue && discExpiry > DateTime.UtcNow)
+                if (discPct.HasValue && discPct > 0 && (!discExpiry.HasValue || discExpiry > DateTime.UtcNow))
                 {
                     price = price * (1m - discPct.Value / 100m);
                 }
@@ -164,7 +164,7 @@ namespace EaglesTeam.Services.Implementations
                 var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
                 var itemDiscPct = item.Product.DiscountPercentage;
                 var itemDiscExpiry = item.Product.DiscountExpiryDate;
-                if (itemDiscPct.HasValue && itemDiscPct > 0 && itemDiscExpiry.HasValue && itemDiscExpiry > DateTime.UtcNow)
+                if (itemDiscPct.HasValue && itemDiscPct > 0 && (!itemDiscExpiry.HasValue || itemDiscExpiry > DateTime.UtcNow))
                 {
                     price = price * (1m - itemDiscPct.Value / 100m);
                 }
@@ -342,7 +342,7 @@ namespace EaglesTeam.Services.Implementations
             decimal price = size?.Price ?? product.BasePrice ?? 0;
             var discPct = product.DiscountPercentage;
             var discExpiry = product.DiscountExpiryDate;
-            if (discPct.HasValue && discPct > 0 && discExpiry.HasValue && discExpiry > DateTime.UtcNow)
+            if (discPct.HasValue && discPct > 0 && (!discExpiry.HasValue || discExpiry > DateTime.UtcNow))
             {
                 price = price * (1m - discPct.Value / 100m);
             }
