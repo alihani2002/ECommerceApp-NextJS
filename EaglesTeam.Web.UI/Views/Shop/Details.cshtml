@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = Model.Name;
     var images = Model.Images?.OrderBy(i => i.DisplayOrder).ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
-    var productPrice = Model.BasePrice ?? Model.Sizes?.FirstOrDefault()?.Price ?? 0;
+    var productPrice = (Model.Sizes != null && Model.Sizes.Any()) ? Model.Sizes.First().Price : (Model.BasePrice ?? 0);
     var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : productPrice;
     var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : productPrice;
 var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{minPrice:0} L.E - {maxPrice:0} L.E") : $"{productPrice:0} L.E";
@@ -291,10 +291,12 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                 <div class="size-options">
                     @if (Model.Sizes != null && Model.Sizes.Any())
                     {
+                        var firstSize = Model.Sizes.First();
                         @foreach (var size in Model.Sizes)
                         {
+                            var isChecked = size == firstSize && Model.Stock > 0;
                             <div class="size-option @(Model.Stock <= 0 ? "out-of-stock" : "")">
-                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" @(Model.Stock <= 0 ? "disabled" : "")>
+                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" @(isChecked ? "checked" : "") @(Model.Stock <= 0 ? "disabled" : "")>
                                 <label class="size-label" for="size-@size.Id">@size.SizeName</label>
                             </div>
                         }

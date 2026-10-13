@@ -290,15 +290,16 @@
                 if(sizes && sizes.length > 0) {
                      sizes.forEach(function(size, index) {
                          var checked = index === 0 ? 'checked' : '';
-                         // Important: name="productSizeId" to match Controller action parameter
-                         // Since we want L.E, we can just manually format
-                         var priceStr = parseFloat(size.Price).toFixed(2) + " L.E";
+                         var sPrice = size.Price !== undefined ? size.Price : size.price;
+                         var sName = size.SizeName !== undefined ? size.SizeName : size.sizeName;
+                         var sId = size.Id !== undefined ? size.Id : size.id;
+                         var priceStr = parseFloat(sPrice || 0).toFixed(2) + " L.E";
 
                          var radioHtml = `
                             <div class="form-check me-3">
-                                <input class="form-check-input" type="radio" name="productSizeId" id="sizeRadio_${size.Id}" value="${size.Id}" ${checked}>
-                                <label class="form-check-label" for="sizeRadio_${size.Id}">
-                                    ${size.SizeName} - ${priceStr}
+                                <input class="form-check-input" type="radio" name="productSizeId" id="sizeRadio_${sId}" value="${sId}" ${checked}>
+                                <label class="form-check-label" for="sizeRadio_${sId}">
+                                    ${sName} - ${priceStr}
                                 </label>
                             </div>
                          `;

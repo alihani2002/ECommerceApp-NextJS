@@ -69,8 +69,9 @@
                 <label class="form-label">
                     <i class="bi bi-images text-info me-1"></i> Product Images
                 </label>
-                <input type="file" name="images" class="form-control" multiple accept="image/*" />
-                <div class="form-text">Upload multiple images (JPG, PNG, WEBP). First image used as main thumbnail. Recommended: 600x600px.</div>
+                <input type="file" id="new-images-input" name="images" class="form-control" multiple accept="image/*" />
+                <div class="form-text">Upload multiple images (JPG, PNG, WEBP). Drag the previews to reorder; the first one is the main thumbnail.</div>
+                <div class="img-grid mt-2" id="new-images-grid"></div>
             </div>
 
             <hr />
@@ -105,7 +106,25 @@
                 <div class="form-text">Add different sizes/variants with individual prices. Leave empty to use Base Price for fixed-size products. Dynamic add/remove with JS.</div>
             </div>
             <div id="sizes-container">
-                <!-- Empty initially - sizes optional -->
+                @if (Model?.Sizes != null && Model.Sizes.Any())
+                {
+                    var sizeList = Model.Sizes.ToList();
+                    for (int i = 0; i < sizeList.Count; i++)
+                    {
+                        var size = sizeList[i];
+                        <div class="row mb-2 size-row">
+                            <div class="col-md-5">
+                                <input type="text" name="Sizes[@i].SizeName" value="@size.SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
+                            </div>
+                            <div class="col-md-5">
+                                <input type="number" name="Sizes[@i].Price" value="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control" placeholder="Price" step="0.01" min="0" required />
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-danger remove-size">X</button>
+                            </div>
+                        </div>
+                    }
+                }
             </div>
             <button type="button" class="btn btn-outline-primary mb-3" id="add-size">Add Size</button>
 
@@ -118,18 +137,23 @@
 </div>
 
 @section Scripts {
+    <partial name="_ImageSortAssets" />
+    <script src="~/js/admin-image-sort.js" asp-append-version="true"></script>
     <script>
-        let sizeIndex = 0;
+        initNewImageSort('new-images-input', 'new-images-grid');
+    </script>
+    <script>
+        let sizeIndex = document.querySelectorAll('.size-row').length;
         document.getElementById('add-size').addEventListener('click', function() {
             const container = document.getElementById('sizes-container');
             const newRow = document.createElement('div');
             newRow.className = 'row mb-2 size-row';
             newRow.innerHTML = `
                 <div class="col-md-5">
-                    <input type="text" name="Sizes[${sizeIndex}].SizeName" class="form-control" placeholder="Size (e.g. 100x120)" />
+                    <input type="text" name="Sizes[${sizeIndex}].SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
                 </div>
                 <div class="col-md-5">
-                    <input type="number" name="Sizes[${sizeIndex}].Price" class="form-control" placeholder="Price" step="0.01" />
+                    <input type="number" name="Sizes[${sizeIndex}].Price" class="form-control" placeholder="Price" step="0.01" min="0" required />
                 </div>
                 <div class="col-md-2">
                     <button type="button" class="btn btn-danger remove-size">X</button>
@@ -142,9 +166,6 @@
         document.getElementById('sizes-container').addEventListener('click', function(e) {
             if (e.target.classList.contains('remove-size')) {
                 e.target.closest('.size-row').remove();
-                // Optional: Re-index inputs to avoid gaps if server binder is strict (default binder handles gaps fine mostly, but lists can be tricky)
-                // For simplicity, MVC Standard model binder can handle non-sequential indices if we use a different binding strategy, 
-                // but usually sticking to sequential is safer. To be safe, we could re-index.
                 reIndexSizes();
             }
         });
@@ -152,8 +173,10 @@
         function reIndexSizes() {
             const rows = document.querySelectorAll('.size-row');
             rows.forEach((row, index) => {
-                row.querySelector('input[name*=".SizeName"]').name = `Sizes[${index}].SizeName`;
-                row.querySelector('input[name*=".Price"]').name = `Sizes[${index}].Price`;
+                const nameInput = row.querySelector('input[name*=".SizeName"]');
+                const priceInput = row.querySelector('input[name*=".Price"]');
+                if (nameInput) nameInput.name = `Sizes[${index}].SizeName`;
+                if (priceInput) priceInput.name = `Sizes[${index}].Price`;
             });
             sizeIndex = rows.length;
         }

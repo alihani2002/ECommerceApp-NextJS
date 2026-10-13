@@ -268,16 +268,46 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 product.BasePrice = basePrice;
             }
+
+            // Filter out empty size rows
+            if (product.Sizes != null)
+            {
+                product.Sizes = product.Sizes
+                    .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
+                    .ToList();
+            }
             
             ModelState.Remove("Category");
             ModelState.Remove("Images");
-            ModelState.Remove("Sizes");
             ModelState.Remove("BasePrice");
+
+            var sizeKeys = ModelState.Keys.Where(k => k.StartsWith("Sizes")).ToList();
+            foreach (var key in sizeKeys)
+            {
+                ModelState.Remove(key);
+            }
+
+            if (product.Sizes != null)
+            {
+                for (int i = 0; i < product.Sizes.Count; i++)
+                {
+                    var size = product.Sizes.ElementAt(i);
+                    if (string.IsNullOrWhiteSpace(size.SizeName))
+                    {
+                        ModelState.AddModelError($"Sizes[{i}].SizeName", "Size name is required.");
+                    }
+                    if (size.Price < 0)
+                    {
+                        ModelState.AddModelError($"Sizes[{i}].Price", "Price must be greater than or equal to 0.");
+                    }
+                }
+            }
             
             if (ModelState.IsValid)
             {
                 var colorImages = ExtractColorImagesFromForm();
                 await _productService.CreateProductAsync(product, images, colorImages);
+                TempData["Success"] = $"Product '{product.Name}' created successfully!";
                 return RedirectToAction(nameof(ManageProducts));
             }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
@@ -501,9 +531,40 @@ namespace EaglesTeam.Web.UI.Controllers
             product.DiscountPercentage = discountPercentage;
             product.DiscountExpiryDate = discountExpiryDate;
 
-            // Remove validation on Category navigation property and Images
+            // Filter out empty size rows
+            if (product.Sizes != null)
+            {
+                product.Sizes = product.Sizes
+                    .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
+                    .ToList();
+            }
+
+            // Remove validation on Category navigation property, Images, and Sizes prefix
             ModelState.Remove("Category");
             ModelState.Remove("Images");
+            ModelState.Remove("BasePrice");
+
+            var sizeKeys = ModelState.Keys.Where(k => k.StartsWith("Sizes")).ToList();
+            foreach (var key in sizeKeys)
+            {
+                ModelState.Remove(key);
+            }
+
+            if (product.Sizes != null)
+            {
+                for (int i = 0; i < product.Sizes.Count; i++)
+                {
+                    var size = product.Sizes.ElementAt(i);
+                    if (string.IsNullOrWhiteSpace(size.SizeName))
+                    {
+                        ModelState.AddModelError($"Sizes[{i}].SizeName", "Size name is required.");
+                    }
+                    if (size.Price < 0)
+                    {
+                        ModelState.AddModelError($"Sizes[{i}].Price", "Price must be greater than or equal to 0.");
+                    }
+                }
+            }
 
             if (ModelState.IsValid)
             {

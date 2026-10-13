@@ -46,7 +46,7 @@
                             <td class="align-middle fw-bold">@item.Name</td> 
                             <td class="align-middle">
                                 @{
-                                    var baseOrMin = item.BasePrice ?? (item.Sizes?.Any() == true ? item.Sizes.Min(s => s.Price) : 0);
+                                    var baseOrMin = item.Sizes?.Any() == true ? item.Sizes.Min(s => s.Price) : (item.BasePrice ?? 0);
                                     var discountPct = item.DiscountPercentage;
                                     var hasPromo = discountPct.HasValue && discountPct.Value > 0 && item.DiscountExpiryDate > DateTime.UtcNow;
                                     var displayPrice = baseOrMin;

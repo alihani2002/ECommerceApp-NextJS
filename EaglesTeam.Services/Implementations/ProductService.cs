@@ -22,12 +22,13 @@ namespace EaglesTeam.Services.Implementations
         {
             if (images != null && images.Count > 0)
             {
+                var order = 0;
                 foreach (var file in images)
                 {
                     var url = await _imageStorageService.UploadImageAsync(file);
                     if (!string.IsNullOrEmpty(url))
                     {
-                        product.Images.Add(new ProductImage { ImageUrl = url });
+                        product.Images.Add(new ProductImage { ImageUrl = url, DisplayOrder = order++ });
                     }
                 }
             }
@@ -53,13 +54,30 @@ namespace EaglesTeam.Services.Implementations
                 }
             }
 
+            // Clean up sizes
+            if (product.Sizes != null)
+            {
+                product.Sizes = product.Sizes
+                    .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
+                    .Select(s => { s.SizeName = s.SizeName!.Trim(); return s; })
+                    .ToList();
+
+                if (!product.BasePrice.HasValue && product.Sizes.Any())
+                {
+                    product.BasePrice = product.Sizes.First().Price;
+                }
+            }
+
             _context.Products.Add(product);
             await _context.SaveChangesAsync();
         }
 
         public async Task UpdateProductAsync(Product product, Microsoft.AspNetCore.Http.IFormFileCollection? images, List<int>? deletedImageIds = null, Dictionary<int, int>? imageOrders = null, IDictionary<int, Microsoft.AspNetCore.Http.IFormFile>? colorImages = null)
         {
-            var dbProduct = await _context.Products.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == product.Id);
+            var dbProduct = await _context.Products
+                .Include(p => p.Images)
+                .Include(p => p.Sizes)
+                .FirstOrDefaultAsync(p => p.Id == product.Id);
             if (dbProduct == null) return;
 
             dbProduct.Name = product.Name;
@@ -72,6 +90,56 @@ namespace EaglesTeam.Services.Implementations
             dbProduct.RequiresWoodColor = product.RequiresWoodColor;
             dbProduct.DiscountPercentage = product.DiscountPercentage;
             dbProduct.DiscountExpiryDate = product.DiscountExpiryDate;
+
+            // Handle Product Sizes (Add new, Update existing, Delete removed)
+            var submittedSizes = (product.Sizes ?? new List<ProductSize>())
+                .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
+                .ToList();
+
+            var submittedIds = submittedSizes.Where(s => s.Id > 0).Select(s => s.Id).ToHashSet();
+
+            // 1. Remove deleted sizes
+            var sizesToRemove = dbProduct.Sizes.Where(s => !submittedIds.Contains(s.Id)).ToList();
+            foreach (var sizeToRemove in sizesToRemove)
+            {
+                var relatedCartItems = await _context.CartItems.Where(c => c.ProductSizeId == sizeToRemove.Id).ToListAsync();
+                foreach (var cartItem in relatedCartItems)
+                {
+                    cartItem.ProductSizeId = null;
+                }
+                _context.ProductSizes.Remove(sizeToRemove);
+            }
+
+            // 2. Update existing and insert new sizes
+            foreach (var submitted in submittedSizes)
+            {
+                if (submitted.Id > 0)
+                {
+                    var existing = dbProduct.Sizes.FirstOrDefault(s => s.Id == submitted.Id);
+                    if (existing != null)
+                    {
+                        existing.SizeName = submitted.SizeName!.Trim();
+                        existing.Price = submitted.Price;
+                        existing.LastUpdatedOn = DateTime.UtcNow;
+                    }
+                }
+                else
+                {
+                    dbProduct.Sizes.Add(new ProductSize
+                    {
+                        ProductId = dbProduct.Id,
+                        SizeName = submitted.SizeName!.Trim(),
+                        Price = submitted.Price,
+                        CreatedOn = DateTime.UtcNow
+                    });
+                }
+            }
+
+            // Fallback BasePrice to first size if BasePrice not set and sizes exist
+            if (!dbProduct.BasePrice.HasValue && dbProduct.Sizes.Any())
+            {
+                dbProduct.BasePrice = dbProduct.Sizes.First().Price;
+            }
 
             // Handle Image Deletion
             if (deletedImageIds != null && deletedImageIds.Any())
@@ -98,12 +166,13 @@ namespace EaglesTeam.Services.Implementations
             // Handle New General Images
             if (images != null && images.Count > 0)
             {
+                var nextOrder = dbProduct.Images.Any() ? dbProduct.Images.Max(i => i.DisplayOrder) + 1 : 0;
                 foreach (var file in images)
                 {
                     var url = await _imageStorageService.UploadImageAsync(file);
                     if (!string.IsNullOrEmpty(url))
                     {
-                        dbProduct.Images.Add(new ProductImage { ImageUrl = url, DisplayOrder = 0 });
+                        dbProduct.Images.Add(new ProductImage { ImageUrl = url, DisplayOrder = nextOrder++ });
                     }
                 }
             }

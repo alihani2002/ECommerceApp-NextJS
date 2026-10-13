@@ -77,38 +77,41 @@
 
             <hr />
             <h4>Images</h4>
-            <div class="mb-3 row">
-                @if (Model.Images != null && Model.Images.Any())
-                {
-                    foreach (var img in Model.Images)
+            @{
+                var generalImages = (Model.Images ?? new List<EaglesTeam.Core.Entities.ProductImage>())
+                    .Where(i => i.WoodColorId == null)
+                    .OrderBy(i => i.DisplayOrder).ThenBy(i => i.Id).ToList();
+            }
+            <p class="img-hint mb-2"><i class="bi bi-arrows-move"></i> Drag images to reorder (or use the arrows). The first image is the main thumbnail.</p>
+            @if (generalImages.Any())
+            {
+                <div class="img-grid mb-3" id="existing-images">
+                    @foreach (var img in generalImages)
                     {
-                        <div class="col-md-3 mb-3 text-center">
-                            <div class="position-relative border rounded p-2">
-                                <img src="@img.ImageUrl" class="img-thumbnail mb-2" style="height: 120px; width: 100%; object-fit: cover;" />
-                                
-                                <div class="mb-2">
-                                    <label class="form-label small mb-0 fw-bold">Sort Order</label>
-                                    <input type="number" name="imageOrders[@img.Id]" value="@img.DisplayOrder" class="form-control form-control-sm text-center mx-auto" style="max-width: 80px;" min="0" required />
+                        <div class="img-item" draggable="true">
+                            <span class="img-order-badge badge bg-dark"></span>
+                            <img src="@img.ImageUrl" alt="" />
+                            <input type="hidden" class="img-order-input" name="imageOrders[@img.Id]" value="@img.DisplayOrder" />
+                            <div class="img-actions">
+                                <button type="button" class="btn btn-light btn-sm" data-move="left" title="Move left"><i class="bi bi-chevron-left"></i></button>
+                                <div class="form-check">
+                                    <input class="form-check-input img-remove" type="checkbox" name="deletedImageIds" value="@img.Id" id="img-@img.Id" />
+                                    <label class="form-check-label text-danger small" for="img-@img.Id">Remove</label>
                                 </div>
-                                
-                                <div class="form-check d-flex justify-content-center align-items-center gap-1">
-                                    <input class="form-check-input" type="checkbox" name="deletedImageIds" value="@img.Id" id="img-@img.Id">
-                                    <label class="form-check-label text-danger small fw-bold" for="img-@img.Id">
-                                        Remove
-                                    </label>
-                                </div>
+                                <button type="button" class="btn btn-light btn-sm" data-move="right" title="Move right"><i class="bi bi-chevron-right"></i></button>
                             </div>
                         </div>
                     }
-                }
-                else
-                {
-                    <p class="text-muted">No images uploaded.</p>
-                }
-            </div>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">No images uploaded.</p>
+            }
             <div class="mb-3">
                 <label class="form-label">Add New Images</label>
-                <input type="file" name="images" class="form-control" multiple accept="image/*" />
+                <input type="file" id="new-images-input" name="images" class="form-control" multiple accept="image/*" />
+                <div class="img-grid mt-2" id="new-images-grid"></div>
             </div>
 
             <hr />
@@ -161,33 +164,23 @@
                     {
                         var size = Model.Sizes.ElementAt(i);
                         <div class="row mb-2 size-row">
-                            <input type="hidden" name="Sizes[@i].Id" value="@size.Id" /> <!-- Bind ID for update -->
+                            <input type="hidden" name="Sizes[@i].Id" value="@size.Id" />
                             <input type="hidden" name="Sizes[@i].ProductId" value="@Model.Id" />
                             <div class="col-md-5">
-                                <input type="text" name="Sizes[@i].SizeName" value="@size.SizeName" class="form-control" placeholder="Size (e.g. 100x120)" />
+                                <input type="text" name="Sizes[@i].SizeName" value="@size.SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
                             </div>
                             <div class="col-md-5">
-                                <input type="number" name="Sizes[@i].Price" value="@size.Price" class="form-control" placeholder="Price" step="0.01" />
+                                <input type="number" name="Sizes[@i].Price" value="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control" placeholder="Price" step="0.01" min="0" required />
                             </div>
                             <div class="col-md-2">
-                                <!-- Deletion of existing sizes not implemented in this simple update. 
-                                     Usually requires marking as deleted or separate AJAX call. -->
+                                <button type="button" class="btn btn-danger remove-size">X</button>
                             </div>
                         </div>
                     }
                 }
-                else 
-                {
-                    <!-- No default row - sizes optional -->
-                }
             </div>
             
-             <!-- Adding new sizes in Update requires careful index handling if we mix with existing.
-                  Usually simpler to just append. Model binder might get confused if indices overlap.
-                  Ideally, we use a separate list for "NewSizes" or ensuring indices continue.
-                  Let's use a JS script that counts existing rows. -->
-            
-            <button type="button" class="btn btn-secondary mb-3" id="add-size">Add Another Size</button>
+            <button type="button" class="btn btn-outline-primary mb-3" id="add-size">Add Another Size</button>
 
             <div class="mt-4">
                 <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -198,8 +191,13 @@
 </div>
 
 @section Scripts {
+    <partial name="_ImageSortAssets" />
+    <script src="~/js/admin-image-sort.js" asp-append-version="true"></script>
     <script>
-        // Count existing rows to start index correctly
+        initExistingImageSort('existing-images');
+        initNewImageSort('new-images-input', 'new-images-grid');
+    </script>
+    <script>
         let sizeIndex = document.querySelectorAll('.size-row').length;
         
         document.getElementById('add-size').addEventListener('click', function() {
@@ -207,11 +205,13 @@
             const newRow = document.createElement('div');
             newRow.className = 'row mb-2 size-row';
             newRow.innerHTML = `
+                <input type="hidden" name="Sizes[${sizeIndex}].Id" value="0" />
+                <input type="hidden" name="Sizes[${sizeIndex}].ProductId" value="@Model.Id" />
                 <div class="col-md-5">
-                    <input type="text" name="Sizes[${sizeIndex}].SizeName" class="form-control" placeholder="Size (e.g. 100x120)" />
+                    <input type="text" name="Sizes[${sizeIndex}].SizeName" class="form-control" placeholder="Size (e.g. 100x120)" required />
                 </div>
                 <div class="col-md-5">
-                    <input type="number" name="Sizes[${sizeIndex}].Price" class="form-control" placeholder="Price" step="0.01" />
+                    <input type="number" name="Sizes[${sizeIndex}].Price" class="form-control" placeholder="Price" step="0.01" min="0" required />
                 </div>
                 <div class="col-md-2">
                     <button type="button" class="btn btn-danger remove-size">X</button>
@@ -231,7 +231,6 @@
         function reIndexSizes() {
             const rows = document.querySelectorAll('.size-row');
             rows.forEach((row, index) => {
-                // Only re-index inputs that correspond to Sizes collection
                 const nameInput = row.querySelector('input[name*=".SizeName"]');
                 const priceInput = row.querySelector('input[name*=".Price"]');
                 const idInput = row.querySelector('input[name*=".Id"]');
