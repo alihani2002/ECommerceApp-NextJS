@@ -5,19 +5,15 @@
 
 <!-- Start Hero Section -->
 <div class="hero hero-home">
-    <picture class="hero-picture-bg">
-        <source media="(min-width: 768px)" srcset="@Url.Content("~/assets/images/banner.jpeg")">
-        <img src="~/assets/images/home.jpeg" alt="Home Hero" class="hero-img-bg" fetchpriority="high" />
-    </picture>
-    <div class="hero-overlay"></div>
-
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@900&display=swap">
     <div class="container">
         <div class="row justify-content-center align-items-center">
             <div class="col-lg-10">
                 <div class="intro-excerpt">
-                    <h2 class="animate-fade-in-up">NEW ARRIVALS</h2>
-                    <p class="hero-desc animate-fade-in-up-delay-1">Elevate your space with our latest curated collection.</p>
-                    <div class="animate-fade-in-up-delay-2">
+                    <h2 class="hero-brand" aria-label="ATTIKA"><span aria-hidden="true">A</span><span aria-hidden="true">T</span><span aria-hidden="true">T</span><span aria-hidden="true">I</span><span aria-hidden="true">K</span><span aria-hidden="true">A</span></h2>
+                    <p class="hero-tag animate-fade-in-up-delay-1">NEW ARRIVALS</p>
+                    <p class="hero-desc animate-fade-in-up-delay-2">Elevate your space with our latest curated collection.</p>
+                    <div class="animate-fade-in-up-delay-3">
                         <a asp-controller="Shop" asp-action="Index" class="btn-hero-outline">GET YOURS NOW</a>
                     </div>
                 </div>

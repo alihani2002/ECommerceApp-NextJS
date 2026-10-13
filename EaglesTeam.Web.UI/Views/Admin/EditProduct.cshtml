@@ -79,7 +79,6 @@
             <h4>Images</h4>
             @{
                 var generalImages = (Model.Images ?? new List<EaglesTeam.Core.Entities.ProductImage>())
-                    .Where(i => i.WoodColorId == null)
                     .OrderBy(i => i.DisplayOrder).ThenBy(i => i.Id).ToList();
             }
             <p class="img-hint mb-2"><i class="bi bi-arrows-move"></i> Drag images to reorder (or use the arrows). The first image is the main thumbnail.</p>
@@ -90,6 +89,11 @@
                     {
                         <div class="img-item" draggable="true">
                             <span class="img-order-badge badge bg-dark"></span>
+                            @if (img.WoodColorId != null)
+                            {
+                                var colorName = (ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>)?.FirstOrDefault(c => c.Id == img.WoodColorId)?.Name;
+                                <span class="badge bg-info text-dark position-absolute" style="top:6px;right:6px;z-index:2">@colorName</span>
+                            }
                             <img src="@img.ImageUrl" alt="" />
                             <input type="hidden" class="img-order-input" name="imageOrders[@img.Id]" value="@img.DisplayOrder" />
                             <div class="img-actions">
