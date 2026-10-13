@@ -59,7 +59,7 @@ namespace EaglesTeam.Services.Implementations
             {
                 product.Sizes = product.Sizes
                     .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
-                    .Select(s => { s.SizeName = s.SizeName!.Trim(); return s; })
+                    .Select(s => { s.SizeName = s.SizeName!.Trim(); s.Price = product.BasePrice ?? s.Price; return s; })
                     .ToList();
 
                 if (!product.BasePrice.HasValue && product.Sizes.Any())
@@ -122,7 +122,7 @@ namespace EaglesTeam.Services.Implementations
                     if (existing != null)
                     {
                         existing.SizeName = submitted.SizeName!.Trim();
-                        existing.Price = submitted.Price;
+                        existing.Price = dbProduct.BasePrice ?? submitted.Price;
                         existing.Sku = submitted.Sku;
                         existing.Stock = submitted.Stock;
                         existing.TrackInventory = submitted.TrackInventory;
@@ -136,7 +136,7 @@ namespace EaglesTeam.Services.Implementations
                     {
                         ProductId = dbProduct.Id,
                         SizeName = submitted.SizeName!.Trim(),
-                        Price = submitted.Price,
+                        Price = dbProduct.BasePrice ?? submitted.Price,
                         Sku = submitted.Sku,
                         Stock = submitted.Stock,
                         TrackInventory = submitted.TrackInventory,

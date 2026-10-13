@@ -263,6 +263,7 @@ namespace EaglesTeam.Web.UI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProduct(Product product, decimal? basePrice, IFormFileCollection? images)
         {
+            product.TrackInventory = !product.IsUnlimitedStock;
             if (basePrice.HasValue)
             {
                 product.BasePrice = basePrice;
@@ -560,6 +561,7 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             var product = await _productService.GetProductByIdAsync(id);
             if (product == null) return NotFound();
+            product.IsUnlimitedStock = !product.TrackInventory;
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
             return View(product);
         }
@@ -567,6 +569,7 @@ namespace EaglesTeam.Web.UI.Controllers
         [HttpPost]
         public async Task<IActionResult> EditProduct(Product product, decimal? discountPercentage, DateTime? discountExpiryDate, IFormFileCollection? images, List<int>? deletedImageIds)
         {
+            product.TrackInventory = !product.IsUnlimitedStock;
             // Populate discount fields
             product.DiscountPercentage = discountPercentage;
             product.DiscountExpiryDate = discountExpiryDate;

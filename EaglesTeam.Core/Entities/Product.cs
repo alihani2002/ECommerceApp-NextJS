@@ -21,6 +21,8 @@ namespace EaglesTeam.Core.Entities
         public int Stock { get; set; }
         /// <summary>When false, this item is always available (unlimited stock).</summary>
         public bool TrackInventory { get; set; } = false;
+        [NotMapped]
+        public bool IsUnlimitedStock { get; set; } = true;
         public bool ContinueSellingWhenOutOfStock { get; set; } = true;
         [StringLength(100)] public string? Sku { get; set; }
         public bool IsActive { get; set; } = true;
