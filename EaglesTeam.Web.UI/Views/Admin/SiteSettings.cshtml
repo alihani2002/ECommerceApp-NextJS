@@ -26,8 +26,12 @@
                 <div class="mb-3"><label asp-for="BrandName" class="form-label">Brand name</label><input asp-for="BrandName" class="form-control"/><span asp-validation-for="BrandName" class="text-danger"></span></div>
                 <div class="mb-3"><label asp-for="Tagline" class="form-label">Tagline</label><input asp-for="Tagline" class="form-control" placeholder="Agha Clothes"/></div>
                 <div class="mb-3"><label asp-for="Description" class="form-label">About / SEO description</label><textarea asp-for="Description" class="form-control" rows="3"></textarea></div>
-                <div><label class="form-label">Logo</label><input name="logoFile" type="file" class="form-control" accept="image/*" />
+                <div class="mb-3"><label class="form-label">Logo</label><input name="logoFile" type="file" class="form-control" accept="image/*" />
                     @if (!string.IsNullOrWhiteSpace(Model.LogoUrl)) { <img src="@Model.LogoUrl" alt="Current logo" class="img-thumbnail mt-2" style="height:70px;max-width:220px;object-fit:contain;" /> }
+                </div>
+                <div><label class="form-label">Browser tab icon (favicon)</label><input name="faviconFile" type="file" class="form-control" accept="image/png,image/x-icon,image/svg+xml" />
+                    <div class="form-text">Use a square PNG, ICO, or SVG. If empty, the logo is used.</div>
+                    @if (!string.IsNullOrWhiteSpace(Model.FaviconUrl)) { <img src="@Model.FaviconUrl" alt="Current browser tab icon" class="img-thumbnail mt-2" style="height:40px;width:40px;object-fit:contain;" /> }
                 </div>
             </div></div>
         </div>
@@ -46,6 +50,14 @@
             <div class="col-md-4"><label asp-for="HeroPrimaryColor" class="form-label">Hero background color</label><input asp-for="HeroPrimaryColor" type="color" class="form-control form-control-color"/></div><div class="col-md-4"><label asp-for="HeroSecondaryColor" class="form-label">Hero text color</label><input asp-for="HeroSecondaryColor" type="color" class="form-control form-control-color"/><div class="form-text">Used for the title, subtitle and hero message.</div></div><div class="col-md-4"><label asp-for="HeroOverlayColor" class="form-label">Image overlay color</label><input asp-for="HeroOverlayColor" type="color" class="form-control form-control-color"/></div>
             <div class="col-md-4"><label asp-for="HeroOverlayOpacity" class="form-label">Overlay opacity</label><input asp-for="HeroOverlayOpacity" type="number" min="0" max="1" step="0.05" class="form-control"/></div><div class="col-md-8"><label class="form-label">Hero image</label><input name="heroImageFile" type="file" class="form-control" accept="image/*" /></div>
             @if (!string.IsNullOrWhiteSpace(Model.HeroImageUrl)) { <div class="col-12"><img src="@Model.HeroImageUrl" alt="Current hero" class="img-fluid rounded border" style="max-height:220px;object-fit:cover;width:100%;" /></div> }</div>
+        </div></div></div>
+        <div class="col-12"><div class="card shadow-sm"><div class="card-body">
+            <h2 class="h5 mb-1"><i class="bi bi-telegram me-2"></i>Order notifications</h2>
+            <p class="text-muted small mb-3">Send every new order to one or more Telegram chats.</p>
+            <div class="row g-3">
+                <div class="col-lg-5"><label asp-for="TelegramBotToken" class="form-label">Telegram bot token</label><input asp-for="TelegramBotToken" type="password" class="form-control" autocomplete="new-password" placeholder="123456:ABC..."/><div class="form-text">Create a bot with BotFather and paste its token here.</div></div>
+                <div class="col-lg-7"><label asp-for="TelegramChatIds" class="form-label">Telegram recipient chat IDs</label><textarea asp-for="TelegramChatIds" class="form-control" rows="3" placeholder="123456789&#10;-1001234567890"></textarea><div class="form-text">Add one chat ID per line or separate them with commas. Individual users and groups are both supported.</div></div>
+            </div>
         </div></div></div>
     </div>
     <div class="mt-4 text-end"><button class="btn btn-primary px-4" type="submit"><i class="bi bi-check2-circle me-1"></i>Save site settings</button></div>

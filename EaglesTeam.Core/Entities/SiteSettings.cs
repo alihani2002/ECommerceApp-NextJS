@@ -11,6 +11,7 @@ public class SiteSettings
     [StringLength(250)] public string? Tagline { get; set; } = "Agha Clothes";
     [StringLength(500)] public string? Description { get; set; }
     [StringLength(500)] public string? LogoUrl { get; set; }
+    [StringLength(500)] public string? FaviconUrl { get; set; }
 
     [StringLength(500)] public string? HeroImageUrl { get; set; }
     [StringLength(160)] public string? HeroTitle { get; set; } = "AGHA";
@@ -29,6 +30,11 @@ public class SiteSettings
     [Url, StringLength(500)] public string? FacebookUrl { get; set; }
     [Url, StringLength(500)] public string? TikTokUrl { get; set; }
     [Url, StringLength(500)] public string? XUrl { get; set; }
+
+    // Telegram chat IDs can be separated with commas or new lines. A Telegram
+    // chat ID is not necessarily a phone number (groups commonly start with -).
+    [StringLength(200)] public string? TelegramBotToken { get; set; }
+    [StringLength(2000)] public string? TelegramChatIds { get; set; }
 
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 }

@@ -6,6 +6,10 @@
     var siteSettings = await SiteSettingsService.GetAsync();
     var siteTitle = string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? siteSettings.BrandName : $"{ViewData["Title"]} - {siteSettings.BrandName}";
     var siteDescription = string.IsNullOrWhiteSpace(siteSettings.Description) ? $"Shop {siteSettings.BrandName}." : siteSettings.Description;
+    var siteOrigin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var pageUrl = $"{siteOrigin}{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+    var faviconUrl = siteSettings.FaviconUrl ?? siteSettings.LogoUrl ?? "/favicon.ico";
+    var socialImageUrl = siteSettings.LogoUrl ?? faviconUrl;
 }
 
 <!DOCTYPE html>
@@ -17,27 +21,27 @@
     <!-- Primary Meta Tags -->
     <meta name="title" content="@siteTitle">
     <meta name="description" content="@siteDescription">
-    <meta name="keywords" content="Agha Clothes, T-shirts, Egyptian clothing, fashion, apparel">
+    <meta name="keywords" content="@siteSettings.BrandName, @siteSettings.Tagline">
     <meta name="author" content="@siteSettings.BrandName">
     <meta name="application-name" content="@siteSettings.BrandName" />
     <meta name="theme-color" content="#ffffff">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://attiika.runasp.net@Context.Request.Path">
+    <meta property="og:url" content="@pageUrl">
     <meta property="og:title" content="@siteTitle">
-    <meta property="og:description" content="Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep. أثاث خشبي فاخر للمنازل العصرية بجودة عالية.">
-    <meta property="og:image" content="@(siteSettings.LogoUrl ?? "/assets/images/icon.png")">
+    <meta property="og:description" content="@siteDescription">
+    <meta property="og:image" content="@socialImageUrl">
     <meta property="og:site_name" content="@siteSettings.BrandName">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="ar_EG">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://attiika.runasp.net@Context.Request.Path">
+    <meta property="twitter:url" content="@pageUrl">
     <meta property="twitter:title" content="@siteTitle">
-    <meta property="twitter:description" content="Premium furniture wood for homes. Quality wooden furniture delivered to your doorstep. أثاث خشبي فاخر للمنازل العصرية بجودة عالية.">
-    <meta property="twitter:image" content="@(siteSettings.LogoUrl ?? "/assets/images/icon.png")">
+    <meta property="twitter:description" content="@siteDescription">
+    <meta property="twitter:image" content="@socialImageUrl">
 
     <!-- Structured Data for WebSite & Organization (Rich Snippets) -->
     <script type="application/ld+json">
@@ -46,21 +50,21 @@
       "@@graph": [
         {
           "@@type": "WebSite",
-          "@@id": "https://attiika.runasp.net/#website",
-          "url": "https://attiika.runasp.net/",
-          "name": "Attiika",
-          "description": "Premium furniture wood for homes. أثاث خشبي فاخر للمنازل العصرية.",
+          "@@id": "@siteOrigin/#website",
+          "url": "@siteOrigin/",
+          "name": "@siteSettings.BrandName",
+          "description": "@siteDescription",
           "publisher": {
-            "@@id": "https://attiika.runasp.net/#organization"
+            "@@id": "@siteOrigin/#organization"
           },
           "inLanguage": ["en-US", "ar-EG"]
         },
         {
           "@@type": "Organization",
-          "@@id": "https://attiika.runasp.net/#organization",
-          "name": "Attiika",
-          "url": "https://attiika.runasp.net/",
-          "logo": "https://attiika.runasp.net/assets/images/icon.png",
+          "@@id": "@siteOrigin/#organization",
+          "name": "@siteSettings.BrandName",
+          "url": "@siteOrigin/",
+          "logo": "@socialImageUrl",
           "sameAs": []
         }
       ]
@@ -74,7 +78,7 @@
     <meta name="google-site-verification" content="s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw" />
 
     <!-- Canonical -->
-    <link rel="canonical" href="https://attiika.runasp.net/" />
+    <link rel="canonical" href="@pageUrl" />
 
 
     <!-- Preconnect hints for performance -->
@@ -84,9 +88,8 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
     <!-- Favicons for Google Search & Browsers -->
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" href="/assets/images/icon.png">
-    <link rel="apple-touch-icon" href="/assets/images/icon.png">
+    <link rel="icon" href="@faviconUrl" sizes="any">
+    <link rel="apple-touch-icon" href="@faviconUrl">
     
     <!-- Attiika CSS -->
     <link rel="stylesheet" href="~/assets/css/bootstrap.min.css" asp-append-version="true" />
@@ -181,14 +184,18 @@
     </div>
 
     <!-- WhatsApp Float Button -->
-    @if (!string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber))
-    {
-        var whatsappNumber = new string(siteSettings.WhatsAppNumber.Where(char.IsDigit).ToArray());
-        @if (!string.IsNullOrWhiteSpace(whatsappNumber))
-        {
-            <a href="https://wa.me/@whatsappNumber" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"><i class="bi bi-whatsapp"></i></a>
-        }
+    @{
+        var whatsappNumber = string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber)
+            ? string.Empty
+            : new string(siteSettings.WhatsAppNumber.Where(char.IsDigit).ToArray());
+        var hasWhatsAppNumber = !string.IsNullOrWhiteSpace(whatsappNumber);
     }
+    <a href="@(hasWhatsAppNumber ? $"https://wa.me/{whatsappNumber}" : "#")"
+       class="whatsapp-float @(hasWhatsAppNumber ? string.Empty : "whatsapp-not-configured")"
+       target="@(hasWhatsAppNumber ? "_blank" : null)"
+       rel="noopener noreferrer"
+       aria-label="Chat with us on WhatsApp"
+       title="@(hasWhatsAppNumber ? "Chat with us on WhatsApp" : "Add a WhatsApp number in Site Settings")"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
 
     <!-- Global Scripts (loaded at bottom for performance) -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

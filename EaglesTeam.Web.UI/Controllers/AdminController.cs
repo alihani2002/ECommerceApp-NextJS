@@ -460,7 +460,7 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SiteSettings(SiteSettings model, IFormFile? logoFile, IFormFile? heroImageFile)
+        public async Task<IActionResult> SiteSettings(SiteSettings model, IFormFile? logoFile, IFormFile? faviconFile, IFormFile? heroImageFile)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -484,9 +484,13 @@ namespace EaglesTeam.Web.UI.Controllers
             settings.FacebookUrl = model.FacebookUrl;
             settings.TikTokUrl = model.TikTokUrl;
             settings.XUrl = model.XUrl;
+            settings.TelegramBotToken = model.TelegramBotToken;
+            settings.TelegramChatIds = model.TelegramChatIds;
 
             if (logoFile?.Length > 0)
                 settings.LogoUrl = await _imageStorageService.UpdateImageAsync(logoFile, settings.LogoUrl, "uploads/site-settings");
+            if (faviconFile?.Length > 0)
+                settings.FaviconUrl = await _imageStorageService.UpdateImageAsync(faviconFile, settings.FaviconUrl, "uploads/site-settings");
             if (heroImageFile?.Length > 0)
                 settings.HeroImageUrl = await _imageStorageService.UpdateImageAsync(heroImageFile, settings.HeroImageUrl, "uploads/site-settings");
 

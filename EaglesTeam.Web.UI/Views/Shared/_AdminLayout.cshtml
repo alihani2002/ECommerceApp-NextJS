@@ -1,9 +1,13 @@
+@inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
+@{
+    var adminSettings = await SiteSettingsService.GetAsync();
+}
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Agha-Clothes.eg Admin</title>
+    <title>@ViewData["Title"] - @adminSettings.BrandName Admin</title>
     <link id="bootstrap-theme" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EaglesTeam.Web.UI.styles.css" asp-append-version="true" />
@@ -26,7 +30,7 @@
             width: 250px;
             background: #ffffff;
             border-right: 1px solid var(--admin-line);
-            transition: margin 0.25s ease-out;
+            transition: width .22s ease, margin .22s ease;
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
@@ -78,18 +82,44 @@
         .sidebar-bottom .btn { border-radius:8px; font-size:.83rem; }
         .admin-topbar { height:68px; background:rgba(255,255,255,.94); border-bottom:1px solid var(--admin-line)!important; padding:0 28px!important; }
         .admin-topbar .btn { padding:8px 10px; border-radius:8px; }
+        #menu-toggle { width:38px; height:38px; display:grid; place-items:center; color:#fff; background:#17191d; border-color:#17191d; box-shadow:0 3px 10px rgba(23,25,29,.2); }
+        #menu-toggle:hover { background:#343941; border-color:#343941; }
         .admin-page { max-width:1600px; margin:0 auto; padding:30px 32px!important; }
         .admin-user { color:#5d6470; font-size:.86rem; padding-left:12px; border-left:1px solid var(--admin-line); }
         .card { border:1px solid var(--admin-line)!important; border-radius:12px!important; box-shadow:0 2px 8px rgba(20,26,35,.035)!important; }
+
+        /* Desktop collapsed state */
+        #wrapper.toggled #sidebar-wrapper { width:76px; }
+        #wrapper.toggled .sidebar-heading { padding:1.6rem 0 1.25rem; display:flex; justify-content:center; }
+        #wrapper.toggled .admin-wordmark { gap:0; }
+        #wrapper.toggled .admin-wordmark > span:last-child,
+        #wrapper.toggled .sidebar-section,
+        #wrapper.toggled .nav-label,
+        #wrapper.toggled .sidebar-bottom .btn-label { display:none; }
+        #wrapper.toggled .list-group-item { margin:3px 10px; padding:.78rem; display:flex; justify-content:center; }
+        #wrapper.toggled .list-group-item i { width:auto; margin:0!important; font-size:1.05rem; }
+        #wrapper.toggled .sidebar-bottom { padding:14px 10px; }
+        #wrapper.toggled .sidebar-bottom .btn { display:grid; place-items:center; min-height:38px; }
+        #wrapper.toggled .sidebar-bottom i { margin:0!important; }
         
         /* Mobile Toggle */
         @@media (max-width: 768px) {
             #sidebar-wrapper {
                 margin-left: -250px;
+                width:250px;
             }
             #wrapper.toggled #sidebar-wrapper {
                 margin-left: 0;
+                width:250px;
             }
+            #wrapper.toggled .sidebar-heading { padding:1.6rem 1.25rem 1.25rem; display:block; }
+            #wrapper.toggled .admin-wordmark { gap:10px; }
+            #wrapper.toggled .admin-wordmark > span:last-child, #wrapper.toggled .sidebar-section, #wrapper.toggled .nav-label, #wrapper.toggled .sidebar-bottom .btn-label { display:inline; }
+            #wrapper.toggled .sidebar-section { display:block; }
+            #wrapper.toggled .list-group-item { padding:.72rem .85rem; display:block; }
+            #wrapper.toggled .list-group-item i { width:20px; margin-right:.5rem!important; font-size:inherit; }
+            #wrapper.toggled .sidebar-bottom { padding:14px; }
+            #wrapper.toggled .sidebar-bottom .btn { display:block; }
         }
     </style>
 </head>
@@ -103,36 +133,36 @@
             <div class="list-group list-group-flush">
                 <div class="sidebar-section">Overview</div>
                 <a asp-controller="Admin" asp-action="Index" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">
-                    <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    <i class="bi bi-speedometer2 me-2"></i><span class="nav-label">Dashboard</span>
                 </a>
                 <a asp-controller="Admin" asp-action="ProductAnalysis" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ProductAnalysis" ? "active" : "")">
-                    <i class="bi bi-graph-up-arrow me-2"></i> Product Analysis
+                    <i class="bi bi-graph-up-arrow me-2"></i><span class="nav-label">Product Analysis</span>
                 </a>
                 <div class="sidebar-section">Store management</div>
                 <a asp-controller="Admin" asp-action="ManageOrders" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageOrders" ? "active" : "")">
-                    <i class="bi bi-cart me-2"></i> Manage Orders
+                    <i class="bi bi-cart me-2"></i><span class="nav-label">Manage Orders</span>
                 </a>
                 <a asp-controller="Admin" asp-action="FinishedOrders" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "FinishedOrders" ? "active" : "")">
-                    <i class="bi bi-check2-circle me-2"></i> Finished Orders
+                    <i class="bi bi-check2-circle me-2"></i><span class="nav-label">Finished Orders</span>
                 </a>
                 <a asp-controller="Admin" asp-action="ManageProducts" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageProducts" ? "active" : "")">
-                    <i class="bi bi-box-seam me-2"></i> Products
+                    <i class="bi bi-box-seam me-2"></i><span class="nav-label">Products</span>
                 </a>
                 <a asp-controller="Admin" asp-action="ManageCategories" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageCategories" ? "active" : "")">
-                    <i class="bi bi-tags me-2"></i> Categories
+                    <i class="bi bi-tags me-2"></i><span class="nav-label">Categories</span>
                 </a>
                 <a asp-controller="Admin" asp-action="ManageUsers" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageUsers" ? "active" : "")">
-                    <i class="bi bi-people me-2"></i> Users
+                    <i class="bi bi-people me-2"></i><span class="nav-label">Users</span>
                 </a>
                 <a asp-controller="Admin" asp-action="ManageCoupons" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageCoupons" ? "active" : "")">
-                    <i class="bi bi-ticket-perforated me-2"></i> Coupons
+                    <i class="bi bi-ticket-perforated me-2"></i><span class="nav-label">Coupons</span>
                 </a>
                 <a asp-controller="Admin" asp-action="SiteSettings" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "SiteSettings" ? "active" : "")">
-                    <i class="bi bi-gear me-2"></i> Site Settings
+                    <i class="bi bi-gear me-2"></i><span class="nav-label">Site Settings</span>
                 </a>
                 <div class="sidebar-bottom">
                     <a asp-controller="Home" asp-action="Index" class="btn btn-dark w-100 btn-sm">
-                        <i class="bi bi-box-arrow-up-right me-1"></i> View storefront
+                        <i class="bi bi-box-arrow-up-right me-1"></i><span class="btn-label">View storefront</span>
                     </a>
                 </div>
             </div>
@@ -141,7 +171,7 @@
         <!-- Page Content -->
         <div id="page-content-wrapper">
             <nav class="navbar navbar-expand-lg admin-topbar">
-                <button class="btn btn-sm btn-outline-secondary" id="menu-toggle">
+                <button class="btn btn-sm" id="menu-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">
                      <i class="bi bi-list"></i>
                 </button>
 
@@ -173,6 +203,15 @@
         $("#menu-toggle").click(function(e) {
             e.preventDefault();
             $("#wrapper").toggleClass("toggled");
+            const isExpanded = !$("#wrapper").hasClass("toggled");
+            $(this).attr("aria-expanded", isExpanded).attr("aria-label", isExpanded ? "Collapse sidebar" : "Expand sidebar");
+            localStorage.setItem("admin-sidebar-collapsed", (!isExpanded).toString());
+        });
+        $(function () {
+            if (window.innerWidth > 768 && localStorage.getItem("admin-sidebar-collapsed") === "true") {
+                $("#wrapper").addClass("toggled");
+                $("#menu-toggle").attr("aria-expanded", "false").attr("aria-label", "Expand sidebar");
+            }
         });
     </script>
     @await RenderSectionAsync("Scripts", required: false)

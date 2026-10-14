@@ -1,6 +1,9 @@
 @model EaglesTeam.Core.Entities.Product
+@inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 
 @{
+    var siteSettings = await SiteSettingsService.GetAsync();
+    var siteOrigin = $"{Context.Request.Scheme}://{Context.Request.Host}";
     ViewData["Title"] = Model.Name;
     var images = Model.Images?.OrderBy(i => i.DisplayOrder).ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
     var productPrice = (Model.Sizes != null && Model.Sizes.Any()) ? Model.Sizes.First().Price : (Model.BasePrice ?? 0);
@@ -8,7 +11,7 @@
     var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : productPrice;
 var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{minPrice:0} L.E - {maxPrice:0} L.E") : $"{productPrice:0} L.E";
     var inStock = Model.Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
-    var primaryImage = images.FirstOrDefault()?.ImageUrl ?? "https://attiika.runasp.net/assets/images/icon.png";
+    var primaryImage = images.FirstOrDefault()?.ImageUrl ?? siteSettings.LogoUrl ?? siteSettings.FaviconUrl ?? string.Empty;
 }
 
 <!-- Product Structured Data (Rich Snippets) -->
@@ -18,14 +21,14 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
   "@@type": "Product",
   "name": "@Html.Raw(Model.Name.Replace("\"", "\\\""))",
   "image": "@primaryImage",
-  "description": "@Html.Raw(Model.Description?.Replace("\"", "\\\"") ?? "Premium furniture from Attiika.")",
+  "description": "@Html.Raw(Model.Description?.Replace("\"", "\\\"") ?? siteSettings.Description ?? siteSettings.BrandName)",
   "brand": {
     "@@type": "Brand",
-    "name": "Attiika"
+    "name": "@siteSettings.BrandName"
   },
   "offers": {
     "@@type": "AggregateOffer",
-    "url": "https://attiika.runasp.net/Shop/Details/@Model.Id",
+    "url": "@siteOrigin/Shop/Details/@Model.Id",
     "priceCurrency": "EGP",
     "lowPrice": "@minPrice",
     "highPrice": "@maxPrice",

@@ -647,6 +647,11 @@ body .whatsapp-float i {
     line-height: 1 !important;
 }
 
+body .whatsapp-float.whatsapp-not-configured {
+    opacity: .72;
+    cursor: not-allowed;
+}
+
 /* Robust Dark Mode Overrides */
 [data-theme="dark"] body, 
 [data-theme="dark"] .bg-white, 
