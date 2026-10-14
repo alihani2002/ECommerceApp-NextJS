@@ -22,4 +22,12 @@ public class OrderTrackingResult
     public DateTime OrderDate { get; set; }
     public OrderStatus Status { get; set; }
     public DateTime? EstimatedDeliveryTime { get; set; }
+    public string? CustomerName { get; set; }
+    public string? Email { get; set; }
+    public string? PhoneNumber { get; set; }
+    public string? ShippingAddress { get; set; }
+    public string? OrderNotes { get; set; }
+    public decimal TotalAmount { get; set; }
+    public decimal DiscountAmount { get; set; }
+    public List<OrderItem> Items { get; set; } = new();
 }

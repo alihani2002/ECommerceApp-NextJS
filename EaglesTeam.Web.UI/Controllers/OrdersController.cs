@@ -56,7 +56,15 @@ namespace EaglesTeam.Web.UI.Controllers
                 OrderNumber = order.Id,
                 OrderDate = order.OrderDate,
                 Status = order.Status,
-                EstimatedDeliveryTime = order.EstimatedDeliveryTime
+                EstimatedDeliveryTime = order.EstimatedDeliveryTime,
+                CustomerName = string.Join(" ", new[] { order.FirstName, order.LastName }.Where(value => !string.IsNullOrWhiteSpace(value))),
+                Email = order.Email,
+                PhoneNumber = order.RequiredPhoneNumber,
+                ShippingAddress = string.Join(", ", new[] { order.RequiredAddress, order.AddressLine2, order.State, order.PostZip, order.Country }.Where(value => !string.IsNullOrWhiteSpace(value))),
+                OrderNotes = order.OrderNotes,
+                TotalAmount = order.TotalAmount,
+                DiscountAmount = order.DiscountAmount,
+                Items = order.OrderItems.ToList()
             };
             return View(model);
         }

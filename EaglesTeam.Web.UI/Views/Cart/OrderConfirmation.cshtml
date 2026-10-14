@@ -1,7 +1,13 @@
 @model EaglesTeam.Core.Entities.Order
+@inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 
 @{
     ViewData["Title"] = "Thank You";
+    var siteSettings = await SiteSettingsService.GetAsync();
+    var whatsappNumber = new string((siteSettings.WhatsAppNumber ?? string.Empty).Where(char.IsDigit).ToArray());
+    var orderItemsSummary = string.Join("%0A", Model.OrderItems.Select(item => $"• {item.ProductName} ({item.SizeName ?? "Default"}) × {item.Quantity}"));
+    var whatsappMessage = $"Hello, I would like to confirm my order.%0A%0AOrder: #{Model.Id}%0AName: {Model.FirstName} {Model.LastName}%0APhone: {Model.RequiredPhoneNumber}%0AAddress: {Model.RequiredAddress}%0A%0AItems:%0A{orderItemsSummary}%0A%0AShipping: {Model.OrderItems.Sum(item => item.ShippingPrice):N0} L.E%0ATotal: {Model.TotalAmount:N0} L.E";
+    var whatsappUrl = string.IsNullOrWhiteSpace(whatsappNumber) ? null : "https://wa.me/" + whatsappNumber + "?text=" + Uri.EscapeDataString(whatsappMessage).Replace("%25", "%");
 }
 
 <!-- Start Hero Section -->
@@ -40,7 +46,8 @@
                             <span class="fs-4 fw-bold text-dark">#@Model.Id</span>
                         </div>
 
-                        <p class="alert alert-info border-0 mb-0" dir="rtl">خد اسكرين لرقم الاوردر علشان تقدر تتابعه</p>
+                        <p class="alert alert-info border-0 mb-0 fw-bold" dir="rtl"><i class="bi bi-camera me-2"></i>يرجى الاحتفاظ بلقطة شاشة لرقم الطلب، حيث ستحتاج إليه لمتابعة حالة طلبك.</p>
+                        @if (whatsappUrl != null) { <a href="@whatsappUrl" target="_blank" rel="noopener" class="btn btn-success w-100 fw-bold mt-3"><i class="bi bi-whatsapp me-2"></i>Confirm order via WhatsApp</a> }
                     </div>
                     <div class="card-footer bg-light p-4 text-center border-top">
                         <small class="text-muted d-block mb-3">Questions? <a href="https://wa.me/201025403900" class="text-decoration-none fw-bold" style="color: #1F3327;">Contact Support</a></small>
