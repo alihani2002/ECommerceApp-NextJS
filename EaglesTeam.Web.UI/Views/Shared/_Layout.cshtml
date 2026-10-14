@@ -184,7 +184,10 @@
     @if (!string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber))
     {
         var whatsappNumber = new string(siteSettings.WhatsAppNumber.Where(char.IsDigit).ToArray());
-        <a href="https://wa.me/@whatsappNumber" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+        @if (!string.IsNullOrWhiteSpace(whatsappNumber))
+        {
+            <a href="https://wa.me/@whatsappNumber" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" title="Chat with us on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+        }
     }
 
     <!-- Global Scripts (loaded at bottom for performance) -->

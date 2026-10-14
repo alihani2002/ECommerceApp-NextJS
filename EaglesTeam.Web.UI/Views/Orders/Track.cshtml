@@ -1,0 +1,57 @@
+@model EaglesTeam.Web.UI.Models.OrderTrackingViewModel
+@{
+    ViewData["Title"] = "Track Order";
+}
+
+<section class="py-5" style="min-height: 65vh; background: #f7f7f8;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-xl-6">
+                <div class="text-center mb-4">
+                    <p class="text-uppercase fw-bold small mb-2" style="letter-spacing:.16em;">Agha-Clothes.eg</p>
+                    <h1 class="h2 fw-bold">Track your order</h1>
+                    <p class="text-muted mb-0">Enter your order number and the phone number used at checkout.</p>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-4 p-md-5">
+                        <form asp-action="Track" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                            <div class="mb-3">
+                                <label asp-for="OrderNumber" class="form-label fw-semibold"></label>
+                                <input asp-for="OrderNumber" type="number" min="1" class="form-control" placeholder="Example: 1024" />
+                                <span asp-validation-for="OrderNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-4">
+                                <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                                <input asp-for="PhoneNumber" type="tel" class="form-control" placeholder="Example: 201234567890" autocomplete="tel" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+                            <button type="submit" class="btn w-100">Track my order <i class="bi bi-arrow-right ms-1"></i></button>
+                        </form>
+                    </div>
+                </div>
+
+                @if (Model.Result != null)
+                {
+                    <div class="card border-0 shadow-sm rounded-3 mt-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+                                <div><span class="text-muted d-block small">Order</span><strong>#@Model.Result.OrderNumber</strong></div>
+                                <span class="badge text-bg-dark px-3 py-2">@Model.Result.Status</span>
+                            </div>
+                            <div class="row g-3 small">
+                                <div class="col-sm-6"><span class="text-muted d-block">Placed on</span><strong>@Model.Result.OrderDate.ToString("dd MMM yyyy")</strong></div>
+                                <div class="col-sm-6"><span class="text-muted d-block">Estimated delivery</span><strong>@(Model.Result.EstimatedDeliveryTime?.ToString("dd MMM yyyy") ?? "To be confirmed")</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

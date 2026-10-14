@@ -29,6 +29,9 @@
                 <li class="nav-item">
                     <a class="nav-link" asp-controller="Orders" asp-action="@(User.Identity.IsAuthenticated ? "Index" : "GuestTrack")">@Localizer["Orders"]</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Orders" asp-action="Track"><i class="bi bi-truck me-1"></i>Track Order</a>
+                </li>
                 @if (User.IsInRole("Admin"))
                 {
                     <li class="nav-item">

@@ -4,6 +4,9 @@
 
 @{
     var siteSettings = await SiteSettingsService.GetAsync();
+    var whatsappNumber = string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber)
+        ? string.Empty
+        : new string(siteSettings.WhatsAppNumber.Where(char.IsDigit).ToArray());
 }
 
 <!-- Start Footer Section -->
@@ -27,6 +30,7 @@
                     @if (!string.IsNullOrWhiteSpace(siteSettings.InstagramUrl)) { <li><a href="@siteSettings.InstagramUrl" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span class="fa fa-brands fa-instagram"></span></a></li> }
                     @if (!string.IsNullOrWhiteSpace(siteSettings.FacebookUrl)) { <li><a href="@siteSettings.FacebookUrl" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span class="fa fa-brands fa-facebook-f"></span></a></li> }
                     @if (!string.IsNullOrWhiteSpace(siteSettings.TikTokUrl)) { <li><a href="@siteSettings.TikTokUrl" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span class="fa fa-brands fa-tiktok"></span></a></li> }
+                    @if (!string.IsNullOrWhiteSpace(whatsappNumber)) { <li><a href="https://wa.me/@whatsappNumber" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><span class="fa fa-brands fa-whatsapp"></span></a></li> }
                 </ul>
             </div>
 

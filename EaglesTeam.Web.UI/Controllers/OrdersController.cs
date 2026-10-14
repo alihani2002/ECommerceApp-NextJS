@@ -1,5 +1,6 @@
 using EaglesTeam.Core.Entities;
 using EaglesTeam.Services.Interfaces;
+using EaglesTeam.Web.UI.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -24,6 +25,42 @@ namespace EaglesTeam.Web.UI.Controllers
             return View();
         }
 
+        [AllowAnonymous]
+        public IActionResult Track()
+        {
+            return View(new OrderTrackingViewModel());
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Track(OrderTrackingViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var order = await _orderService.GetOrderByIdAsync(model.OrderNumber!.Value);
+            var suppliedPhone = NormalizePhone(model.PhoneNumber);
+            var orderPhone = NormalizePhone(order?.RequiredPhoneNumber);
+
+            if (order == null || string.IsNullOrWhiteSpace(orderPhone) || suppliedPhone != orderPhone)
+            {
+                ModelState.AddModelError(string.Empty, "We could not find an order with those details. Check your order number and phone number.");
+                return View(model);
+            }
+
+            model.Result = new OrderTrackingResult
+            {
+                OrderNumber = order.Id,
+                OrderDate = order.OrderDate,
+                Status = order.Status,
+                EstimatedDeliveryTime = order.EstimatedDeliveryTime
+            };
+            return View(model);
+        }
+
         public async Task<IActionResult> Index()
         {
             var userId = _userManager.GetUserId(User);
@@ -40,5 +77,8 @@ namespace EaglesTeam.Web.UI.Controllers
             }
             return View(order);
         }
+
+        private static string NormalizePhone(string? phone) =>
+            string.IsNullOrWhiteSpace(phone) ? string.Empty : new string(phone.Where(char.IsDigit).ToArray());
     }
 }

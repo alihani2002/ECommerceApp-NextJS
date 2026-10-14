@@ -596,7 +596,8 @@ html[dir="rtl"] .ms-auto {
     width: 60px;
     height: 60px;
     bottom: 30px;
-    right: 30px;
+    left: 30px;
+    right: auto;
     background-color: #25d366;
     color: #FFF;
     border-radius: 50px;
@@ -614,6 +615,36 @@ html[dir="rtl"] .ms-auto {
 .whatsapp-float:hover {
     color: #fff;
     transform: scale(1.1);
+}
+
+/* Fixed storefront contact action â€” deliberately isolated from legacy button styles. */
+body .whatsapp-float {
+    position: fixed !important;
+    left: 24px !important;
+    right: auto !important;
+    bottom: 24px !important;
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    min-height: 58px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #25d366 !important;
+    color: #ffffff !important;
+    font-size: 31px !important;
+    line-height: 1 !important;
+    z-index: 2147483646 !important;
+}
+
+body .whatsapp-float i {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    color: #ffffff !important;
+    font-size: 31px !important;
+    line-height: 1 !important;
 }
 
 /* Robust Dark Mode Overrides */
@@ -859,4 +890,124 @@ html[dir="rtl"] .ms-auto {
     border-color: #000000 !important;
     color: #ffffff !important;
     box-shadow: 0 0 0 .2rem rgba(0, 0, 0, .15) !important;
+}
+
+/* Storefront navigation: white surface with consistent dark content on every page. */
+.custom-navbar,
+.custom-navbar.home-navbar,
+.custom-navbar.default-navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e9eaec !important;
+    box-shadow: 0 1px 8px rgba(18, 22, 28, .04);
+}
+
+.custom-navbar .navbar-brand-centered,
+.custom-navbar .nav-link,
+.custom-navbar .nav-link i,
+.custom-navbar .navbar-toggler span,
+.custom-navbar .nav-logout-btn {
+    color: #17191d !important;
+}
+
+/* Overrides the legacy home-navbar white-text rules. */
+.custom-navbar.home-navbar .navbar-brand-centered,
+.custom-navbar.default-navbar .navbar-brand-centered,
+.custom-navbar.home-navbar .nav-link,
+.custom-navbar.default-navbar .nav-link,
+.custom-navbar.home-navbar .nav-link i,
+.custom-navbar.default-navbar .nav-link i,
+.custom-navbar.home-navbar .navbar-toggler span,
+.custom-navbar.default-navbar .navbar-toggler span {
+    color: #17191d !important;
+}
+
+.custom-navbar .nav-link:hover,
+.custom-navbar .nav-logout-btn:hover {
+    color: #000000 !important;
+    opacity: .7;
+}
+
+/* The hero copy color is controlled from Admin > Site settings. */
+.agha-hero.hero-home .hero-brand,
+.agha-hero.hero-home .hero-tag,
+.agha-hero.hero-home .hero-desc {
+    color: var(--hero-secondary, #17191d) !important;
+    text-shadow: none !important;
+}
+
+.agha-hero.hero-home .btn-hero-outline {
+    background: #17191d !important;
+    border-color: #17191d !important;
+    color: #ffffff !important;
+}
+
+.agha-hero.hero-home .btn-hero-outline:hover {
+    background: #000000 !important;
+    border-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+/* Storefront hero: a clear editorial hierarchy for the Agha brand. */
+.agha-hero.hero-home .hero-copy {
+    width: min(100%, 900px);
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.agha-hero.hero-home .hero-brand {
+    margin: 0 !important;
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-size: clamp(5.25rem, 12vw, 10.5rem) !important;
+    font-weight: 700 !important;
+    line-height: .82 !important;
+    letter-spacing: .035em !important;
+}
+
+.agha-hero.hero-home .hero-tag {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+    margin: 1.75rem 0 1.3rem !important;
+    font-size: clamp(.85rem, 1.35vw, 1.1rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: .55em !important;
+    line-height: 1.35 !important;
+    text-transform: uppercase;
+}
+
+.agha-hero.hero-home .hero-tag::before,
+.agha-hero.hero-home .hero-tag::after {
+    width: clamp(2.5rem, 7vw, 5.5rem);
+    height: 1px;
+    content: '';
+    background: currentColor;
+    opacity: .55;
+}
+
+.agha-hero.hero-home .hero-desc {
+    max-width: 670px !important;
+    margin: 0 auto 2.25rem !important;
+    font-size: clamp(1.05rem, 1.65vw, 1.35rem) !important;
+    font-weight: 500 !important;
+    line-height: 1.65 !important;
+    letter-spacing: .035em !important;
+    text-transform: none !important;
+}
+
+.agha-hero.hero-home .btn-hero-outline {
+    min-width: 220px;
+    padding: 1.1rem 2.25rem !important;
+    font-size: .78rem !important;
+    font-weight: 800 !important;
+    letter-spacing: .18em !important;
+    border-radius: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .agha-hero.hero-home .hero-copy { padding-inline: 1rem; }
+    .agha-hero.hero-home .hero-brand { font-size: clamp(4rem, 20vw, 6rem) !important; }
+    .agha-hero.hero-home .hero-tag { gap: .7rem; letter-spacing: .35em !important; }
+    .agha-hero.hero-home .hero-desc { font-size: 1rem !important; }
 }
