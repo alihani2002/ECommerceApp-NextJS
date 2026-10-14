@@ -30,9 +30,9 @@ namespace EaglesTeam.Core.Entities
         [Column(TypeName = "decimal(18,2)")]
         public decimal ShippingPrice { get; set; }
 
-        public int CategoryId { get; set; }
+        public int? CategoryId { get; set; }
         [ForeignKey("CategoryId")]
-        public virtual Category Category { get; set; }
+        public virtual Category? Category { get; set; }
 
         // Product-wide Discount Percentage (applies to BasePrice or selected Size.Price)
         [Column(TypeName = "decimal(18,2)")]

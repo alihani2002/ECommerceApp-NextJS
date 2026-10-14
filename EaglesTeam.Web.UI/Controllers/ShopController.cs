@@ -29,7 +29,7 @@ namespace EaglesTeam.Web.UI.Controllers
 
             if (categoryIds != null && categoryIds.Any())
             {
-                products = products.Where(p => categoryIds.Contains(p.CategoryId));
+                products = products.Where(p => p.CategoryId.HasValue && categoryIds.Contains(p.CategoryId.Value));
             }
 
             if (minPrice.HasValue)

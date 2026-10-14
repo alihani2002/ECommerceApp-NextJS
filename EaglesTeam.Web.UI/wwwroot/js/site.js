@@ -18,6 +18,7 @@ const toggleTheme = () => {
     document.documentElement.setAttribute('data-theme', newTheme);
     localStorage.setItem('theme', newTheme);
     updateThemeIcon(newTheme);
+    window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: newTheme } }));
 };
 
 // Language Management (RTL/LTR)
@@ -46,10 +47,9 @@ const updateBootstrap = (dir) => {
 
 // Initialize Settings
 document.addEventListener('DOMContentLoaded', () => {
-    // Force light theme and override any saved preference
-    localStorage.setItem('theme', 'light');
-    document.documentElement.setAttribute('data-theme', 'light');
-    updateThemeIcon('light');
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
 
     const savedLang = localStorage.getItem('lang') || 'en';
     const savedDir = savedLang === 'ar' ? 'rtl' : 'ltr';

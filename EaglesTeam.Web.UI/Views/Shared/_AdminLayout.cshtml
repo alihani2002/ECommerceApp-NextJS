@@ -80,13 +80,44 @@
         .sidebar-section { color:#858c96; font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:1.25rem 1.25rem .45rem; }
         .sidebar-bottom { margin-top:auto; padding:14px; border-top:1px solid var(--admin-line); }
         .sidebar-bottom .btn { border-radius:8px; font-size:.83rem; }
-        .admin-topbar { height:68px; background:rgba(255,255,255,.94); border-bottom:1px solid var(--admin-line)!important; padding:0 28px!important; }
+        .admin-topbar { height:64px; background:#fff; border-bottom:1px solid var(--admin-line)!important; padding:0 24px!important; }
         .admin-topbar .btn { padding:8px 10px; border-radius:8px; }
         #menu-toggle { width:38px; height:38px; display:grid; place-items:center; color:#fff; background:#17191d; border-color:#17191d; box-shadow:0 3px 10px rgba(23,25,29,.2); }
         #menu-toggle:hover { background:#343941; border-color:#343941; }
         .admin-page { max-width:1600px; margin:0 auto; padding:30px 32px!important; }
-        .admin-user { color:#5d6470; font-size:.86rem; padding-left:12px; border-left:1px solid var(--admin-line); }
+        .admin-actions { gap:8px!important; }
+        .admin-action { width:36px; height:36px; display:grid; place-items:center; padding:0!important; border:1px solid #e5e7eb!important; border-radius:10px!important; color:#4b5563!important; background:#fff!important; text-decoration:none; transition:all .18s ease; }
+        .admin-action:hover { color:#111827!important; background:#f3f4f6!important; border-color:#d1d5db!important; transform:translateY(-1px); }
+        .admin-action.logout:hover { color:#b91c1c!important; background:#fef2f2!important; border-color:#fecaca!important; }
         .card { border:1px solid var(--admin-line)!important; border-radius:12px!important; box-shadow:0 2px 8px rgba(20,26,35,.035)!important; }
+
+        /* Admin dark theme: keep the complete dashboard on one visual system. */
+        [data-theme="dark"] body { background:#0d0f12; color:#edf0f5; }
+        [data-theme="dark"] #page-content-wrapper { background:#0d0f12; }
+        [data-theme="dark"] #sidebar-wrapper,
+        [data-theme="dark"] .admin-topbar { background:#15181d!important; border-color:#2b3038!important; }
+        [data-theme="dark"] .sidebar-heading { color:#f3f4f6; }
+        [data-theme="dark"] .admin-subtitle,
+        [data-theme="dark"] .sidebar-section { color:#929baa; }
+        [data-theme="dark"] .list-group-item { color:#c1c8d2; }
+        [data-theme="dark"] .list-group-item:hover { background:#20252d; color:#fff; }
+        [data-theme="dark"] .list-group-item.active { background:#f3f4f6; color:#15181d; box-shadow:none; }
+        [data-theme="dark"] .sidebar-bottom { border-color:#2b3038; }
+        [data-theme="dark"] .admin-action { background:#1d2229!important; border-color:#333a45!important; color:#dce2ea!important; }
+        [data-theme="dark"] .admin-action:hover { background:#292f38!important; border-color:#4a5361!important; color:#fff!important; }
+        [data-theme="dark"] .admin-action.logout:hover { background:#3a2024!important; border-color:#7a373f!important; color:#fecaca!important; }
+        [data-theme="dark"] .admin-page .card { background:#171a1f!important; border-color:#2b3038!important; box-shadow:0 6px 18px rgba(0,0,0,.22)!important; }
+        [data-theme="dark"] .admin-page .card-header { background:transparent!important; border-color:#2b3038!important; }
+        [data-theme="dark"] .admin-page .sales-card { background:linear-gradient(135deg,#142820 0%,#17211d 100%)!important; }
+        [data-theme="dark"] .admin-page .bg-light,
+        [data-theme="dark"] .admin-page .table thead.bg-light { background:#20252d!important; }
+        [data-theme="dark"] .admin-page .table { --bs-table-bg:transparent; --bs-table-border-color:#303640; --bs-table-hover-bg:#20252d; }
+        [data-theme="dark"] .admin-page .dataTables_wrapper .dataTables_filter input,
+        [data-theme="dark"] .admin-page .dataTables_wrapper .dataTables_length select { background:#20252d!important; border-color:#3a424e!important; color:#edf0f5!important; }
+        [data-theme="dark"] .admin-page .page-link { background:#20252d; border-color:#3a424e; color:#e5e7eb; }
+        [data-theme="dark"] .admin-page .page-item.disabled .page-link { background:#1a1e24; border-color:#2b3038; color:#717b8a; }
+        [data-theme="dark"] .admin-page .btn-outline-dark { border-color:#677181; color:#e5e7eb; }
+        [data-theme="dark"] .admin-page .btn-outline-dark:hover { background:#e5e7eb; border-color:#e5e7eb; color:#15181d; }
 
         /* Desktop collapsed state */
         #wrapper.toggled #sidebar-wrapper { width:76px; }
@@ -175,15 +206,17 @@
                      <i class="bi bi-list"></i>
                 </button>
 
-                <div class="ms-auto d-flex align-items-center gap-2">
-                     <button class="btn btn-sm btn-outline-secondary border-0" onclick="toggleTheme()" title="Toggle Theme">
+                <div class="ms-auto d-flex align-items-center admin-actions">
+                     <button class="btn btn-sm admin-action" type="button" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">
                         <i class="bi bi-moon-stars"></i>
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary border-0" onclick="toggleLanguage()" title="Toggle Language">
-                        <i class="bi bi-translate"></i>
-                    </button>
-                    <span class="admin-user d-none d-md-inline">@User.Identity?.Name</span>
-                    <partial name="_LoginPartial" />
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="admin-action" asp-area="Identity" asp-page="/Account/Manage/Index" title="Account settings" aria-label="Account settings"><i class="bi bi-person-circle"></i></a>
+                        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" class="m-0">
+                            <button type="submit" class="btn btn-sm admin-action logout" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
+                        </form>
+                    }
                 </div>
             </nav>
 

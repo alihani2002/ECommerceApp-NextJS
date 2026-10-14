@@ -269,6 +269,10 @@
     <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     <script>
         $(document).ready(function () {
+            const dashboardCharts = [];
+            const chartTheme = () => document.documentElement.getAttribute('data-theme') === 'dark'
+                ? { text: '#aeb7c4', grid: 'rgba(174, 183, 196, .16)' }
+                : { text: '#667085', grid: 'rgba(16, 24, 40, .10)' };
             // --- Chart Data ---
             const dailyData = @Html.Raw(Json.Serialize(Model.DailyOrders));
             const weeklyData = @Html.Raw(Json.Serialize(Model.WeeklyOrders));
@@ -277,7 +281,8 @@
 
             // Helper to render chart
             const renderChart = (ctxId, type, label, data, color) => {
-                new Chart(document.getElementById(ctxId), {
+                const theme = chartTheme();
+                const chart = new Chart(document.getElementById(ctxId), {
                     type: type,
                     data: {
                         labels: data.map(d => d.label),
@@ -298,17 +303,29 @@
                            legend: { display: false }
                        },
                        scales: {
-                           y: { beginAtZero: true, ticks: { precision: 0 } },
-                           x: { ticks: { maxRotation: 45, minRotation: 45 } }
+                           y: { beginAtZero: true, ticks: { precision: 0, color: theme.text }, grid: { color: theme.grid } },
+                           x: { ticks: { maxRotation: 45, minRotation: 45, color: theme.text }, grid: { color: theme.grid } }
                        }
                     }
                 });
+                dashboardCharts.push(chart);
             };
 
             renderChart('dailyChart', 'line', 'Orders', dailyData, '#0d6efd');
             renderChart('weeklyChart', 'bar', 'Orders', weeklyData, '#198754');
             renderChart('monthlyChart', 'bar', 'Orders', monthlyData, '#ffc107');
             renderChart('yearlyChart', 'bar', 'Orders', yearlyData, '#0dcaf0');
+
+            window.addEventListener('themechange', () => {
+                const theme = chartTheme();
+                dashboardCharts.forEach(chart => {
+                    chart.options.scales.x.ticks.color = theme.text;
+                    chart.options.scales.y.ticks.color = theme.text;
+                    chart.options.scales.x.grid.color = theme.grid;
+                    chart.options.scales.y.grid.color = theme.grid;
+                    chart.update();
+                });
+            });
 
             // --- DataTable ---
             // Initialize DataTable

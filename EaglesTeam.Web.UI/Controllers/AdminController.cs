@@ -263,6 +263,9 @@ namespace EaglesTeam.Web.UI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProduct(Product product, decimal? basePrice, IFormFileCollection? images)
         {
+            // A draft product may be created with no entered details. The database
+            // still receives a safe display name for its required Name column.
+            product.Name = string.IsNullOrWhiteSpace(product.Name) ? "Untitled product" : product.Name.Trim();
             product.TrackInventory = !product.IsUnlimitedStock;
             if (basePrice.HasValue)
             {
@@ -278,8 +281,10 @@ namespace EaglesTeam.Web.UI.Controllers
             }
             
             ModelState.Remove("Category");
+            ModelState.Remove("CategoryId");
             ModelState.Remove("Images");
             ModelState.Remove("BasePrice");
+            ModelState.Remove("Name");
 
             var sizeKeys = ModelState.Keys.Where(k => k.StartsWith("Sizes")).ToList();
             foreach (var key in sizeKeys)
