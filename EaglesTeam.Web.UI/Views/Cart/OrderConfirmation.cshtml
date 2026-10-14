@@ -40,17 +40,7 @@
                             <span class="fs-4 fw-bold text-dark">#@Model.Id</span>
                         </div>
 
-                        <!-- Payment Call to Action -->
-                         <div class="alert alert-warning border-0 bg-opacity-10 mb-4" role="alert">
-                            <h6 class="alert-heading fw-bold mb-1"><i class="bi bi-info-circle me-2"></i>Action Required</h6>
-                            <p class="mb-0 small">Please complete your 25% deposit payment via InstaPay to confirm your order.</p>
-                        </div>
-                        
-                        <div class="d-grid gap-2">
-                             <a href="https://ipn.eg/S/ahmdmostafa70/instapay/7XCRFV" target="_blank" class="btn btn-primary btn-lg" style="background: linear-gradient(135deg, #1F3327 0%, #2d4a3d 100%); border: none;">
-                                <i class="bi bi-credit-card-2-front me-2"></i>Pay via InstaPay
-                            </a>
-                        </div>
+                        <p class="alert alert-info border-0 mb-0" dir="rtl">خد اسكرين لرقم الاوردر علشان تقدر تتابعه</p>
                     </div>
                     <div class="card-footer bg-light p-4 text-center border-top">
                         <small class="text-muted d-block mb-3">Questions? <a href="https://wa.me/201025403900" class="text-decoration-none fw-bold" style="color: #1F3327;">Contact Support</a></small>
@@ -62,7 +52,7 @@
                             </div>
                              <div class="col-4">
                                 <small class="text-muted d-block text-uppercase" style="font-size: 10px;">Shipping</small>
-                                <strong>@Model.OrderItems.Sum(i => i.ShippingPrice * i.Quantity).ToString("N0") L.E</strong>
+                                <strong>@Model.OrderItems.Sum(i => i.ShippingPrice).ToString("N0") L.E</strong>
                             </div>
                              <div class="col-4">
                                 <small class="text-muted d-block text-uppercase" style="font-size: 10px;">Total</small>
@@ -157,11 +147,6 @@
                 console.log('Order #' + orderId + ' saved to guest history.');
             }
 
-            // Show Delivery Popup with slight delay for better UX
-            setTimeout(function() {
-                var deliveryModal = new bootstrap.Modal(document.getElementById('deliveryModal'));
-                deliveryModal.show();
-            }, 500);
         });
     </script>
 }

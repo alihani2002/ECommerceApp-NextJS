@@ -160,8 +160,8 @@ namespace EaglesTeam.Web.UI.Controllers
                         var de = i.Product.DiscountExpiryDate;
                         if (dp.HasValue && dp > 0 && de.HasValue && de > DateTime.UtcNow)
                             p = p * (1m - dp.Value / 100m);
-                        return (p + i.Product.ShippingPrice) * i.Quantity;
-                    });
+                        return p * i.Quantity;
+                    }) + items.Max(i => i.Product.ShippingPrice);
                     decimal discount = 0;
                     
                     if (coupon.IsGlobal)

@@ -19,15 +19,18 @@
     {
         <span class="discount-badge">Save <strong>-@discountPercent.Value%</strong></span>
     }
-    <div id="discount-timer" class="discount-timer">
-        <span>Offer ends in: </span>
-        <span class="timer-display">
-            <span class="timer-days">00</span>d
-            <span class="timer-hours">00</span>h
-            <span class="timer-mins">00</span>m
-            <span class="timer-secs">00</span>s
-        </span>
-    </div>
+    @if (hasDiscount && Model.DiscountEndDate != DateTime.MinValue && Model.DiscountEndDate > DateTime.UtcNow)
+    {
+        <div id="discount-timer" class="discount-timer">
+            <span>Offer ends in: </span>
+            <span class="timer-display">
+                <span class="timer-days">00</span>d
+                <span class="timer-hours">00</span>h
+                <span class="timer-mins">00</span>m
+                <span class="timer-secs">00</span>s
+            </span>
+        </div>
+    }
 </div>
 
 <style>
@@ -146,6 +149,9 @@
 
         const endDateStr = container.dataset.discountEnd;
         const endDate = new Date(endDateStr);
+
+        // Products without an expiring discount have no timer to update.
+        if (!endDateStr || Number.isNaN(endDate.getTime())) return;
 
         function updatePricing() {
             const currentFullPrice = parseFloat(container.dataset.currentFullPrice || container.dataset.fullPrice || '0');

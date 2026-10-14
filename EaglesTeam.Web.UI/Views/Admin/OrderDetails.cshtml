@@ -69,7 +69,7 @@
                                     <td class="align-middle text-center">@item.Quantity</td>
                                     <td class="align-middle">@item.Price.ToString("0") L.E</td>
                                     <td class="align-middle">@item.ShippingPrice.ToString("0") L.E</td>
-                                    <td class="align-middle fw-bold">@(((item.Price + item.ShippingPrice) * item.Quantity).ToString("0")) L.E</td>
+                                    <td class="align-middle fw-bold">@((item.Price * item.Quantity + item.ShippingPrice).ToString("0")) L.E</td>
                                 </tr>
                             }
                         </tbody>

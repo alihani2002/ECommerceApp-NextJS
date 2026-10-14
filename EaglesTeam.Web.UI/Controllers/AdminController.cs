@@ -261,17 +261,12 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateProduct(Product product, decimal? basePrice, IFormFileCollection? images)
+        public async Task<IActionResult> CreateProduct(Product product, IFormFileCollection? uploadedImages)
         {
             // A draft product may be created with no entered details. The database
             // still receives a safe display name for its required Name column.
             product.Name = string.IsNullOrWhiteSpace(product.Name) ? "Untitled product" : product.Name.Trim();
             product.TrackInventory = !product.IsUnlimitedStock;
-            if (basePrice.HasValue)
-            {
-                product.BasePrice = basePrice;
-            }
-
             // Filter out empty size rows
             if (product.Sizes != null)
             {
@@ -280,16 +275,26 @@ namespace EaglesTeam.Web.UI.Controllers
                     .ToList();
             }
             
-            ModelState.Remove("Category");
-            ModelState.Remove("CategoryId");
-            ModelState.Remove("Images");
-            ModelState.Remove("BasePrice");
-            ModelState.Remove("Name");
+            // This is a draft form: empty optional controls must not prevent a
+            // save.  Revalidate the normalized values below rather than keeping
+            // binder errors such as "The value '' is invalid."
+            ModelState.Clear();
 
-            var sizeKeys = ModelState.Keys.Where(k => k.StartsWith("Sizes")).ToList();
-            foreach (var key in sizeKeys)
+            if (product.BasePrice is < 0)
             {
-                ModelState.Remove(key);
+                ModelState.AddModelError(nameof(product.BasePrice), "Price must be greater than or equal to 0.");
+            }
+            if (product.DiscountPercentage is < 0 or > 100)
+            {
+                ModelState.AddModelError(nameof(product.DiscountPercentage), "Sale discount must be between 0 and 100.");
+            }
+            if (product.Stock < 0)
+            {
+                ModelState.AddModelError(nameof(product.Stock), "Stock must be greater than or equal to 0.");
+            }
+            if (product.ShippingPrice < 0)
+            {
+                ModelState.AddModelError(nameof(product.ShippingPrice), "Shipping price must be greater than or equal to 0.");
             }
 
             if (product.Sizes != null)
@@ -311,7 +316,7 @@ namespace EaglesTeam.Web.UI.Controllers
             if (ModelState.IsValid)
             {
                 var colorImages = ExtractColorImagesFromForm();
-                await _productService.CreateProductAsync(product, images, colorImages);
+                await _productService.CreateProductAsync(product, uploadedImages, colorImages);
                 TempData["Success"] = $"Product '{product.Name}' created successfully!";
                 return RedirectToAction(nameof(ManageProducts));
             }

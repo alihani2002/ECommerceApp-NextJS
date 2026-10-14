@@ -42,7 +42,7 @@
                 {
                  
                     <li class="nav-item me-3">
-                        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Context.Request.Path">
+                        <form class="form-inline" method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
                             <button type="submit" class="nav-link nav-logout-btn">@Localizer["Logout"]</button>
                         </form>
                     </li>

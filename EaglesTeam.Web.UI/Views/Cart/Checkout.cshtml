@@ -15,7 +15,7 @@
     };
 
     var itemsSubtotal = Model.Sum(i => i.Quantity * effectivePrice(i));
-    var shippingTotal = Model.Sum(i => i.Quantity * i.Product.ShippingPrice);
+    var shippingTotal = Model.Any() ? Model.Max(i => i.Product.ShippingPrice) : 0;
     var total = itemsSubtotal + shippingTotal;
     var woodColors = ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>;
 }
@@ -151,10 +151,6 @@
                                                     @if (item.WoodColor != null)
                                                     {
                                                         <br /><small class="text-muted"><i class="bi bi-palette"></i> Wood: <strong>@item.WoodColor.Name</strong></small>
-                                                    }
-                                                    @if(item.Product.ShippingPrice > 0)
-                                                    {
-                                                        <br /><small class="text-muted">Shipping: @((item.Product.ShippingPrice * item.Quantity).ToString("0")) L.E</small>
                                                     }
                                                 </td>
                                                 <td>@((item.Quantity * effectivePrice(item)).ToString("0")) L.E</td>

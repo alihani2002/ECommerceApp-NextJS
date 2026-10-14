@@ -69,7 +69,8 @@ namespace EaglesTeam.Services.Implementations
                 throw new InvalidOperationException("Cart is empty");
             }
 
-            // Calculate Total Amount based on ProductSize Price or BasePrice + Shipping
+            // Shipping is charged once per checkout, not once per cart item.
+            var orderShipping = cartItems.Max(item => item.Product.ShippingPrice);
             decimal totalAmount = 0;
             foreach (var item in cartItems)
             {
@@ -80,9 +81,9 @@ namespace EaglesTeam.Services.Implementations
                 {
                     price = price * (1m - discPct.Value / 100m);
                 }
-                decimal shipping = item.Product.ShippingPrice;
-                totalAmount += (price + shipping) * item.Quantity;
+                totalAmount += price * item.Quantity;
             }
+            totalAmount += orderShipping;
 
             // Apply Coupon
             decimal discount = 0;
@@ -159,6 +160,7 @@ namespace EaglesTeam.Services.Implementations
                 woodColorCache = woodColors.ToDictionary(wc => wc.Id);
             }
 
+            var shippingAssigned = false;
             foreach (var item in cartItems)
             {
                 var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
@@ -175,9 +177,10 @@ namespace EaglesTeam.Services.Implementations
                     ProductName = item.Product.Name,
                     SizeName = item.ProductSize?.SizeName,
                     Price = price,
-                    ShippingPrice = item.Product.ShippingPrice,
+                    ShippingPrice = shippingAssigned ? 0 : orderShipping,
                     Quantity = item.Quantity
                 };
+                shippingAssigned = true;
 
                 // Set wood color per item
                 if (itemWoodColors != null && itemWoodColors.TryGetValue(item.Id, out var wcId) && woodColorCache.TryGetValue(wcId, out var wc))

@@ -213,7 +213,7 @@
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <a class="admin-action" asp-area="Identity" asp-page="/Account/Manage/Index" title="Account settings" aria-label="Account settings"><i class="bi bi-person-circle"></i></a>
-                        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" class="m-0">
+                        <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" class="m-0">
                             <button type="submit" class="btn btn-sm admin-action logout" title="Log out" aria-label="Log out"><i class="bi bi-box-arrow-right"></i></button>
                         </form>
                     }

@@ -10,7 +10,9 @@
     var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : productPrice;
     var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : productPrice;
 var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{minPrice:0} L.E - {maxPrice:0} L.E") : $"{productPrice:0} L.E";
-    var inStock = Model.Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+    var canPurchase = !Model.TrackInventory || Model.Stock > 0 || Model.ContinueSellingWhenOutOfStock;
+    var quantityLimit = Model.TrackInventory && !Model.ContinueSellingWhenOutOfStock ? Model.Stock : 9999;
+    var inStock = canPurchase ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
     var primaryImage = images.FirstOrDefault()?.ImageUrl ?? siteSettings.LogoUrl ?? siteSettings.FaviconUrl ?? string.Empty;
 }
 
@@ -267,7 +269,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
             decimal currentPrice = fullPrice;
             decimal? oldPrice = null;
 
-            if (discountPct.HasValue && discountPct > 0 && expiry.HasValue && expiry > DateTime.UtcNow)
+            if (discountPct.HasValue && discountPct > 0 && (!expiry.HasValue || expiry > DateTime.UtcNow))
             {
                 oldPrice = fullPrice;
                 currentPrice = fullPrice * (1m - discountPct.Value / 100m);
@@ -297,9 +299,9 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                         var firstSize = Model.Sizes.First();
                         @foreach (var size in Model.Sizes)
                         {
-                            var isChecked = size == firstSize && Model.Stock > 0;
-                            <div class="size-option @(Model.Stock <= 0 ? "out-of-stock" : "")">
-                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" @(isChecked ? "checked" : "") @(Model.Stock <= 0 ? "disabled" : "")>
+                            var isChecked = size == firstSize && canPurchase;
+                            <div class="size-option @(!canPurchase ? "out-of-stock" : "")">
+                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" @(isChecked ? "checked" : "") @(!canPurchase ? "disabled" : "")>
                                 <label class="size-label" for="size-@size.Id">@size.SizeName</label>
                             </div>
                         }
@@ -341,16 +343,16 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
             <div class="buy-actions">
                 <div class="quantity-selector">
                     <button type="button" class="qty-btn" onclick="decrementQty()">-</button>
-                    <input type="number" id="quantityInput" name="quantity" class="quantity-input" value="1" min="1" max="@Model.Stock" readonly>
+                    <input type="number" id="quantityInput" name="quantity" class="quantity-input" value="1" min="1" max="@quantityLimit" readonly>
                     <button type="button" class="qty-btn" onclick="incrementQty()">+</button>
                 </div>
 
-                <button type="submit" id="addToCartBtn" class="add-to-cart-btn" @(Model.Stock > 0 ? "" : "disabled")>
+                <button type="submit" id="addToCartBtn" class="add-to-cart-btn" @(canPurchase ? "" : "disabled")>
                     Add to Cart
                 </button>
             </div>
 
-            <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(Model.Stock > 0 ? "" : "disabled")>BUY IT NOW</button>
+            <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(canPurchase ? "" : "disabled")>BUY IT NOW</button>
         </form>
 
        
@@ -389,7 +391,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                     if (isNaN(rawPrice)) return;
 
                     const now = new Date();
-                    const discountActive = discountPct > 0 && expiry && expiry > now;
+                    const discountActive = discountPct > 0 && (!expiry || expiry > now);
                     const discountedPrice = discountActive ? rawPrice * (1 - discountPct / 100) : rawPrice;
 
                     const currentPriceEl = document.querySelector('.current-price');
