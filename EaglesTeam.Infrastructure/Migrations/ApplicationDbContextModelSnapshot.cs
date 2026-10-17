@@ -525,6 +525,194 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.ToTable("ProductSizes");
                 });
 
+            modelBuilder.Entity("EaglesTeam.Core.Entities.ShippingRate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Governorate")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Governorate")
+                        .IsUnique();
+
+                    b.ToTable("ShippingRates");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Governorate = "Cairo",
+                            Price = 97m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Governorate = "Giza",
+                            Price = 97m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Governorate = "Qalyubia",
+                            Price = 97m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Governorate = "Alexandria",
+                            Price = 102m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Governorate = "Port Said",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Governorate = "Suez",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Governorate = "Ismailia",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Governorate = "Damietta",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Governorate = "Dakahlia",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Governorate = "Sharqia",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Governorate = "Gharbia",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Governorate = "Monufia",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Governorate = "Beheira",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Governorate = "Kafr El Sheikh",
+                            Price = 110m
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Governorate = "Faiyum",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Governorate = "Beni Suef",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Governorate = "Minya",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Governorate = "Assiut",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Governorate = "Sohag",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Governorate = "Qena",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Governorate = "Luxor",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Governorate = "Aswan",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Governorate = "Red Sea",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Governorate = "New Valley",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Governorate = "Matrouh",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Governorate = "North Sinai",
+                            Price = 140m
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Governorate = "South Sinai",
+                            Price = 140m
+                        });
+                });
+
             modelBuilder.Entity("EaglesTeam.Core.Entities.SiteSettings", b =>
                 {
                     b.Property<int>("Id")

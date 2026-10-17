@@ -36,7 +36,10 @@ namespace EaglesTeam.Services.Interfaces
             string? country = null,
             string? addressLine2 = null,
             string? state = null,
-            string? postZip = null);
+            string? postZip = null,
+            int? sizeId = null,
+            string? couponCode = null);
+        Task<(bool Valid, decimal Discount)> PreviewProductCouponAsync(int productId, int? sizeId, string? couponCode);
         Task<IEnumerable<Order>> GetUserOrdersAsync(string userId);
         Task<IEnumerable<Order>> GetAllOrdersAsync(); // For Admin
         Task<Order?> GetOrderByIdAsync(int id);

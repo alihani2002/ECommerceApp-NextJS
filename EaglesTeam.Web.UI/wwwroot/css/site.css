@@ -1076,3 +1076,13 @@ body .whatsapp-float.whatsapp-not-configured {
     .custom-navbar .container { height: 62px; max-width: 100% !important; }
     .custom-navbar .navbar-brand-centered { font-size: 1.2rem !important; letter-spacing: .14em !important; }
 }
+
+/* Compact product cards on small screens */
+@media (max-width: 575.98px) {
+    .product-card .product-item { padding-bottom: 10px; }
+    .product-card .product-item h3 { font-size: 14px; margin-bottom: 4px; }
+    .product-card .product-item strong,
+    .product-card .product-item .discounted-price { font-size: 15px !important; }
+    .product-card .product-item .btn-view-details { padding: 6px 14px; font-size: 11px; }
+    .product-card .product-item .mt-3 { margin-top: .5rem !important; }
+}

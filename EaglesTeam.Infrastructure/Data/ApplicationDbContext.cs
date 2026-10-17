@@ -23,6 +23,7 @@ namespace EaglesTeam.Infrastructure.Data
         public DbSet<WoodColor> WoodColors { get; set; }
         public DbSet<Visitor> Visitors { get; set; }
         public DbSet<SiteSettings> SiteSettings { get; set; }
+        public DbSet<ShippingRate> ShippingRates { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -30,6 +31,13 @@ namespace EaglesTeam.Infrastructure.Data
             // Global Query Filter for Soft Delete
             modelBuilder.Entity<Category>().HasQueryFilter(e => !e.IsDeleted);
             modelBuilder.Entity<Product>().HasQueryFilter(e => !e.IsDeleted);
+
+            modelBuilder.Entity<ShippingRate>(e =>
+            {
+                e.HasIndex(r => r.Governorate).IsUnique();
+                e.Property(r => r.Price).HasColumnType("decimal(18,2)");
+                e.HasData(ShippingRate.DefaultRates.Select((r, i) => new ShippingRate { Id = i + 1, Governorate = r.Name, Price = r.Price }));
+            });
         }
     }
 }
