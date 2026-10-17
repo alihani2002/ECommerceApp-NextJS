@@ -45,6 +45,42 @@ namespace EaglesTeam.Services.Implementations
             }
         }
 
+        public async Task<(bool Success, string Message)> SendTestAsync(string? token, string? chatIds)
+        {
+            var (savedToken, savedChatIds) = await GetRecipientsAsync();
+            token = string.IsNullOrWhiteSpace(token) ? savedToken : token.Trim();
+            var ids = string.IsNullOrWhiteSpace(chatIds)
+                ? savedChatIds
+                : chatIds.Split(new[] { ',', ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToArray();
+
+            if (string.IsNullOrWhiteSpace(token)) return (false, "Enter the bot token first.");
+            if (ids.Length == 0) return (false, "Enter at least one chat ID first.");
+
+            var failures = new List<string>();
+            foreach (var id in ids)
+            {
+                try
+                {
+                    var response = await PostAsync($"https://api.telegram.org/bot{token}/sendMessage", new { chat_id = id, text = "✅ Test message from your store. Telegram order notifications are working." });
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        var body = await response.Content.ReadAsStringAsync();
+                        string reason = body;
+                        try { reason = JsonDocument.Parse(body).RootElement.GetProperty("description").GetString() ?? body; } catch { }
+                        failures.Add($"{id}: {reason}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failures.Add($"{id}: {ex.Message}");
+                }
+            }
+
+            return failures.Count == 0
+                ? (true, $"Test message sent to {ids.Length} chat(s).")
+                : (false, "Failed - " + string.Join("; ", failures));
+        }
+
         private async Task<(string Token, string[] ChatIds)> GetRecipientsAsync()
         {
             using var scope = _scopeFactory.CreateScope();

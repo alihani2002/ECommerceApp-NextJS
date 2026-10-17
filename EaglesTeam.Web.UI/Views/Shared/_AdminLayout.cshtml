@@ -1,6 +1,8 @@
 @inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 @{
     var adminSettings = await SiteSettingsService.GetAsync();
+    var adminFaviconUrl = adminSettings.FaviconUrl ?? adminSettings.LogoUrl ?? "/favicon.ico";
+    var adminInitials = string.Concat(adminSettings.BrandName.Split(new[] { ' ', '-', '.' }, StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
 }
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -8,6 +10,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - @adminSettings.BrandName Admin</title>
+    <link rel="icon" href="@adminFaviconUrl" sizes="any" />
     <link id="bootstrap-theme" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EaglesTeam.Web.UI.styles.css" asp-append-version="true" />
@@ -82,8 +85,8 @@
         .sidebar-bottom .btn { border-radius:8px; font-size:.83rem; }
         .admin-topbar { height:64px; background:#fff; border-bottom:1px solid var(--admin-line)!important; padding:0 24px!important; }
         .admin-topbar .btn { padding:8px 10px; border-radius:8px; }
-        #menu-toggle { width:38px; height:38px; display:grid; place-items:center; color:#fff; background:#17191d; border-color:#17191d; box-shadow:0 3px 10px rgba(23,25,29,.2); }
-        #menu-toggle:hover { background:#343941; border-color:#343941; }
+        #menu-toggle { width:38px; height:38px; display:grid; place-items:center; color:#15171a; background:#fff; border:1px solid #e1e3e7; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+        #menu-toggle:hover, #menu-toggle:focus, #menu-toggle:active { background:#f3f4f6!important; border-color:#d3d6db!important; color:#15171a!important; }
         .admin-page { max-width:1600px; margin:0 auto; padding:30px 32px!important; }
         .admin-actions { gap:8px!important; }
         .admin-action { width:36px; height:36px; display:grid; place-items:center; padding:0!important; border:1px solid #e5e7eb!important; border-radius:10px!important; color:#4b5563!important; background:#fff!important; text-decoration:none; transition:all .18s ease; }
@@ -94,15 +97,7 @@
         /* Admin dark theme: keep the complete dashboard on one visual system. */
         [data-theme="dark"] body { background:#0d0f12; color:#edf0f5; }
         [data-theme="dark"] #page-content-wrapper { background:#0d0f12; }
-        [data-theme="dark"] #sidebar-wrapper,
         [data-theme="dark"] .admin-topbar { background:#15181d!important; border-color:#2b3038!important; }
-        [data-theme="dark"] .sidebar-heading { color:#f3f4f6; }
-        [data-theme="dark"] .admin-subtitle,
-        [data-theme="dark"] .sidebar-section { color:#929baa; }
-        [data-theme="dark"] .list-group-item { color:#c1c8d2; }
-        [data-theme="dark"] .list-group-item:hover { background:#20252d; color:#fff; }
-        [data-theme="dark"] .list-group-item.active { background:#f3f4f6; color:#15181d; box-shadow:none; }
-        [data-theme="dark"] .sidebar-bottom { border-color:#2b3038; }
         [data-theme="dark"] .admin-action { background:#1d2229!important; border-color:#333a45!important; color:#dce2ea!important; }
         [data-theme="dark"] .admin-action:hover { background:#292f38!important; border-color:#4a5361!important; color:#fff!important; }
         [data-theme="dark"] .admin-action.logout:hover { background:#3a2024!important; border-color:#7a373f!important; color:#fecaca!important; }
@@ -159,7 +154,7 @@
         <!-- Sidebar -->
         <div id="sidebar-wrapper">
             <div class="sidebar-heading">
-                <div class="admin-wordmark"><span class="admin-mark">AC</span><span>Agha-Clothes.eg<small class="admin-subtitle">Store administration</small></span></div>
+                <div class="admin-wordmark"><span class="admin-mark">@adminInitials</span><span>@adminSettings.BrandName<small class="admin-subtitle">Store administration</small></span></div>
             </div>
             <div class="list-group list-group-flush">
                 <div class="sidebar-section">Overview</div>

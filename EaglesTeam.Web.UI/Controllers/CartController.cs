@@ -18,9 +18,11 @@ namespace EaglesTeam.Web.UI.Controllers
         private readonly ICouponService _couponService;
         private readonly IHubContext<OrderHub> _hubContext;
         private readonly IWoodColorService _woodColorService;
+        private readonly IShippingService _shippingService;
 
-        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService, ICouponService couponService, IHubContext<OrderHub> hubContext, IWoodColorService woodColorService)
+        public CartController(ICartService cartService, UserManager<ApplicationUser> userManager, IOrderService orderService, IProductService productService, ICouponService couponService, IHubContext<OrderHub> hubContext, IWoodColorService woodColorService, IShippingService shippingService)
         {
+            _shippingService = shippingService;
             _cartService = cartService;
             _userManager = userManager;
             _orderService = orderService;
@@ -29,6 +31,8 @@ namespace EaglesTeam.Web.UI.Controllers
             _hubContext = hubContext;
             _woodColorService = woodColorService;
         }
+
+        private async Task LoadShippingRatesAsync() => ViewBag.ShippingRates = await _shippingService.GetRatesAsync();
 
         private string? GetAuthenticatedUserId() => _userManager.GetUserId(User);
 
@@ -161,7 +165,7 @@ namespace EaglesTeam.Web.UI.Controllers
                         if (dp.HasValue && dp > 0 && de.HasValue && de > DateTime.UtcNow)
                             p = p * (1m - dp.Value / 100m);
                         return p * i.Quantity;
-                    }) + items.Max(i => i.Product.ShippingPrice);
+                    });
                     decimal discount = 0;
                     
                     if (coupon.IsGlobal)
@@ -180,7 +184,7 @@ namespace EaglesTeam.Web.UI.Controllers
                                  var de = i.Product.DiscountExpiryDate;
                                  if (dp.HasValue && dp > 0 && de.HasValue && de > DateTime.UtcNow)
                                      p = p * (1m - dp.Value / 100m);
-                                 return (p + i.Product.ShippingPrice) * i.Quantity;
+                                 return p * i.Quantity;
                              });
                              discount = coupon.Type == Core.Entities.DiscountType.Percentage ? eligibleAmount * (coupon.Value / 100) : coupon.Value;
                              if (discount > eligibleAmount) discount = eligibleAmount;
@@ -197,6 +201,8 @@ namespace EaglesTeam.Web.UI.Controllers
             }
 
             ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+
+            await LoadShippingRatesAsync();
 
             return View(items);
         }
@@ -220,6 +226,7 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 ModelState.AddModelError("", "Address and Phone Number are required.");
                 ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+                await LoadShippingRatesAsync();
                 return View(await _cartService.GetCartItemsAsync(GetCartIdentifier()));
             }
 
@@ -262,17 +269,33 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 ModelState.AddModelError("", ex.Message);
                 ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+                await LoadShippingRatesAsync();
                 return View(await _cartService.GetCartItemsAsync(GetCartIdentifier()));
             }
         }
         [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> BuyNow(int productId)
+        public async Task<IActionResult> BuyNow(int productId, int? sizeId = null)
         {
             var product = await _productService.GetProductByIdAsync(productId);
             if (product == null) return NotFound();
             ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+            await LoadShippingRatesAsync();
+            ViewBag.SizeId = sizeId;
             return View(product);
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        public async Task<IActionResult> PreviewBuyNowCoupon(int productId, int? sizeId, string? code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                return Json(new { success = false, message = "من فضلك أدخل كود الخصم." });
+
+            var (valid, discount) = await _orderService.PreviewProductCouponAsync(productId, sizeId, code.Trim());
+            return valid
+                ? Json(new { success = true, discount, message = "تم تطبيق الكوبون بنجاح." })
+                : Json(new { success = false, message = "كود الخصم غير صالح أو لا ينطبق على هذا المنتج." });
         }
 
         [AllowAnonymous]
@@ -290,13 +313,17 @@ namespace EaglesTeam.Web.UI.Controllers
             string? Country,
             string? AddressLine2,
             string? State,
-            string? PostZip)
+            string? PostZip,
+            int? sizeId = null,
+            string? couponCode = null)
         {
             if (string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(phoneNumber))
             {
                 ModelState.AddModelError("", "Address and Phone Number are required.");
                 var product = await _productService.GetProductByIdAsync(productId);
                 ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+                await LoadShippingRatesAsync();
+                ViewBag.SizeId = sizeId;
                 return View(product);
             }
 
@@ -318,7 +345,9 @@ namespace EaglesTeam.Web.UI.Controllers
                     Country,
                     AddressLine2,
                     State,
-                    PostZip);
+                    PostZip,
+                    sizeId,
+                    couponCode);
 
                 // Notify Hub
                 await _hubContext.Clients.All.SendAsync("ReceiveNewOrder", order.Id);
@@ -330,6 +359,8 @@ namespace EaglesTeam.Web.UI.Controllers
                 ModelState.AddModelError("", ex.Message);
                 var product = await _productService.GetProductByIdAsync(productId);
                 ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
+                await LoadShippingRatesAsync();
+                ViewBag.SizeId = sizeId;
                 return View(product);
             }
         }

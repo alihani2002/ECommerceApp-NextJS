@@ -16,6 +16,7 @@ namespace EaglesTeam.Core.Interfaces
         DbSet<Visitor> Visitors { get; }
         DbSet<WoodColor> WoodColors { get; }
         DbSet<SiteSettings> SiteSettings { get; }
+        DbSet<ShippingRate> ShippingRates { get; }
 
         int SaveChanges();
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

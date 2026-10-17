@@ -174,7 +174,7 @@
                 {
                     finalPrice = displayPriceValue * (1 - (product.DiscountPercentage ?? 0) / 100);
                 }
-                <div class="col-12 col-md-6 col-lg-3 mb-4 product-card" data-name="@product.Name.ToLower()" data-price="@finalPrice">
+                <div class="col-6 col-md-4 col-lg-3 mb-3 product-card" data-name="@product.Name.ToLower()" data-price="@finalPrice">
                     <div class="product-item">
                         <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="d-block mb-3" aria-label="@product.Name">
                             <div class="product-thumbnail-wrap position-relative" style="overflow: hidden;">

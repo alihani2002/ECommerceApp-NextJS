@@ -204,9 +204,14 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
         color: #fff;
     }
 
+    .product-description p { margin: 0 0 .75rem; }
+    .product-description .desc-heading { font-size: 1rem; font-weight: 700; margin: 1.25rem 0 .5rem; color: #15171a; }
+    .product-description .desc-heading strong { font-weight: 700; }
+    .product-description .desc-list { padding-inline-start: 1.25rem; margin: 0 0 .75rem; }
+    .product-description .desc-list li { margin-bottom: .45rem; }
     .product-description {
-        font-size: 0.9rem;
-        line-height: 1.6;
+        font-size: 0.95rem;
+        line-height: 1.9;
         color: #444;
         margin-top: 2rem;
         border-top: 1px solid #eee;
@@ -282,21 +287,20 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
             DiscountEndDate = expiry ?? DateTime.MinValue,
             Currency = "L.E"
         })
-        <div class="shipping-info">Shipping: @Model.ShippingPrice.ToString("0") L.E</div>
 
-        <div class="product-description">
-            <p>@Model.Description</p>
+        <div class="product-description" dir="auto">
+            @Html.Raw(EaglesTeam.Web.UI.Helpers.DescriptionFormatter.ToHtml(Model.Description))
         </div>
 
         <form asp-controller="Cart" asp-action="AddToCart" method="post" id="addToCartForm">
             <input type="hidden" name="productId" value="@Model.Id" />
 
-            <div class="mb-4">
-                <span class="size-selector-label">Size</span>
-                <div class="size-options">
-                    @if (Model.Sizes != null && Model.Sizes.Any())
-                    {
-                        var firstSize = Model.Sizes.First();
+            @if (Model.Sizes != null && Model.Sizes.Any())
+            {
+                var firstSize = Model.Sizes.First();
+                <div class="mb-4">
+                    <span class="size-selector-label">Size</span>
+                    <div class="size-options">
                         @foreach (var size in Model.Sizes)
                         {
                             var isChecked = size == firstSize && canPurchase;
@@ -305,13 +309,9 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                                 <label class="size-label" for="size-@size.Id">@size.SizeName</label>
                             </div>
                         }
-                    }
-                    else
-                    {
-                        <p>No sizes available.</p>
-                    }
+                    </div>
                 </div>
-            </div>
+            }
 
             @if (ViewBag.RequiresWoodColor != false && ViewBag.WoodColors != null)
             {
@@ -481,19 +481,10 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                         return;
                     }
 
-                    const formData = $(addToCartForm).serialize();
-                    $.ajax({
-                        url: '/Cart/AddToCartJson',
-                        type: 'POST',
-                        data: formData,
-                        success: function(response) {
-                            if(response.success) {
-                                window.location.href = '/Cart/Checkout';
-                            } else {
-                                alert(response.message || 'Error processing request.');
-                            }
-                        }
-                    });
+                    const checkedSize = document.querySelector('input[name="productSizeId"]:checked');
+                    let url = '/Cart/BuyNow?productId=@Model.Id';
+                    if (checkedSize) url += '&sizeId=' + encodeURIComponent(checkedSize.value);
+                    window.location.href = url;
                 });
             }
         });

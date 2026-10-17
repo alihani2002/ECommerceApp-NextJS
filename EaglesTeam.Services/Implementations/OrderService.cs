@@ -39,6 +39,17 @@ namespace EaglesTeam.Services.Implementations
             return baseUrl.TrimEnd('/') + url;
         }
 
+        // Shipping is priced per governorate (Admin -> Site Settings). Charged once per order.
+        private async Task<decimal> GetShippingForStateAsync(string? state)
+        {
+            if (string.IsNullOrWhiteSpace(state)) return 0;
+            var name = state.Trim();
+            return await _context.ShippingRates
+                .Where(r => r.Governorate == name)
+                .Select(r => r.Price)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<Order> CreateOrderAsync(
             string cartIdentifier,
             string? userId,
@@ -69,8 +80,7 @@ namespace EaglesTeam.Services.Implementations
                 throw new InvalidOperationException("Cart is empty");
             }
 
-            // Shipping is charged once per checkout, not once per cart item.
-            var orderShipping = cartItems.Max(item => item.Product.ShippingPrice);
+            var orderShipping = await GetShippingForStateAsync(state);
             decimal totalAmount = 0;
             foreach (var item in cartItems)
             {
@@ -83,9 +93,8 @@ namespace EaglesTeam.Services.Implementations
                 }
                 totalAmount += price * item.Quantity;
             }
-            totalAmount += orderShipping;
 
-            // Apply Coupon
+            // Apply Coupon (discount applies to products only, not shipping)
             decimal discount = 0;
             int? couponId = null;
 
@@ -105,7 +114,7 @@ namespace EaglesTeam.Services.Implementations
                         var eligibleItems = cartItems.Where(i => i.ProductId == coupon.ProductId.Value);
                         if (eligibleItems.Any())
                         {
-                            var eligibleAmount = eligibleItems.Sum(i => ((i.ProductSize?.Price ?? i.Product.BasePrice ?? 0) + i.Product.ShippingPrice) * i.Quantity);
+                            var eligibleAmount = eligibleItems.Sum(i => ((i.ProductSize?.Price ?? i.Product.BasePrice ?? 0)) * i.Quantity);
                             if (coupon.Type == DiscountType.Percentage)
                             {
                                 discount = eligibleAmount * (coupon.Value / 100);
@@ -122,7 +131,7 @@ namespace EaglesTeam.Services.Implementations
             }
 
             if (discount > totalAmount) discount = totalAmount;
-            var finalAmount = totalAmount - discount;
+            var finalAmount = totalAmount - discount + orderShipping;
 
             var order = new Order
             {
@@ -314,6 +323,33 @@ namespace EaglesTeam.Services.Implementations
             return order;
         }
 
+        // Coupon discount for a single-product order. Applies to the product amount only, never shipping.
+        private async Task<(Coupon? Coupon, decimal Discount)> ComputeProductCouponAsync(string? code, int productId, decimal unitPrice, int quantity)
+        {
+            if (string.IsNullOrWhiteSpace(code)) return (null, 0);
+            var now = DateTime.UtcNow;
+            var coupon = await _context.Coupons
+                .FirstOrDefaultAsync(c => c.Code == code && c.IsActive && c.EndDate > now && c.StartDate <= now);
+            if (coupon == null) return (null, 0);
+            if (!coupon.IsGlobal && coupon.ProductId != productId) return (null, 0);
+
+            var amount = unitPrice * quantity;
+            var discount = coupon.Type == DiscountType.Percentage ? amount * (coupon.Value / 100) : coupon.Value;
+            return (coupon, Math.Min(Math.Max(discount, 0), amount));
+        }
+
+        public async Task<(bool Valid, decimal Discount)> PreviewProductCouponAsync(int productId, int? sizeId, string? couponCode)
+        {
+            var product = await _context.Products.Include(p => p.Sizes).FirstOrDefaultAsync(p => p.Id == productId);
+            if (product == null) return (false, 0);
+            var size = (sizeId.HasValue ? product.Sizes.FirstOrDefault(x => x.Id == sizeId.Value) : null) ?? product.Sizes.FirstOrDefault();
+            decimal price = size?.Price ?? product.BasePrice ?? 0;
+            if (product.DiscountPercentage.HasValue && product.DiscountPercentage > 0 && (!product.DiscountExpiryDate.HasValue || product.DiscountExpiryDate > DateTime.UtcNow))
+                price = price * (1m - product.DiscountPercentage.Value / 100m);
+            var (coupon, discount) = await ComputeProductCouponAsync(couponCode, productId, price, 1);
+            return (coupon != null, discount);
+        }
+
         public async Task<Order> CreateOrderFromProductAsync(
             string? userId,
             int productId,
@@ -329,7 +365,9 @@ namespace EaglesTeam.Services.Implementations
             string? country = null,
             string? addressLine2 = null,
             string? state = null,
-            string? postZip = null)
+            string? postZip = null,
+            int? sizeId = null,
+            string? couponCode = null)
         {
             var product = await _context.Products
                 .Include(p => p.Sizes)
@@ -341,7 +379,7 @@ namespace EaglesTeam.Services.Implementations
                 throw new InvalidOperationException("Product not found");
             }
 
-            var size = product.Sizes.FirstOrDefault();
+            var size = (sizeId.HasValue ? product.Sizes.FirstOrDefault(x => x.Id == sizeId.Value) : null) ?? product.Sizes.FirstOrDefault();
             decimal price = size?.Price ?? product.BasePrice ?? 0;
             var discPct = product.DiscountPercentage;
             var discExpiry = product.DiscountExpiryDate;
@@ -349,7 +387,8 @@ namespace EaglesTeam.Services.Implementations
             {
                 price = price * (1m - discPct.Value / 100m);
             }
-            decimal shipping = product.ShippingPrice;
+            decimal shipping = await GetShippingForStateAsync(state);
+            var (appliedCoupon, couponDiscount) = await ComputeProductCouponAsync(couponCode, product.Id, price, quantity);
 
             var order = new Order
             {
@@ -366,7 +405,9 @@ namespace EaglesTeam.Services.Implementations
                 State = state,
                 PostZip = postZip,
                 Status = OrderStatus.Pending,
-                TotalAmount = (price + shipping) * quantity,
+                TotalAmount = price * quantity - couponDiscount + shipping,
+                DiscountAmount = couponDiscount,
+                CouponId = appliedCoupon?.Id,
                 IsSeenByAdmin = false,
                 OrderDate = DateTime.Now
             };

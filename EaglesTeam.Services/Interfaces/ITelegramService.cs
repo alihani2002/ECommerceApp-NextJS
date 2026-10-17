@@ -4,5 +4,6 @@ namespace EaglesTeam.Services.Interfaces
     {
         Task SendMessageAsync(string message);
         Task SendPhotoAsync(string photoUrl, string caption);
+        Task<(bool Success, string Message)> SendTestAsync(string? token, string? chatIds);
     }
 }

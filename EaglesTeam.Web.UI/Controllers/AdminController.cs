@@ -292,10 +292,6 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 ModelState.AddModelError(nameof(product.Stock), "Stock must be greater than or equal to 0.");
             }
-            if (product.ShippingPrice < 0)
-            {
-                ModelState.AddModelError(nameof(product.ShippingPrice), "Shipping price must be greater than or equal to 0.");
-            }
 
             if (product.Sizes != null)
             {
@@ -464,16 +460,30 @@ namespace EaglesTeam.Web.UI.Controllers
 
         // --- Storefront settings ---
         [HttpGet]
-        public async Task<IActionResult> SiteSettings()
+        public async Task<IActionResult> SiteSettings([FromServices] EaglesTeam.Services.Interfaces.IShippingService shippingService)
         {
+            ViewBag.ShippingRates = await shippingService.GetRatesAsync();
             return View(await _siteSettingsService.GetAsync());
         }
 
         [HttpPost]
-        public async Task<IActionResult> SiteSettings(SiteSettings model, IFormFile? logoFile, IFormFile? faviconFile, IFormFile? heroImageFile)
+        public async Task<IActionResult> TestTelegram(string? token, string? chatIds, [FromServices] EaglesTeam.Services.Interfaces.ITelegramService telegramService)
+        {
+            var (success, message) = await telegramService.SendTestAsync(token, chatIds);
+            return Json(new { success, message });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SiteSettings(SiteSettings model, IFormFile? logoFile, IFormFile? faviconFile, IFormFile? heroImageFile, Dictionary<int, decimal>? shippingPrices, [FromServices] EaglesTeam.Services.Interfaces.IShippingService shippingService)
         {
             if (!ModelState.IsValid)
+            {
+                ViewBag.ShippingRates = await shippingService.GetRatesAsync();
                 return View(model);
+            }
+
+            if (shippingPrices != null)
+                await shippingService.SaveRatesAsync(shippingPrices);
 
             var settings = await _siteSettingsService.GetAsync();
             settings.BrandName = model.BrandName;
