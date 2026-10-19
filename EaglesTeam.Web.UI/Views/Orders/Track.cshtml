@@ -52,7 +52,7 @@
                                 <h2 class="h6 fw-bold mb-3">Items ordered</h2>
                                 @foreach (var item in Model.Result.Items)
                                 {
-                                    <div class="d-flex justify-content-between gap-3 mb-2 small"><div><strong>@item.ProductName</strong><span class="text-muted d-block">@(item.SizeName ?? "Default size")@(string.IsNullOrWhiteSpace(item.WoodColorName) ? "" : $" · {item.WoodColorName}") × @item.Quantity</span></div><strong>@((item.Price * item.Quantity).ToString("N0")) L.E</strong></div>
+                                    <div class="d-flex justify-content-between gap-3 mb-2 small"><div><strong>@item.ProductName</strong><span class="text-muted d-block">@(item.SizeName ?? "Default size") × @item.Quantity</span></div><strong>@((item.Price * item.Quantity).ToString("N0")) L.E</strong></div>
                                 }
                                 <div class="d-flex justify-content-between border-top pt-2 mt-2 small"><span>Shipping</span><strong>@Model.Result.Items.Sum(item => item.ShippingPrice).ToString("N0") L.E</strong></div>
                                 @if (Model.Result.DiscountAmount > 0) { <div class="d-flex justify-content-between text-success small mt-1"><span>Discount</span><strong>-@Model.Result.DiscountAmount.ToString("N0") L.E</strong></div> }

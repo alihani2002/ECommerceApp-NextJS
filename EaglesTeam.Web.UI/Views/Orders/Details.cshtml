@@ -35,14 +35,10 @@
                                     <span class="ms-1">(Shipping: @item.ShippingPrice.ToString("0") L.E)</span>
                                 }
                             </div>
-                            @if (item.WoodColor != null || !string.IsNullOrEmpty(item.WoodColorName))
+                            @if (!string.IsNullOrEmpty(item.SizeName))
                             {
-                                <div class="d-flex align-items-center gap-1 mt-1">
-                                    @if (item.WoodColor != null)
-                                    {
-                                        <img src="@item.WoodColor.DisplayImageUrl" alt="@item.WoodColorName" class="rounded" style="height:25px;width:25px;object-fit:cover;" />
-                                    }
-                                    <small class="text-muted">Wood: <strong>@(item.WoodColorName ?? "N/A")</strong></small>
+                                <div class="mt-1">
+                                    <small class="badge bg-secondary">المقاس: @item.SizeName</small>
                                 </div>
                             }
                         </div>

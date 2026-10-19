@@ -3,19 +3,26 @@
 @{
     ViewData["Title"] = "Home";
     var siteSettings = await SiteSettingsService.GetAsync();
+    var heroTitle = !string.IsNullOrWhiteSpace(siteSettings.HeroTitle) ? siteSettings.HeroTitle : (!string.IsNullOrWhiteSpace(siteSettings.BrandName) ? siteSettings.BrandName : "AGHA");
+    var heroSubtitle = !string.IsNullOrWhiteSpace(siteSettings.HeroSubtitle) ? siteSettings.HeroSubtitle : "CLOTHES";
+    var heroDesc = !string.IsNullOrWhiteSpace(siteSettings.HeroDescription) ? siteSettings.HeroDescription : "Discover our latest collection.";
+    var heroPrimary = !string.IsNullOrWhiteSpace(siteSettings.HeroPrimaryColor) ? siteSettings.HeroPrimaryColor : "#111111";
+    var heroSecondary = !string.IsNullOrWhiteSpace(siteSettings.HeroSecondaryColor) ? siteSettings.HeroSecondaryColor : "#ffffff";
+    var heroOverlay = !string.IsNullOrWhiteSpace(siteSettings.HeroOverlayColor) ? siteSettings.HeroOverlayColor : "#000000";
+    var heroOpacity = siteSettings.HeroOverlayOpacity > 0 ? siteSettings.HeroOverlayOpacity : 0.45m;
 }
 
 <!-- Start Hero Section -->
-<div class="hero hero-home agha-hero" style="--hero-primary:@siteSettings.HeroPrimaryColor;--hero-secondary:@siteSettings.HeroSecondaryColor;--hero-overlay:@siteSettings.HeroOverlayColor;--hero-overlay-opacity:@siteSettings.HeroOverlayOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture);">
-    @if (!string.IsNullOrWhiteSpace(siteSettings.HeroImageUrl)) { <img src="@siteSettings.HeroImageUrl" class="hero-img-bg" alt="" /> }
+<div class="hero hero-home agha-hero" style="background-color:@heroPrimary !important;--hero-primary:@heroPrimary;--hero-secondary:@heroSecondary;--hero-overlay:@heroOverlay;--hero-overlay-opacity:@heroOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture);">
+    @if (!string.IsNullOrWhiteSpace(siteSettings.HeroImageUrl)) { <img src="@siteSettings.HeroImageUrl" class="hero-img-bg" alt="@heroTitle" /> }
     <div class="hero-overlay"></div>
     <div class="container">
         <div class="row justify-content-center align-items-center">
             <div class="col-lg-10">
                 <div class="intro-excerpt hero-copy">
-                    <h1 class="hero-brand">@siteSettings.HeroTitle</h1>
-                    <p class="hero-tag animate-fade-in-up-delay-1">@siteSettings.HeroSubtitle</p>
-                    <p class="hero-desc animate-fade-in-up-delay-2">@siteSettings.HeroDescription</p>
+                    <h1 class="hero-brand">@heroTitle</h1>
+                    <p class="hero-tag animate-fade-in-up-delay-1">@heroSubtitle</p>
+                    <p class="hero-desc animate-fade-in-up-delay-2">@heroDesc</p>
                     <div class="animate-fade-in-up-delay-3">
                         <a asp-controller="Shop" asp-action="Index" class="btn-hero-outline">GET YOURS NOW</a>
                     </div>

@@ -67,18 +67,14 @@
                             </div>
                         </div>
 
-                        @if (Model.OrderItems != null && Model.OrderItems.Any(oi => oi.WoodColorName != null))
+                        @if (Model.OrderItems != null && Model.OrderItems.Any(oi => !string.IsNullOrEmpty(oi.SizeName)))
                         {
                             <div class="mt-3 pt-3 border-top">
-                                <small class="text-muted d-block text-uppercase mb-1" style="font-size: 10px;">Wood Colors</small>
-                                @foreach (var oi in Model.OrderItems.Where(oi => oi.WoodColorName != null))
+                                <small class="text-muted d-block text-uppercase mb-1" style="font-size: 10px;">المقاسات</small>
+                                @foreach (var oi in Model.OrderItems.Where(oi => !string.IsNullOrEmpty(oi.SizeName)))
                                 {
                                     <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
-                                        @if (oi.WoodColor != null)
-                                        {
-                                            <img src="@oi.WoodColor.DisplayImageUrl" alt="@oi.WoodColorName" class="rounded" style="height: 30px; width: 30px; object-fit: cover;" />
-                                        }
-                                        <small><strong>@oi.ProductName:</strong> @oi.WoodColorName</small>
+                                        <small><strong>@oi.ProductName:</strong> <span class="badge bg-dark">@oi.SizeName</span></small>
                                     </div>
                                 }
                             </div>

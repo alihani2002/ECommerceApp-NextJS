@@ -240,7 +240,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
             {
                 @for (int i = 0; i < images.Count; i++)
                 {
-                    <div class="carousel-item @(i == 0 ? "active" : "")" data-wood-id="@(images[i].WoodColorId ?? 0)" data-image-url="@images[i].ImageUrl">
+                    <div class="carousel-item @(i == 0 ? "active" : "")" data-image-url="@images[i].ImageUrl">
                         <img src="@images[i].ImageUrl" class="d-block w-100 product-main-img" alt="@Model.Name" style="aspect-ratio: 1/1; object-fit: cover; transition: opacity 0.3s ease;">
                     </div>
                 }
@@ -310,33 +310,6 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                             </div>
                         }
                     </div>
-                </div>
-            }
-
-            @if (ViewBag.RequiresWoodColor != false && ViewBag.WoodColors != null)
-            {
-                <div class="mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="size-selector-label mb-0">Wood Color: <strong id="selectedColorNameText" class="text-dark">Select a color</strong> <span class="text-danger">*</span></span>
-                    </div>
-                    <input type="hidden" class="wood-color-input" name="woodColorId" required />
-                    <div class="d-flex flex-wrap gap-2 mt-2">
-                        @foreach (var wc in ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>)
-                        {
-                            var colorImg = Model.Images?.FirstOrDefault(i => i.WoodColorId == wc.Id)?.ImageUrl ?? "";
-                            <div class="wood-color-option border rounded p-1 text-center position-relative" 
-                                 data-wood-id="@wc.Id" 
-                                 data-color-name="@wc.Name" 
-                                 data-color-image="@colorImg"
-                                 style="cursor:pointer; transition: all 0.2s; width: 80px;">
-                                <img src="@wc.DisplayImageUrl" alt="@wc.Name" class="img-fluid rounded mb-1" style="height: 50px; width: 50px; object-fit: cover;" />
-                                <div class="small fw-bold text-truncate px-1" style="font-size: 0.7rem;" title="@wc.Name">@wc.Name</div>
-                                <span class="color-check-badge position-absolute top-0 end-0 bg-dark text-white rounded-circle d-none" 
-                                      style="width: 18px; height: 18px; font-size: 10px; line-height: 18px; text-align: center; transform: translate(25%, -25%); box-shadow: 0 2px 4px rgba(0,0,0,0.2);">✓</span>
-                            </div>
-                        }
-                    </div>
-                    <div class="wood-color-error text-danger small mt-1" style="display:none;">Please select a wood color.</div>
                 </div>
             }
 
@@ -441,12 +414,6 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                         return;
                     }
 
-                    const woodInput = document.querySelector('.wood-color-input');
-                    if (woodInput && !woodInput.value) {
-                        alert('Please select a wood color.');
-                        return;
-                    }
-
                     $.ajax({
                         url: '/Cart/AddToCartJson',
                         type: 'POST',
@@ -475,80 +442,12 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                         return;
                     }
 
-                    const woodInput = document.querySelector('.wood-color-input');
-                    if (woodInput && !woodInput.value) {
-                        alert('Please select a wood color first.');
-                        return;
-                    }
-
                     const checkedSize = document.querySelector('input[name="productSizeId"]:checked');
                     let url = '/Cart/BuyNow?productId=@Model.Id';
                     if (checkedSize) url += '&sizeId=' + encodeURIComponent(checkedSize.value);
                     window.location.href = url;
                 });
             }
-        });
-        
-        // Wood Color JS - Dynamic Color & Image Switcher
-        document.querySelectorAll('.wood-color-option').forEach(option => {
-            option.addEventListener('click', function() {
-                const woodId = this.dataset.woodId;
-                const colorName = this.dataset.colorName;
-                const colorImage = this.dataset.colorImage;
-
-                // Reset all options styling
-                document.querySelectorAll('.wood-color-option').forEach(o => {
-                    o.style.borderColor = '#dee2e6';
-                    o.style.boxShadow = 'none';
-                    o.style.backgroundColor = '#ffffff';
-                    const badge = o.querySelector('.color-check-badge');
-                    if (badge) badge.classList.add('d-none');
-                });
-
-                // Highlight selected option
-                this.style.borderColor = '#1F3327';
-                this.style.boxShadow = '0 0 0 3px rgba(31,51,39,0.25)';
-                this.style.backgroundColor = '#f8f9fa';
-                const activeBadge = this.querySelector('.color-check-badge');
-                if (activeBadge) activeBadge.classList.remove('d-none');
-
-                // Update text label & input
-                const labelText = document.getElementById('selectedColorNameText');
-                if (labelText) labelText.textContent = colorName;
-                document.querySelector('.wood-color-input').value = woodId;
-                const err = document.querySelector('.wood-color-error');
-                if (err) err.style.display = 'none';
-
-                // Image Swap Logic
-                const carouselEl = document.getElementById('productCarousel');
-                if (carouselEl) {
-                    const slides = carouselEl.querySelectorAll('.carousel-item');
-                    let targetIndex = -1;
-
-                    // 1. Check if a slide matches this woodId
-                    slides.forEach((slide, idx) => {
-                        if (slide.dataset.woodId === woodId) {
-                            targetIndex = idx;
-                        }
-                    });
-
-                    if (targetIndex !== -1) {
-                        // Move Bootstrap carousel to target slide
-                        const bsCarousel = bootstrap.Carousel.getOrCreateInstance(carouselEl);
-                        bsCarousel.to(targetIndex);
-                    } else if (colorImage) {
-                        // 2. If dedicated image exists but not in static slides, update active slide image with smooth fade
-                        const activeImg = carouselEl.querySelector('.carousel-item.active .product-main-img');
-                        if (activeImg) {
-                            activeImg.style.opacity = '0.3';
-                            setTimeout(() => {
-                                activeImg.src = colorImage;
-                                activeImg.style.opacity = '1';
-                            }, 150);
-                        }
-                    }
-                }
-            });
         });
     </script>
 }

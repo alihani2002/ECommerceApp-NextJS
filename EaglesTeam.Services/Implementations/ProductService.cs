@@ -59,7 +59,11 @@ namespace EaglesTeam.Services.Implementations
             {
                 product.Sizes = product.Sizes
                     .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
-                    .Select(s => { s.SizeName = s.SizeName!.Trim(); s.Price = product.BasePrice ?? s.Price; return s; })
+                    .Select(s => { 
+                        s.SizeName = s.SizeName!.Trim(); 
+                        s.Price = s.Price > 0 ? s.Price : (product.BasePrice ?? 0); 
+                        return s; 
+                    })
                     .ToList();
 
                 if (!product.BasePrice.HasValue && product.Sizes.Any())
@@ -116,13 +120,14 @@ namespace EaglesTeam.Services.Implementations
             // 2. Update existing and insert new sizes
             foreach (var submitted in submittedSizes)
             {
+                var effectivePrice = submitted.Price > 0 ? submitted.Price : (dbProduct.BasePrice ?? 0);
                 if (submitted.Id > 0)
                 {
                     var existing = dbProduct.Sizes.FirstOrDefault(s => s.Id == submitted.Id);
                     if (existing != null)
                     {
                         existing.SizeName = submitted.SizeName!.Trim();
-                        existing.Price = dbProduct.BasePrice ?? submitted.Price;
+                        existing.Price = effectivePrice;
                         existing.Sku = submitted.Sku;
                         existing.Stock = submitted.Stock;
                         existing.TrackInventory = submitted.TrackInventory;
@@ -136,7 +141,7 @@ namespace EaglesTeam.Services.Implementations
                     {
                         ProductId = dbProduct.Id,
                         SizeName = submitted.SizeName!.Trim(),
-                        Price = dbProduct.BasePrice ?? submitted.Price,
+                        Price = effectivePrice,
                         Sku = submitted.Sku,
                         Stock = submitted.Stock,
                         TrackInventory = submitted.TrackInventory,

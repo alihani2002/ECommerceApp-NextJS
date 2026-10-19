@@ -200,8 +200,6 @@ namespace EaglesTeam.Web.UI.Controllers
                 }
             }
 
-            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
-
             await LoadShippingRatesAsync();
 
             return View(items);
@@ -225,7 +223,6 @@ namespace EaglesTeam.Web.UI.Controllers
             if(string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(phoneNumber))
             {
                 ModelState.AddModelError("", "Address and Phone Number are required.");
-                ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
                 await LoadShippingRatesAsync();
                 return View(await _cartService.GetCartItemsAsync(GetCartIdentifier()));
             }
@@ -268,7 +265,6 @@ namespace EaglesTeam.Web.UI.Controllers
             catch (Exception ex)
             {
                 ModelState.AddModelError("", ex.Message);
-                ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
                 await LoadShippingRatesAsync();
                 return View(await _cartService.GetCartItemsAsync(GetCartIdentifier()));
             }
@@ -279,7 +275,6 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             var product = await _productService.GetProductByIdAsync(productId);
             if (product == null) return NotFound();
-            ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
             await LoadShippingRatesAsync();
             ViewBag.SizeId = sizeId;
             return View(product);
@@ -321,7 +316,6 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 ModelState.AddModelError("", "Address and Phone Number are required.");
                 var product = await _productService.GetProductByIdAsync(productId);
-                ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
                 await LoadShippingRatesAsync();
                 ViewBag.SizeId = sizeId;
                 return View(product);
@@ -358,7 +352,6 @@ namespace EaglesTeam.Web.UI.Controllers
             {
                 ModelState.AddModelError("", ex.Message);
                 var product = await _productService.GetProductByIdAsync(productId);
-                ViewBag.WoodColors = await _woodColorService.GetAllWoodColorsAsync();
                 await LoadShippingRatesAsync();
                 ViewBag.SizeId = sizeId;
                 return View(product);

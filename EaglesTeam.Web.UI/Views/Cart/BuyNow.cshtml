@@ -4,7 +4,6 @@
     ViewData["Title"] = "إتمام الطلب";
     int? selectedSizeId = ViewBag.SizeId as int?;
     var selectedSize = (selectedSizeId.HasValue ? Model.Sizes?.FirstOrDefault(x => x.Id == selectedSizeId.Value) : null) ?? Model.Sizes?.FirstOrDefault();
-    var woodColors = ViewBag.WoodColors as IEnumerable<EaglesTeam.Core.Entities.WoodColor>;
     var shippingRates = ViewBag.ShippingRates as IEnumerable<EaglesTeam.Core.Entities.ShippingRate> ?? Enumerable.Empty<EaglesTeam.Core.Entities.ShippingRate>();
 
     var price = selectedSize?.Price ?? Model.BasePrice ?? 0;
@@ -132,26 +131,6 @@
                     </div>
                 </div>
 
-                @if (woodColors != null && woodColors.Any())
-                {
-                    <div class="bn-card">
-                        <h2><i class="bi bi-palette"></i>اختر لون الخشب <span class="text-danger">*</span></h2>
-                        <input type="hidden" id="WoodColorId" name="WoodColorId" />
-                        <div class="row g-2">
-                            @foreach (var wc in woodColors)
-                            {
-                                <div class="col-4 col-sm-3">
-                                    <div class="bn-wood wood-color-option" data-wood-id="@wc.Id">
-                                        <img src="@wc.DisplayImageUrl" alt="@wc.Name" />
-                                        <div>@wc.Name</div>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                        <div id="woodColorError" class="text-danger small mt-2" style="display:none;">من فضلك اختر لون الخشب.</div>
-                    </div>
-                }
-
                 <div class="bn-card">
                     <h2><i class="bi bi-cash-coin"></i>طريقة الدفع</h2>
                     <label class="bn-cod" for="cod">
@@ -231,35 +210,6 @@
                 updateTotals();
             });
 
-            var woodColorOptions = document.querySelectorAll('.wood-color-option');
-            var woodColorInput = document.getElementById('WoodColorId');
-            var woodColorError = document.getElementById('woodColorError');
-
-            woodColorOptions.forEach(function (option) {
-                option.addEventListener('click', function () {
-                    woodColorOptions.forEach(function (o) {
-                        o.style.borderColor = '';
-                        o.style.boxShadow = '';
-                        o.style.backgroundColor = '';
-                    });
-                    this.style.borderColor = '#2f2f2f';
-                    this.style.boxShadow = '0 0 0 3px rgba(47,47,47,0.12)';
-                    this.style.backgroundColor = '#f8f9fa';
-                    woodColorInput.value = this.getAttribute('data-wood-id');
-                    if (woodColorError) woodColorError.style.display = 'none';
-                });
-            });
-
-            var form = document.getElementById('buyNowForm');
-            if (form) {
-                form.addEventListener('submit', function (e) {
-                    if (woodColorInput && !woodColorInput.value) {
-                        e.preventDefault();
-                        if (woodColorError) woodColorError.style.display = 'block';
-                        woodColorInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                });
-            }
         });
     </script>
 }

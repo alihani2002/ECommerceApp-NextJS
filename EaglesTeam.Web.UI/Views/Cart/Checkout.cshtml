@@ -46,7 +46,7 @@
                                 }
                                 <div>
                                     <p class="bn-product-name">@item.Product.Name</p>
-                                    <span class="bn-muted">الكمية: @item.Quantity@(item.ProductSize != null ? " · " + item.ProductSize.SizeName : "")@(item.WoodColor != null ? " · " + item.WoodColor.Name : "")</span>
+                                    <span class="bn-muted">الكمية: @item.Quantity@(item.ProductSize != null ? " · المقاس: " + item.ProductSize.SizeName : "")</span>
                                 </div>
                                 <span class="bn-product-price">@((item.Quantity * effectivePrice(item)).ToString("0")) ج.م</span>
                             </div>

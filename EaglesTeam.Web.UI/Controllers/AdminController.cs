@@ -263,59 +263,66 @@ namespace EaglesTeam.Web.UI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProduct(Product product, IFormFileCollection? uploadedImages)
         {
-            // A draft product may be created with no entered details. The database
-            // still receives a safe display name for its required Name column.
-            product.Name = string.IsNullOrWhiteSpace(product.Name) ? "Untitled product" : product.Name.Trim();
-            product.TrackInventory = !product.IsUnlimitedStock;
-            // Filter out empty size rows
-            if (product.Sizes != null)
+            try
             {
-                product.Sizes = product.Sizes
-                    .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
-                    .ToList();
-            }
-            
-            // This is a draft form: empty optional controls must not prevent a
-            // save.  Revalidate the normalized values below rather than keeping
-            // binder errors such as "The value '' is invalid."
-            ModelState.Clear();
+                // A draft product may be created with no entered details. The database
+                // still receives a safe display name for its required Name column.
+                product.Name = string.IsNullOrWhiteSpace(product.Name) ? "Untitled product" : product.Name.Trim();
+                product.TrackInventory = !product.IsUnlimitedStock;
 
-            if (product.BasePrice is < 0)
-            {
-                ModelState.AddModelError(nameof(product.BasePrice), "Price must be greater than or equal to 0.");
-            }
-            if (product.DiscountPercentage is < 0 or > 100)
-            {
-                ModelState.AddModelError(nameof(product.DiscountPercentage), "Sale discount must be between 0 and 100.");
-            }
-            if (product.Stock < 0)
-            {
-                ModelState.AddModelError(nameof(product.Stock), "Stock must be greater than or equal to 0.");
-            }
-
-            if (product.Sizes != null)
-            {
-                for (int i = 0; i < product.Sizes.Count; i++)
+                // Filter out empty size rows and trim
+                if (product.Sizes != null)
                 {
-                    var size = product.Sizes.ElementAt(i);
-                    if (string.IsNullOrWhiteSpace(size.SizeName))
+                    product.Sizes = product.Sizes
+                        .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
+                        .Select(s => { s.SizeName = s.SizeName!.Trim(); return s; })
+                        .ToList();
+                }
+                
+                ModelState.Clear();
+
+                if (product.BasePrice is < 0)
+                {
+                    ModelState.AddModelError(nameof(product.BasePrice), "Price must be greater than or equal to 0.");
+                }
+                if (product.DiscountPercentage is < 0 or > 100)
+                {
+                    ModelState.AddModelError(nameof(product.DiscountPercentage), "Sale discount must be between 0 and 100.");
+                }
+                if (product.Stock < 0)
+                {
+                    ModelState.AddModelError(nameof(product.Stock), "Stock must be greater than or equal to 0.");
+                }
+
+                if (product.Sizes != null)
+                {
+                    for (int i = 0; i < product.Sizes.Count; i++)
                     {
-                        ModelState.AddModelError($"Sizes[{i}].SizeName", "Size name is required.");
-                    }
-                    if (size.Price < 0)
-                    {
-                        ModelState.AddModelError($"Sizes[{i}].Price", "Price must be greater than or equal to 0.");
+                        var size = product.Sizes.ElementAt(i);
+                        if (string.IsNullOrWhiteSpace(size.SizeName))
+                        {
+                            ModelState.AddModelError($"Sizes[{i}].SizeName", "Size name is required.");
+                        }
+                        if (size.Price < 0)
+                        {
+                            ModelState.AddModelError($"Sizes[{i}].Price", "Size price must be greater than or equal to 0.");
+                        }
                     }
                 }
+                
+                if (ModelState.IsValid)
+                {
+                    var colorImages = ExtractColorImagesFromForm();
+                    await _productService.CreateProductAsync(product, uploadedImages, colorImages);
+                    TempData["Success"] = $"Product '{product.Name}' created successfully!";
+                    return RedirectToAction(nameof(ManageProducts));
+                }
             }
-            
-            if (ModelState.IsValid)
+            catch (Exception ex)
             {
-                var colorImages = ExtractColorImagesFromForm();
-                await _productService.CreateProductAsync(product, uploadedImages, colorImages);
-                TempData["Success"] = $"Product '{product.Name}' created successfully!";
-                return RedirectToAction(nameof(ManageProducts));
+                ModelState.AddModelError(string.Empty, $"An error occurred while creating the product: {ex.Message}");
             }
+
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
             return View(product);
         }
@@ -476,47 +483,120 @@ namespace EaglesTeam.Web.UI.Controllers
         [HttpPost]
         public async Task<IActionResult> SiteSettings(SiteSettings model, IFormFile? logoFile, IFormFile? faviconFile, IFormFile? heroImageFile, Dictionary<int, decimal>? shippingPrices, [FromServices] EaglesTeam.Services.Interfaces.IShippingService shippingService)
         {
+            // Handle decimal culture mismatch (e.g. Arabic culture where '.' is not recognized by default model binder)
+            if (Request.Form.TryGetValue(nameof(model.HeroOverlayOpacity), out var rawOpacity))
+            {
+                var opacityStr = rawOpacity.ToString().Replace(',', '.').Trim();
+                if (decimal.TryParse(opacityStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsedOpacity))
+                {
+                    model.HeroOverlayOpacity = Math.Clamp(parsedOpacity, 0m, 1m);
+                    ModelState.Remove(nameof(model.HeroOverlayOpacity));
+                }
+            }
+
+            // Sanitize social URLs so inputs like "instagram.com/aghaclothes" are valid
+            string? SanitizeUrl(string? url)
+            {
+                if (string.IsNullOrWhiteSpace(url)) return null;
+                url = url.Trim();
+                if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    url = "https://" + url;
+                }
+                return url;
+            }
+
+            model.InstagramUrl = SanitizeUrl(model.InstagramUrl);
+            model.FacebookUrl = SanitizeUrl(model.FacebookUrl);
+            model.TikTokUrl = SanitizeUrl(model.TikTokUrl);
+            model.XUrl = SanitizeUrl(model.XUrl);
+
+            foreach (var prop in new[] { nameof(model.InstagramUrl), nameof(model.FacebookUrl), nameof(model.TikTokUrl), nameof(model.XUrl) })
+            {
+                if (ModelState.TryGetValue(prop, out var entry) && entry.Errors.Count > 0)
+                {
+                    ModelState.Remove(prop);
+                }
+            }
+
+            // Extract shippingPrices safely with invariant decimal parsing
+            if (shippingPrices == null || shippingPrices.Count == 0)
+            {
+                shippingPrices = new Dictionary<int, decimal>();
+                foreach (var key in Request.Form.Keys.Where(k => k.StartsWith("shippingPrices[") && k.EndsWith("]")))
+                {
+                    var idStr = key.Substring("shippingPrices[".Length, key.Length - "shippingPrices[".Length - 1);
+                    if (int.TryParse(idStr, out var rateId))
+                    {
+                        var valStr = Request.Form[key].ToString().Replace(',', '.').Trim();
+                        if (decimal.TryParse(valStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var ratePrice))
+                        {
+                            shippingPrices[rateId] = ratePrice;
+                        }
+                    }
+                }
+            }
+            foreach (var key in ModelState.Keys.Where(k => k.StartsWith("shippingPrices")).ToList())
+            {
+                ModelState.Remove(key);
+            }
+
             if (!ModelState.IsValid)
             {
+                var errorMessages = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .Where(m => !string.IsNullOrEmpty(m))
+                    .ToList();
+                ViewBag.ErrorMessage = string.Join(" | ", errorMessages);
                 ViewBag.ShippingRates = await shippingService.GetRatesAsync();
                 return View(model);
             }
 
-            if (shippingPrices != null)
-                await shippingService.SaveRatesAsync(shippingPrices);
+            try
+            {
+                if (shippingPrices != null && shippingPrices.Count > 0)
+                    await shippingService.SaveRatesAsync(shippingPrices);
 
-            var settings = await _siteSettingsService.GetAsync();
-            settings.BrandName = model.BrandName;
-            settings.Tagline = model.Tagline;
-            settings.Description = model.Description;
-            settings.HeroTitle = model.HeroTitle;
-            settings.HeroSubtitle = model.HeroSubtitle;
-            settings.HeroDescription = model.HeroDescription;
-            settings.HeroPrimaryColor = model.HeroPrimaryColor;
-            settings.HeroSecondaryColor = model.HeroSecondaryColor;
-            settings.HeroOverlayColor = model.HeroOverlayColor;
-            settings.HeroOverlayOpacity = model.HeroOverlayOpacity;
-            settings.WhatsAppNumber = model.WhatsAppNumber;
-            settings.ContactEmail = model.ContactEmail;
-            settings.PhoneNumber = model.PhoneNumber;
-            settings.Address = model.Address;
-            settings.InstagramUrl = model.InstagramUrl;
-            settings.FacebookUrl = model.FacebookUrl;
-            settings.TikTokUrl = model.TikTokUrl;
-            settings.XUrl = model.XUrl;
-            settings.TelegramBotToken = model.TelegramBotToken;
-            settings.TelegramChatIds = model.TelegramChatIds;
+                var settings = await _siteSettingsService.GetAsync();
+                settings.BrandName = !string.IsNullOrWhiteSpace(model.BrandName) ? model.BrandName.Trim() : "Agha Clothes";
+                settings.Tagline = model.Tagline;
+                settings.Description = model.Description;
+                settings.HeroTitle = model.HeroTitle;
+                settings.HeroSubtitle = model.HeroSubtitle;
+                settings.HeroDescription = model.HeroDescription;
+                settings.HeroPrimaryColor = !string.IsNullOrWhiteSpace(model.HeroPrimaryColor) ? model.HeroPrimaryColor : "#111111";
+                settings.HeroSecondaryColor = !string.IsNullOrWhiteSpace(model.HeroSecondaryColor) ? model.HeroSecondaryColor : "#ffffff";
+                settings.HeroOverlayColor = !string.IsNullOrWhiteSpace(model.HeroOverlayColor) ? model.HeroOverlayColor : "#000000";
+                settings.HeroOverlayOpacity = model.HeroOverlayOpacity;
+                settings.WhatsAppNumber = model.WhatsAppNumber;
+                settings.ContactEmail = model.ContactEmail;
+                settings.PhoneNumber = model.PhoneNumber;
+                settings.Address = model.Address;
+                settings.InstagramUrl = model.InstagramUrl;
+                settings.FacebookUrl = model.FacebookUrl;
+                settings.TikTokUrl = model.TikTokUrl;
+                settings.XUrl = model.XUrl;
+                settings.TelegramBotToken = model.TelegramBotToken;
+                settings.TelegramChatIds = model.TelegramChatIds;
 
-            if (logoFile?.Length > 0)
-                settings.LogoUrl = await _imageStorageService.UpdateImageAsync(logoFile, settings.LogoUrl, "uploads/site-settings");
-            if (faviconFile?.Length > 0)
-                settings.FaviconUrl = await _imageStorageService.UpdateImageAsync(faviconFile, settings.FaviconUrl, "uploads/site-settings");
-            if (heroImageFile?.Length > 0)
-                settings.HeroImageUrl = await _imageStorageService.UpdateImageAsync(heroImageFile, settings.HeroImageUrl, "uploads/site-settings");
+                if (logoFile?.Length > 0)
+                    settings.LogoUrl = await _imageStorageService.UpdateImageAsync(logoFile, settings.LogoUrl, "uploads/site-settings");
+                if (faviconFile?.Length > 0)
+                    settings.FaviconUrl = await _imageStorageService.UpdateImageAsync(faviconFile, settings.FaviconUrl, "uploads/site-settings");
+                if (heroImageFile?.Length > 0)
+                    settings.HeroImageUrl = await _imageStorageService.UpdateImageAsync(heroImageFile, settings.HeroImageUrl, "uploads/site-settings");
 
-            await _siteSettingsService.SaveAsync(settings);
-            TempData["Success"] = "Site settings saved successfully.";
-            return RedirectToAction(nameof(SiteSettings));
+                await _siteSettingsService.SaveAsync(settings);
+                TempData["Success"] = "Site settings saved successfully.";
+                return RedirectToAction(nameof(SiteSettings));
+            }
+            catch (Exception ex)
+            {
+                ViewBag.ErrorMessage = ex.Message;
+                ViewBag.ShippingRates = await shippingService.GetRatesAsync();
+                return View(model);
+            }
         }
         
         [HttpPost]
@@ -593,54 +673,62 @@ namespace EaglesTeam.Web.UI.Controllers
         [HttpPost]
         public async Task<IActionResult> EditProduct(Product product, decimal? discountPercentage, DateTime? discountExpiryDate, IFormFileCollection? images, List<int>? deletedImageIds)
         {
-            product.TrackInventory = !product.IsUnlimitedStock;
-            // Populate discount fields
-            product.DiscountPercentage = discountPercentage;
-            product.DiscountExpiryDate = discountExpiryDate;
-
-            // Filter out empty size rows
-            if (product.Sizes != null)
+            try
             {
-                product.Sizes = product.Sizes
-                    .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
-                    .ToList();
-            }
+                product.TrackInventory = !product.IsUnlimitedStock;
+                product.DiscountPercentage = discountPercentage;
+                product.DiscountExpiryDate = discountExpiryDate;
 
-            // Remove validation on Category navigation property, Images, and Sizes prefix
-            ModelState.Remove("Category");
-            ModelState.Remove("Images");
-            ModelState.Remove("BasePrice");
-
-            var sizeKeys = ModelState.Keys.Where(k => k.StartsWith("Sizes")).ToList();
-            foreach (var key in sizeKeys)
-            {
-                ModelState.Remove(key);
-            }
-
-            if (product.Sizes != null)
-            {
-                for (int i = 0; i < product.Sizes.Count; i++)
+                // Filter out empty size rows and trim
+                if (product.Sizes != null)
                 {
-                    var size = product.Sizes.ElementAt(i);
-                    if (string.IsNullOrWhiteSpace(size.SizeName))
+                    product.Sizes = product.Sizes
+                        .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
+                        .Select(s => { s.SizeName = s.SizeName!.Trim(); return s; })
+                        .ToList();
+                }
+
+                // Remove validation on Category navigation property, Images, and Sizes prefix
+                ModelState.Remove("Category");
+                ModelState.Remove("Images");
+                ModelState.Remove("BasePrice");
+
+                var sizeKeys = ModelState.Keys.Where(k => k.StartsWith("Sizes")).ToList();
+                foreach (var key in sizeKeys)
+                {
+                    ModelState.Remove(key);
+                }
+
+                if (product.Sizes != null)
+                {
+                    for (int i = 0; i < product.Sizes.Count; i++)
                     {
-                        ModelState.AddModelError($"Sizes[{i}].SizeName", "Size name is required.");
-                    }
-                    if (size.Price < 0)
-                    {
-                        ModelState.AddModelError($"Sizes[{i}].Price", "Price must be greater than or equal to 0.");
+                        var size = product.Sizes.ElementAt(i);
+                        if (string.IsNullOrWhiteSpace(size.SizeName))
+                        {
+                            ModelState.AddModelError($"Sizes[{i}].SizeName", "Size name is required.");
+                        }
+                        if (size.Price < 0)
+                        {
+                            ModelState.AddModelError($"Sizes[{i}].Price", "Size price must be greater than or equal to 0.");
+                        }
                     }
                 }
+
+                if (ModelState.IsValid)
+                {
+                    var colorImages = ExtractColorImagesFromForm();
+                    var imageOrders = ExtractImageOrdersFromForm();
+                    await _productService.UpdateProductAsync(product, images, deletedImageIds, imageOrders, colorImages);
+                    TempData["Success"] = $"Product '{product.Name}' updated successfully!";
+                    return RedirectToAction(nameof(ManageProducts));
+                }
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError(string.Empty, $"An error occurred while updating the product: {ex.Message}");
             }
 
-            if (ModelState.IsValid)
-            {
-                var colorImages = ExtractColorImagesFromForm();
-                var imageOrders = ExtractImageOrdersFromForm();
-                await _productService.UpdateProductAsync(product, images, deletedImageIds, imageOrders, colorImages);
-                TempData["Success"] = $"Product '{product.Name}' updated successfully!";
-                return RedirectToAction(nameof(ManageProducts));
-            }
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
             return View(product);
         }
