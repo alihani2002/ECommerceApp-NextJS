@@ -13,6 +13,11 @@ namespace EaglesTeam.Core.Entities
 
         [StringLength(100)] public string? Sku { get; set; }
         public int Stock { get; set; }
+        /// <summary>Optional fit-guide ranges, entered in centimeters and kilograms.</summary>
+        public int? MinHeightCm { get; set; }
+        public int? MaxHeightCm { get; set; }
+        public int? MinWeightKg { get; set; }
+        public int? MaxWeightKg { get; set; }
         public bool TrackInventory { get; set; } = false;
         public bool ContinueSellingWhenOutOfStock { get; set; } = true;
 

@@ -7,8 +7,12 @@
     ViewData["Title"] = Model.Name;
     var images = Model.Images?.OrderBy(i => i.DisplayOrder).ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
     var hasSizes = Model.Sizes?.Any() == true;
-    // Size variants use their own stock. A zero-stock size must not be offered to customers.
-    var availableSizes = Model.Sizes?.Where(s => s.Stock > 0).ToList() ?? new List<EaglesTeam.Core.Entities.ProductSize>();
+    var hasUnlimitedStock = !Model.TrackInventory;
+    // Unlimited products offer every size. For tracked products, do not offer zero-stock sizes.
+    var availableSizes = Model.Sizes?
+        .Where(s => hasUnlimitedStock || s.Stock > 0)
+        .ToList() ?? new List<EaglesTeam.Core.Entities.ProductSize>();
+    var fitGuideAvailable = availableSizes.Any(s => s.MinHeightCm.HasValue || s.MaxHeightCm.HasValue || s.MinWeightKg.HasValue || s.MaxWeightKg.HasValue);
     var productPrice = hasSizes ? availableSizes.FirstOrDefault()?.Price ?? Model.Sizes!.First().Price : (Model.BasePrice ?? 0);
     var minPrice = hasSizes ? availableSizes.DefaultIfEmpty().Min(s => s?.Price ?? productPrice) : productPrice;
     var maxPrice = hasSizes ? availableSizes.DefaultIfEmpty().Max(s => s?.Price ?? productPrice) : productPrice;
@@ -17,7 +21,7 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
         ? availableSizes.Any()
         : !Model.TrackInventory || Model.Stock > 0 || Model.ContinueSellingWhenOutOfStock;
     var quantityLimit = hasSizes
-        ? availableSizes.FirstOrDefault()?.Stock ?? 1
+        ? hasUnlimitedStock ? 9999 : availableSizes.FirstOrDefault()?.Stock ?? 1
         : Model.TrackInventory && !Model.ContinueSellingWhenOutOfStock ? Model.Stock : 9999;
     var inStock = canPurchase ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
     var primaryImage = images.FirstOrDefault()?.ImageUrl ?? siteSettings.LogoUrl ?? siteSettings.FaviconUrl ?? string.Empty;
@@ -319,12 +323,46 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
                         {
                             var isChecked = size == firstSize;
                             <div class="size-option">
-                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@size.Stock" @(isChecked ? "checked" : "")>
+                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@size.Stock" data-min-height="@size.MinHeightCm" data-max-height="@size.MaxHeightCm" data-min-weight="@size.MinWeightKg" data-max-weight="@size.MaxWeightKg" @(isChecked ? "checked" : "")>
                                 <label class="size-label" for="size-@size.Id">@size.SizeName</label>
                             </div>
                         }
                     </div>
                 </div>
+            }
+            else if (hasSizes)
+            {
+                <div class="alert alert-secondary py-2 small mb-4" role="status">
+                    All sizes for this product are currently out of stock.
+                </div>
+            }
+
+            @if (fitGuideAvailable)
+            {
+                <section class="border-top border-bottom py-3 mb-4" aria-labelledby="fit-guide-title">
+                    <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                        <div>
+                            <h2 id="fit-guide-title" class="h6 mb-1 fw-bold">Find your fit</h2>
+                            <p class="small text-muted mb-0">Enter your height and weight for a size recommendation.</p>
+                        </div>
+                        <i class="bi bi-rulers fs-4" aria-hidden="true"></i>
+                    </div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-6">
+                            <label for="fitHeight" class="form-label small fw-semibold mb-1">Height (cm)</label>
+                            <input id="fitHeight" type="number" inputmode="numeric" min="80" max="250" class="form-control" placeholder="e.g. 175" />
+                        </div>
+                        <div class="col-6">
+                            <label for="fitWeight" class="form-label small fw-semibold mb-1">Weight (kg)</label>
+                            <input id="fitWeight" type="number" inputmode="numeric" min="20" max="350" class="form-control" placeholder="e.g. 70" />
+                        </div>
+                        <div class="col-12 d-flex align-items-center gap-3">
+                            <button id="findFitBtn" type="button" class="btn btn-outline-dark btn-sm">Find my size</button>
+                            <span id="fitRecommendation" class="small fw-semibold" role="status" aria-live="polite"></span>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-3"><i class="bi bi-lock me-1"></i>Your measurements stay on this device and are not saved.</p>
+                </section>
             }
 
             <div class="buy-actions">
@@ -334,12 +372,12 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
                     <button type="button" class="qty-btn" onclick="incrementQty()">+</button>
                 </div>
 
-                <button type="submit" id="addToCartBtn" class="add-to-cart-btn" @(canPurchase ? "" : "disabled")>
+                <button type="submit" id="addToCartBtn" class="add-to-cart-btn" @(!canPurchase && !hasSizes ? "disabled" : "")>
                     Add to Cart
                 </button>
             </div>
 
-            <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(canPurchase ? "" : "disabled")>BUY IT NOW</button>
+            <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(!canPurchase && !hasSizes ? "disabled" : "")>BUY IT NOW</button>
         </form>
 
         <section class="product-policy" aria-label="Returns, shipping and payment information">
@@ -416,6 +454,9 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
             // Note: priceDisplay removed, handled by partial. Size change could update partial data if extended.
             const sizeInputs = document.querySelectorAll('input[name="productSizeId"]');
             const addToCartForm = document.getElementById('addToCartForm');
+            const hasSizeVariants = @(hasSizes ? "true" : "false");
+            const hasUnlimitedStock = @(hasUnlimitedStock ? "true" : "false");
+            const allSizesOutOfStock = @(hasSizes && !availableSizes.Any() ? "true" : "false");
             
             const discountPct = parseFloat('@(Model.DiscountPercentage?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "0")') || 0;
             const expiryStr = '@(Model.DiscountExpiryDate.HasValue ? DateTime.SpecifyKind(Model.DiscountExpiryDate.Value, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ssZ") : "")';
@@ -425,9 +466,12 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
                 input.addEventListener('change', function() {
                     const quantityInput = document.getElementById('quantityInput');
                     const stock = parseInt(this.getAttribute('data-stock'));
-                    if (quantityInput && !isNaN(stock)) {
-                        quantityInput.max = stock;
-                        if (parseInt(quantityInput.value) > stock) quantityInput.value = stock;
+                    if (quantityInput) {
+                        const maximumQuantity = hasUnlimitedStock ? 9999 : stock;
+                        if (!isNaN(maximumQuantity)) {
+                            quantityInput.max = maximumQuantity;
+                            if (parseInt(quantityInput.value) > maximumQuantity) quantityInput.value = maximumQuantity;
+                        }
                     }
 
                     const rawPrice = parseFloat(this.getAttribute('data-price'));
@@ -472,9 +516,51 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
                 });
             });
 
+            const findFitBtn = document.getElementById('findFitBtn');
+            if (findFitBtn) {
+                findFitBtn.addEventListener('click', function() {
+                    const height = parseInt(document.getElementById('fitHeight').value);
+                    const weight = parseInt(document.getElementById('fitWeight').value);
+                    const recommendation = document.getElementById('fitRecommendation');
+
+                    if (isNaN(height) || isNaN(weight)) {
+                        recommendation.textContent = 'Enter both height and weight.';
+                        recommendation.className = 'small fw-semibold text-danger';
+                        return;
+                    }
+
+                    const withinRange = (value, minimum, maximum) =>
+                        (isNaN(minimum) || value >= minimum) && (isNaN(maximum) || value <= maximum);
+                    const matchingSize = Array.from(sizeInputs).find(input => {
+                        const minHeight = parseInt(input.dataset.minHeight);
+                        const maxHeight = parseInt(input.dataset.maxHeight);
+                        const minWeight = parseInt(input.dataset.minWeight);
+                        const maxWeight = parseInt(input.dataset.maxWeight);
+                        const hasFitData = !isNaN(minHeight) || !isNaN(maxHeight) || !isNaN(minWeight) || !isNaN(maxWeight);
+                        return hasFitData && withinRange(height, minHeight, maxHeight) && withinRange(weight, minWeight, maxWeight);
+                    });
+
+                    if (!matchingSize) {
+                        recommendation.textContent = 'No exact match—please check the size guide or contact us.';
+                        recommendation.className = 'small fw-semibold text-muted';
+                        return;
+                    }
+
+                    matchingSize.checked = true;
+                    matchingSize.dispatchEvent(new Event('change'));
+                    recommendation.textContent = `Recommended size: ${matchingSize.nextElementSibling.textContent}`;
+                    recommendation.className = 'small fw-semibold text-success';
+                });
+            }
+
             if (addToCartForm) {
                 addToCartForm.addEventListener('submit', function(e) {
                     e.preventDefault();
+
+                    if (hasSizeVariants && allSizesOutOfStock) {
+                        alert('Sorry, all sizes for this product are currently out of stock.');
+                        return;
+                    }
                     
                     const sizes = document.querySelectorAll('input[name="productSizeId"]');
                     let selectedSize = false;
@@ -505,6 +591,11 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
                 });
 
                 document.getElementById('buyItNowBtn').addEventListener('click', function() {
+                    if (hasSizeVariants && allSizesOutOfStock) {
+                        alert('Sorry, all sizes for this product are currently out of stock.');
+                        return;
+                    }
+
                     const sizes = document.querySelectorAll('input[name="productSizeId"]');
                     let selectedSize = false;
                     sizes.forEach(s => { if (s.checked) selectedSize = true; });

@@ -125,6 +125,8 @@
                                     <th style="min-width: 130px;">Price (EGP) <small class="text-muted fw-normal">(Optional)</small></th>
                                     <th style="min-width: 110px;">Stock <small class="text-muted fw-normal">(Qty)</small></th>
                                     <th style="min-width: 120px;">SKU <small class="text-muted fw-normal">(Barcode)</small></th>
+                                    <th style="min-width: 150px;">Height <small class="text-muted fw-normal">(cm, optional)</small></th>
+                                    <th style="min-width: 150px;">Weight <small class="text-muted fw-normal">(kg, optional)</small></th>
                                     <th style="width: 50px;"></th>
                                 </tr>
                             </thead>
@@ -150,6 +152,12 @@
                                         </td>
                                         <td>
                                             <input name="Sizes[@i].Sku" value="@s.Sku" class="form-control form-control-sm" placeholder="Optional" />
+                                        </td>
+                                        <td>
+                                            <div class="input-group input-group-sm"><input name="Sizes[@i].MinHeightCm" value="@s.MinHeightCm" type="number" min="1" class="form-control" placeholder="Min" /><span class="input-group-text">–</span><input name="Sizes[@i].MaxHeightCm" value="@s.MaxHeightCm" type="number" min="1" class="form-control" placeholder="Max" /></div>
+                                        </td>
+                                        <td>
+                                            <div class="input-group input-group-sm"><input name="Sizes[@i].MinWeightKg" value="@s.MinWeightKg" type="number" min="1" class="form-control" placeholder="Min" /><span class="input-group-text">–</span><input name="Sizes[@i].MaxWeightKg" value="@s.MaxWeightKg" type="number" min="1" class="form-control" placeholder="Max" /></div>
                                         </td>
                                         <td class="text-center">
                                             <button type="button" class="btn btn-outline-danger btn-sm remove-size" title="Remove size">
@@ -309,6 +317,12 @@
             </td>
             <td>
                 <input name="Sizes[${id}].Sku" value="${sku}" class="form-control form-control-sm" placeholder="Optional" />
+            </td>
+            <td>
+                <div class="input-group input-group-sm"><input name="Sizes[${id}].MinHeightCm" type="number" min="1" class="form-control" placeholder="Min" /><span class="input-group-text">–</span><input name="Sizes[${id}].MaxHeightCm" type="number" min="1" class="form-control" placeholder="Max" /></div>
+            </td>
+            <td>
+                <div class="input-group input-group-sm"><input name="Sizes[${id}].MinWeightKg" type="number" min="1" class="form-control" placeholder="Min" /><span class="input-group-text">–</span><input name="Sizes[${id}].MaxWeightKg" type="number" min="1" class="form-control" placeholder="Max" /></div>
             </td>
             <td class="text-center">
                 <button type="button" class="btn btn-outline-danger btn-sm remove-size" title="Remove size">

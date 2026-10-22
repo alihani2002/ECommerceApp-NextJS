@@ -130,6 +130,10 @@ namespace EaglesTeam.Services.Implementations
                         existing.Price = effectivePrice;
                         existing.Sku = submitted.Sku;
                         existing.Stock = submitted.Stock;
+                        existing.MinHeightCm = submitted.MinHeightCm;
+                        existing.MaxHeightCm = submitted.MaxHeightCm;
+                        existing.MinWeightKg = submitted.MinWeightKg;
+                        existing.MaxWeightKg = submitted.MaxWeightKg;
                         existing.TrackInventory = submitted.TrackInventory;
                         existing.ContinueSellingWhenOutOfStock = submitted.ContinueSellingWhenOutOfStock;
                         existing.LastUpdatedOn = DateTime.UtcNow;
@@ -144,6 +148,10 @@ namespace EaglesTeam.Services.Implementations
                         Price = effectivePrice,
                         Sku = submitted.Sku,
                         Stock = submitted.Stock,
+                        MinHeightCm = submitted.MinHeightCm,
+                        MaxHeightCm = submitted.MaxHeightCm,
+                        MinWeightKg = submitted.MinWeightKg,
+                        MaxWeightKg = submitted.MaxWeightKg,
                         TrackInventory = submitted.TrackInventory,
                         ContinueSellingWhenOutOfStock = submitted.ContinueSellingWhenOutOfStock,
                         CreatedOn = DateTime.UtcNow
