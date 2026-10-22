@@ -788,6 +788,13 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("MetaPixelEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MetaPixelId")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");

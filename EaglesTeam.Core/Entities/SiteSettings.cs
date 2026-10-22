@@ -36,5 +36,10 @@ public class SiteSettings
     [StringLength(200)] public string? TelegramBotToken { get; set; }
     [StringLength(2000)] public string? TelegramChatIds { get; set; }
 
+    /// <summary>Meta (Facebook) Pixel configuration for storefront analytics.</summary>
+    public bool MetaPixelEnabled { get; set; }
+    [StringLength(32), RegularExpression("^[0-9]*$", ErrorMessage = "Meta Pixel ID must contain numbers only.")]
+    public string? MetaPixelId { get; set; }
+
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 }

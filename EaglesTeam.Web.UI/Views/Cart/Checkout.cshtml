@@ -1,4 +1,5 @@
 @model IEnumerable<EaglesTeam.Core.Entities.CartItem>
+@inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 
 @{
     ViewData["Title"] = "إتمام الطلب";
@@ -18,6 +19,7 @@
     var shippingRates = ViewBag.ShippingRates as IEnumerable<EaglesTeam.Core.Entities.ShippingRate> ?? Enumerable.Empty<EaglesTeam.Core.Entities.ShippingRate>();
     var couponDiscount = ViewBag.DiscountAmount != null ? (decimal)ViewBag.DiscountAmount : 0m;
     var baseTotal = itemsSubtotal - couponDiscount;
+    var siteSettings = await SiteSettingsService.GetAsync();
 }
 
 <partial name="_CheckoutStyles" />
@@ -155,6 +157,10 @@
 </div>
 
 @section Scripts {
+    @if (siteSettings.MetaPixelEnabled && !string.IsNullOrWhiteSpace(siteSettings.MetaPixelId))
+    {
+        <script>if (window.fbq) fbq('track', 'InitiateCheckout', { value: @baseTotal.ToString(System.Globalization.CultureInfo.InvariantCulture), currency: 'EGP', num_items: @Model.Sum(i => i.Quantity) });</script>
+    }
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Governorate shipping: update shipping and total when the governorate changes

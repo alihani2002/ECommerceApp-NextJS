@@ -128,6 +128,15 @@
 </div>
 
 @section Scripts {
+    @if (siteSettings.MetaPixelEnabled && !string.IsNullOrWhiteSpace(siteSettings.MetaPixelId))
+    {
+        <script>
+            if (window.fbq) fbq('track', 'Purchase', {
+                content_ids: [@Html.Raw(string.Join(",", Model.OrderItems.Select(item => "'" + item.ProductId + "'")))],
+                content_type: 'product', value: @Model.TotalAmount.ToString(System.Globalization.CultureInfo.InvariantCulture), currency: 'EGP', num_items: @Model.OrderItems.Sum(item => item.Quantity)
+            });
+        </script>
+    }
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             var orderId = @Model.Id;

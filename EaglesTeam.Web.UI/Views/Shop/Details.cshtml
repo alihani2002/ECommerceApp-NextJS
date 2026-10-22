@@ -373,6 +373,15 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
 </div>
 
 @section Scripts {
+    @if (siteSettings.MetaPixelEnabled && !string.IsNullOrWhiteSpace(siteSettings.MetaPixelId))
+    {
+        <script>
+            if (window.fbq) fbq('track', 'ViewContent', {
+                content_ids: ['@Model.Id'], content_name: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(Model.Name))', content_type: 'product',
+                value: @productPrice.ToString(System.Globalization.CultureInfo.InvariantCulture), currency: 'EGP'
+            });
+        </script>
+    }
     <script>
         function incrementQty() {
             const input = document.getElementById('quantityInput');
@@ -460,6 +469,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
                         data: $(this).serialize(),
                         success: function(response) {
                             if(response.success) {
+                            if (window.fbq) { const pixelPrice = document.querySelector('.current-price'); fbq('track', 'AddToCart', { content_ids: ['@Model.Id'], content_name: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(Model.Name))', content_type: 'product', value: pixelPrice ? parseFloat(pixelPrice.textContent) || 0 : 0, currency: 'EGP' }); }
                                 var toastEl = document.getElementById('cartToast');
                                 if(toastEl) {
                                     var toast = new bootstrap.Toast(toastEl);

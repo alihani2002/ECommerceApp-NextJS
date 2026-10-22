@@ -104,6 +104,16 @@
     <!-- Custom site CSS -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/matrix-storefront.css" asp-append-version="true" />
+
+    @if (siteSettings.MetaPixelEnabled && !string.IsNullOrWhiteSpace(siteSettings.MetaPixelId))
+    {
+        <script>
+            !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '@siteSettings.MetaPixelId');
+            fbq('track', 'PageView');
+        </script>
+        <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=@siteSettings.MetaPixelId&amp;ev=PageView&amp;noscript=1" alt="" /></noscript>
+    }
     
     @Html.AntiForgeryToken()
     @await RenderSectionAsync("Head", required: false)
@@ -377,6 +387,7 @@
                     },
                     success: function(response) {
                         if(response.success) {
+                            if (window.fbq) fbq('track', 'AddToCart', { content_ids: [String(productId)], content_name: productName, content_type: 'product', value: 0, currency: 'EGP' });
                             // Close modal
                             bootstrap.Modal.getInstance(document.getElementById('quickAddModal')).hide();
                             

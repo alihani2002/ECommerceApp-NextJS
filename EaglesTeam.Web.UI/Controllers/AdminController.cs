@@ -579,6 +579,8 @@ namespace EaglesTeam.Web.UI.Controllers
                 settings.XUrl = model.XUrl;
                 settings.TelegramBotToken = model.TelegramBotToken;
                 settings.TelegramChatIds = model.TelegramChatIds;
+                settings.MetaPixelEnabled = model.MetaPixelEnabled && !string.IsNullOrWhiteSpace(model.MetaPixelId);
+                settings.MetaPixelId = string.IsNullOrWhiteSpace(model.MetaPixelId) ? null : model.MetaPixelId.Trim();
 
                 if (logoFile?.Length > 0)
                     settings.LogoUrl = await _imageStorageService.UpdateImageAsync(logoFile, settings.LogoUrl, "uploads/site-settings");

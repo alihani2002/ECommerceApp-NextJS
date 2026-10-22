@@ -29,12 +29,34 @@
     </div>
 }
 
+<style>
+    .settings-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:24px; align-items:start; }
+    .settings-nav { position:sticky; top:20px; padding:12px; background:#fff; border:1px solid #e9eaec; border-radius:12px; box-shadow:0 2px 8px rgba(20,26,35,.035); }
+    .settings-nav__title { color:#89909a; font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:4px 8px 8px; }
+    .settings-nav a { display:flex; align-items:center; gap:9px; padding:9px 8px; color:#505762; border-radius:7px; font-size:.86rem; font-weight:600; text-decoration:none; }
+    .settings-nav a:hover { background:#f3f4f6; color:#17191d; }.settings-nav i { width:17px; text-align:center; }
+    .settings-content .card { scroll-margin-top:20px; }.settings-content .card-body { padding:1.5rem; }
+    .settings-content .card h2 { font-weight:750; letter-spacing:-.015em; }.settings-content .card h2 i { color:#555d68; }
+    @@media (max-width: 991.98px) { .settings-layout { display:block; }.settings-nav { position:static; display:flex; flex-wrap:wrap; gap:4px; margin-bottom:20px; }.settings-nav__title { width:100%; }.settings-nav a { padding:7px 9px; font-size:.78rem; } }
+    [data-theme="dark"] .settings-nav { background:#171a1f; border-color:#2b3038; } [data-theme="dark"] .settings-nav a { color:#dce2ea; } [data-theme="dark"] .settings-nav a:hover { background:#252a32; color:#fff; }
+</style>
+
 <form asp-action="SiteSettings" method="post" enctype="multipart/form-data">
     <input type="hidden" asp-for="Id" />
     <div asp-validation-summary="All" class="alert alert-danger mb-3" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
-    <div class="row g-4">
+    <div class="settings-layout">
+        <aside class="settings-nav" aria-label="Site settings sections">
+            <div class="settings-nav__title">Configuration</div>
+            <a href="#brand"><i class="bi bi-shop"></i>Brand identity</a>
+            <a href="#contact"><i class="bi bi-telephone"></i>Contact &amp; social</a>
+            <a href="#hero"><i class="bi bi-stars"></i>Home hero</a>
+            <a href="#shipping"><i class="bi bi-truck"></i>Shipping</a>
+            <a href="#notifications"><i class="bi bi-telegram"></i>Notifications</a>
+            <a href="#pixel"><i class="bi bi-meta"></i>Meta Pixel</a>
+        </aside>
+        <div class="settings-content"><div class="row g-4">
         <div class="col-lg-6">
-            <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="card shadow-sm h-100" id="brand"><div class="card-body">
                 <h2 class="h5 mb-3"><i class="bi bi-shop me-2"></i>Brand identity</h2>
                 <div class="mb-3">
                     <label asp-for="BrandName" class="form-label fw-bold">Brand name <span class="text-danger">*</span></label>
@@ -65,7 +87,7 @@
             </div></div>
         </div>
         <div class="col-lg-6">
-            <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="card shadow-sm h-100" id="contact"><div class="card-body">
                 <h2 class="h5 mb-3"><i class="bi bi-telephone me-2"></i>Contact & social</h2>
                 <div class="mb-3">
                     <label asp-for="WhatsAppNumber" class="form-label">WhatsApp number</label>
@@ -114,7 +136,7 @@
                 </div>
             </div></div>
         </div>
-        <div class="col-12"><div class="card shadow-sm"><div class="card-body">
+        <div class="col-12"><div class="card shadow-sm" id="hero"><div class="card-body">
             <h2 class="h5 mb-3"><i class="bi bi-stars me-2"></i>Home hero</h2>
             <div class="row g-3">
                 <div class="col-md-6">
@@ -168,7 +190,7 @@
                 }
             </div>
         </div></div></div>
-        <div class="col-12"><div class="card shadow-sm"><div class="card-body">
+        <div class="col-12"><div class="card shadow-sm" id="shipping"><div class="card-body">
             <h2 class="h5 mb-1"><i class="bi bi-truck me-2"></i>Shipping prices by governorate</h2>
             <p class="text-muted small mb-3">Charged once per order, based on the governorate the customer selects at checkout. Set 0 for free shipping.</p>
             <div class="row g-3">
@@ -184,7 +206,7 @@
                 }
             </div>
         </div></div></div>
-        <div class="col-12"><div class="card shadow-sm"><div class="card-body">
+        <div class="col-12"><div class="card shadow-sm" id="notifications"><div class="card-body">
             <h2 class="h5 mb-1"><i class="bi bi-telegram me-2"></i>Order notifications</h2>
             <p class="text-muted small mb-3">Send every new order to one or more Telegram chats.</p>
             <div class="row g-3">
@@ -196,6 +218,26 @@
                 </div>
             </div>
         </div></div></div>
+        <div class="col-12"><div class="card shadow-sm" id="pixel"><div class="card-body">
+            <h2 class="h5 mb-1"><i class="bi bi-meta me-2"></i>Meta Pixel</h2>
+            <p class="text-muted small mb-3">Add your Meta (Facebook) Pixel once. The storefront automatically tracks PageView, product views, add-to-cart, checkout starts, and completed purchases.</p>
+            <div class="row align-items-end g-3">
+                <div class="col-md-7">
+                    <label asp-for="MetaPixelId" class="form-label">Meta Pixel ID</label>
+                    <input asp-for="MetaPixelId" class="form-control" inputmode="numeric" autocomplete="off" placeholder="123456789012345" />
+                    <div class="form-text">Find this numeric ID in Meta Events Manager. No code snippet is needed.</div>
+                    <span asp-validation-for="MetaPixelId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-check form-switch mb-2">
+                        <input asp-for="MetaPixelEnabled" class="form-check-input" role="switch" />
+                        <label asp-for="MetaPixelEnabled" class="form-check-label">Enable Meta Pixel tracking</label>
+                    </div>
+                    <div class="form-text">Tracking remains disabled until both the toggle and a valid Pixel ID are saved.</div>
+                </div>
+            </div>
+        </div></div></div>
+        </div></div>
     </div>
     <div class="mt-4 text-end"><button class="btn btn-primary px-4" type="submit"><i class="bi bi-check2-circle me-1"></i>Save site settings</button></div>
 </form>
