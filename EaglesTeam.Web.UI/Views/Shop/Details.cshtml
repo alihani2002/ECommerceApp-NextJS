@@ -6,12 +6,19 @@
     var siteOrigin = $"{Context.Request.Scheme}://{Context.Request.Host}";
     ViewData["Title"] = Model.Name;
     var images = Model.Images?.OrderBy(i => i.DisplayOrder).ToList() ?? new List<EaglesTeam.Core.Entities.ProductImage>();
-    var productPrice = (Model.Sizes != null && Model.Sizes.Any()) ? Model.Sizes.First().Price : (Model.BasePrice ?? 0);
-    var minPrice = Model.Sizes?.Any() == true ? Model.Sizes.Min(s => s.Price) : productPrice;
-    var maxPrice = Model.Sizes?.Any() == true ? Model.Sizes.Max(s => s.Price) : productPrice;
-var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{minPrice:0} L.E - {maxPrice:0} L.E") : $"{productPrice:0} L.E";
-    var canPurchase = !Model.TrackInventory || Model.Stock > 0 || Model.ContinueSellingWhenOutOfStock;
-    var quantityLimit = Model.TrackInventory && !Model.ContinueSellingWhenOutOfStock ? Model.Stock : 9999;
+    var hasSizes = Model.Sizes?.Any() == true;
+    // Size variants use their own stock. A zero-stock size must not be offered to customers.
+    var availableSizes = Model.Sizes?.Where(s => s.Stock > 0).ToList() ?? new List<EaglesTeam.Core.Entities.ProductSize>();
+    var productPrice = hasSizes ? availableSizes.FirstOrDefault()?.Price ?? Model.Sizes!.First().Price : (Model.BasePrice ?? 0);
+    var minPrice = hasSizes ? availableSizes.DefaultIfEmpty().Min(s => s?.Price ?? productPrice) : productPrice;
+    var maxPrice = hasSizes ? availableSizes.DefaultIfEmpty().Max(s => s?.Price ?? productPrice) : productPrice;
+var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{minPrice:0} L.E - {maxPrice:0} L.E") : $"{productPrice:0} L.E";
+    var canPurchase = hasSizes
+        ? availableSizes.Any()
+        : !Model.TrackInventory || Model.Stock > 0 || Model.ContinueSellingWhenOutOfStock;
+    var quantityLimit = hasSizes
+        ? availableSizes.FirstOrDefault()?.Stock ?? 1
+        : Model.TrackInventory && !Model.ContinueSellingWhenOutOfStock ? Model.Stock : 9999;
     var inStock = canPurchase ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
     var primaryImage = images.FirstOrDefault()?.ImageUrl ?? siteSettings.LogoUrl ?? siteSettings.FaviconUrl ?? string.Empty;
     var productSocialImage = Uri.TryCreate(primaryImage, UriKind.Absolute, out var absoluteImage)
@@ -41,7 +48,7 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
     "priceCurrency": "EGP",
     "lowPrice": "@minPrice",
     "highPrice": "@maxPrice",
-    "offerCount": "@(Model.Sizes?.Count ?? 1)",
+    "offerCount": "@(hasSizes ? availableSizes.Count : 1)",
     "availability": "@inStock"
   }
 }
@@ -302,17 +309,17 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
         <form asp-controller="Cart" asp-action="AddToCart" method="post" id="addToCartForm">
             <input type="hidden" name="productId" value="@Model.Id" />
 
-            @if (Model.Sizes != null && Model.Sizes.Any())
+            @if (hasSizes && availableSizes.Any())
             {
-                var firstSize = Model.Sizes.First();
+                var firstSize = availableSizes.First();
                 <div class="mb-4">
                     <span class="size-selector-label">Size</span>
                     <div class="size-options">
-                        @foreach (var size in Model.Sizes)
+                        @foreach (var size in availableSizes)
                         {
-                            var isChecked = size == firstSize && canPurchase;
-                            <div class="size-option @(!canPurchase ? "out-of-stock" : "")">
-                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" @(isChecked ? "checked" : "") @(!canPurchase ? "disabled" : "")>
+                            var isChecked = size == firstSize;
+                            <div class="size-option">
+                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@size.Stock" @(isChecked ? "checked" : "")>
                                 <label class="size-label" for="size-@size.Id">@size.SizeName</label>
                             </div>
                         }
@@ -416,6 +423,13 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
 
             sizeInputs.forEach(input => {
                 input.addEventListener('change', function() {
+                    const quantityInput = document.getElementById('quantityInput');
+                    const stock = parseInt(this.getAttribute('data-stock'));
+                    if (quantityInput && !isNaN(stock)) {
+                        quantityInput.max = stock;
+                        if (parseInt(quantityInput.value) > stock) quantityInput.value = stock;
+                    }
+
                     const rawPrice = parseFloat(this.getAttribute('data-price'));
                     if (isNaN(rawPrice)) return;
 

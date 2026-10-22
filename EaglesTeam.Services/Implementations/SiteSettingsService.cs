@@ -12,7 +12,12 @@ public class SiteSettingsService : ISiteSettingsService
 
     public async Task<SiteSettings> GetAsync()
     {
-        var settings = await _context.SiteSettings.SingleOrDefaultAsync();
+        // Site settings are a singleton in the application. Older databases can
+        // contain duplicate rows, so select the original record deterministically
+        // instead of failing the entire storefront.
+        var settings = await _context.SiteSettings
+            .OrderBy(s => s.Id)
+            .FirstOrDefaultAsync();
         if (settings != null) return settings;
 
         settings = new SiteSettings();

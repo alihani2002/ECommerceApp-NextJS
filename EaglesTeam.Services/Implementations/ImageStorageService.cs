@@ -1,9 +1,7 @@
 using EaglesTeam.Services.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Processing;
+using ImageMagick;
 
 namespace EaglesTeam.Services.Implementations
 {
@@ -35,9 +33,9 @@ namespace EaglesTeam.Services.Implementations
                 {
                     (fileBytes, extension) = await CompressImageAsync(file);
                 }
-                catch (UnknownImageFormatException)
+                catch (MagickException)
                 {
-                    // Format ImageSharp can't decode (e.g. HEIC from iPhones) - store the original untouched
+                    // Format ImageMagick can't decode (e.g. HEIC when its delegate is unavailable) - store the original untouched
                     // rather than failing the whole upload.
                     using var ms = new MemoryStream();
                     await file.CopyToAsync(ms);
@@ -79,33 +77,35 @@ namespace EaglesTeam.Services.Implementations
             return await UploadImageAsync(file, folder);
         }
 
-        private static async Task<(byte[] Bytes, string Extension)> CompressImageAsync(IFormFile file)
+        private static Task<(byte[] Bytes, string Extension)> CompressImageAsync(IFormFile file)
         {
             using var inputStream = file.OpenReadStream();
-            using var image = await Image.LoadAsync(inputStream);
+            using var image = new MagickImage(inputStream);
 
             var quality = 85;
-            var bytes = await EncodeAsync(image, quality);
+            var bytes = Encode(image, quality);
 
             while (bytes.Length > MaxImageSizeBytes && quality > 30)
             {
                 quality -= 10;
-                bytes = await EncodeAsync(image, quality);
+                bytes = Encode(image, quality);
             }
 
             while (bytes.Length > MaxImageSizeBytes && image.Width > 300 && image.Height > 300)
             {
-                image.Mutate(x => x.Resize((int)(image.Width * 0.85), (int)(image.Height * 0.85)));
-                bytes = await EncodeAsync(image, quality);
+                image.Resize((uint)(image.Width * 0.85), (uint)(image.Height * 0.85));
+                bytes = Encode(image, quality);
             }
 
-            return (bytes, ".jpg");
+            return Task.FromResult((bytes, ".jpg"));
         }
 
-        private static async Task<byte[]> EncodeAsync(Image image, int quality)
+        private static byte[] Encode(MagickImage image, int quality)
         {
             using var ms = new MemoryStream();
-            await image.SaveAsync(ms, new JpegEncoder { Quality = quality });
+            image.Format = MagickFormat.Jpeg;
+            image.Quality = (uint)quality;
+            image.Write(ms);
             return ms.ToArray();
         }
     }

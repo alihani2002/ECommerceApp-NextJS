@@ -86,6 +86,26 @@ body main { min-height: 62vh; }
 
 @media (max-width: 767.98px) {
     .matrix-announcement { height: 27px; }.matrix-announcement__track { justify-content: flex-start; animation: matrixTicker 18s linear infinite; }
+    /* The collapsed navigation sits over the hero on the home page. Keep it a
+       readable white panel instead of inheriting the legacy dark overlay. */
+    .custom-navbar .navbar-collapse,
+    .custom-navbar.home-navbar .navbar-collapse,
+    .custom-navbar.default-navbar .navbar-collapse {
+        background: #ffffff !important;
+        backdrop-filter: none;
+        border-top: 1px solid var(--matrix-line);
+        border-bottom: 1px solid var(--matrix-line);
+        box-shadow: 0 14px 24px rgba(0,0,0,.10);
+        padding: .55rem 0 .75rem;
+        z-index: 2002;
+    }
+    .custom-navbar .navbar-collapse .nav-link,
+    .custom-navbar.home-navbar .navbar-collapse .nav-link,
+    .custom-navbar.default-navbar .navbar-collapse .nav-link {
+        color: var(--matrix-ink) !important;
+        min-height: 44px;
+        padding: .72rem 1.5rem !important;
+    }
     .agha-hero.hero-home::after { inset: 12px 16px; }
     .product-details-container { display: block; padding: 0 !important; }.product-details-container #productCarousel { position: static; }.product-info-wrap { padding: 1.5rem 1rem !important; }
     .matrix-inner-hero.hero { min-height: 150px; padding-block: 2rem; }.matrix-cart-page .site-blocks-table { padding: .5rem; overflow-x: auto; }

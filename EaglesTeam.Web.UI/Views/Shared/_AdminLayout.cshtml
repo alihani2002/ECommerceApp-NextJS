@@ -20,6 +20,7 @@
     <style>
         /* Agha-Clothes.eg administration shell */
         :root { --admin-ink: #15171a; --admin-muted: #8b929c; --admin-line: #e9eaec; --admin-panel: #ffffff; --admin-bg: #f5f6f8; }
+        html, body { height:100%; overflow:hidden; }
         body { background: var(--admin-bg); color: var(--admin-ink); font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
         #wrapper {
             display: flex;
@@ -37,10 +38,12 @@
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
         #page-content-wrapper {
             flex: 1;
+            min-width: 0;
             width: 100%;
             overflow-y: auto;
             background: var(--admin-bg);
@@ -76,7 +79,21 @@
             box-shadow: 0 5px 14px rgba(0,0,0,.12);
         }
         .list-group-item i { width: 20px; text-align: center; }
-        #sidebar-wrapper .list-group { display:flex; flex:1; flex-direction:column; }
+        #sidebar-wrapper .list-group {
+            display:flex;
+            flex:1;
+            flex-direction:column;
+            min-height:0;
+            overflow-y:auto;
+            overscroll-behavior:contain;
+            padding:0 0 12px;
+            scrollbar-width:thin;
+            scrollbar-color:#c9cdd3 transparent;
+        }
+        #sidebar-wrapper .list-group::-webkit-scrollbar { width:8px; }
+        #sidebar-wrapper .list-group::-webkit-scrollbar-track { background:transparent; }
+        #sidebar-wrapper .list-group::-webkit-scrollbar-thumb { background:#c9cdd3; border:2px solid #fff; border-radius:999px; }
+        #sidebar-wrapper .list-group::-webkit-scrollbar-thumb:hover { background:#9fa6b0; }
         .admin-wordmark { display:flex; align-items:center; gap:10px; }
         .admin-mark { display:grid; place-items:center; width:32px; height:32px; background:#17191d; color:#fff; border-radius:9px; font-size:.8rem; font-weight:900; letter-spacing:-1px; }
         .admin-subtitle { display:block; color:#7c8490; font-size:.68rem; font-weight:650; letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
@@ -113,6 +130,7 @@
         [data-theme="dark"] .admin-page .page-item.disabled .page-link { background:#1a1e24; border-color:#2b3038; color:#717b8a; }
         [data-theme="dark"] .admin-page .btn-outline-dark { border-color:#677181; color:#e5e7eb; }
         [data-theme="dark"] .admin-page .btn-outline-dark:hover { background:#e5e7eb; border-color:#e5e7eb; color:#15181d; }
+        [data-theme="dark"] #sidebar-wrapper .list-group::-webkit-scrollbar-thumb { background:#4b5563; border-color:#15181d; }
 
         /* Desktop collapsed state */
         #wrapper.toggled #sidebar-wrapper { width:76px; }
@@ -131,12 +149,18 @@
         /* Mobile Toggle */
         @@media (max-width: 768px) {
             #sidebar-wrapper {
-                margin-left: -250px;
-                width:250px;
+                position:fixed;
+                inset:0 auto 0 0;
+                z-index:1040;
+                width:280px;
+                margin-left:0;
+                transform:translateX(-100%);
+                transition:transform .22s ease;
+                box-shadow:12px 0 28px rgba(15,23,42,.16);
             }
             #wrapper.toggled #sidebar-wrapper {
-                margin-left: 0;
-                width:250px;
+                width:280px;
+                transform:translateX(0);
             }
             #wrapper.toggled .sidebar-heading { padding:1.6rem 1.25rem 1.25rem; display:block; }
             #wrapper.toggled .admin-wordmark { gap:10px; }
@@ -192,11 +216,11 @@
                 <a asp-controller="Admin" asp-action="SiteSettings" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "SiteSettings" ? "active" : "")">
                     <i class="bi bi-gear me-2"></i><span class="nav-label">Store settings</span>
                 </a>
-                <div class="sidebar-bottom">
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-dark w-100 btn-sm">
-                        <i class="bi bi-box-arrow-up-right me-1"></i><span class="btn-label">View storefront</span>
-                    </a>
-                </div>
+            </div>
+            <div class="sidebar-bottom">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-dark w-100 btn-sm">
+                    <i class="bi bi-box-arrow-up-right me-1"></i><span class="btn-label">View storefront</span>
+                </a>
             </div>
         </div>
 
