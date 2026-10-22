@@ -10,6 +10,9 @@
 }
 
 <!-- Start Header/Navigation -->
+<div class="matrix-announcement" role="status">
+    <div class="matrix-announcement__track"><span>NEW SEASON · MADE FOR EVERYDAY</span><span>FREE SHIPPING ON QUALIFYING ORDERS</span><span>SECURE CASH ON DELIVERY</span></div>
+</div>
 <nav class="custom-navbar navbar navbar-expand-md @navbarClass" aria-label="@siteSettings.BrandName navigation bar">
     <div class="container">
         
@@ -60,7 +63,17 @@
         </div>
 
         <!-- Center: Brand name (Remains centered absolute via CSS) -->
-        <a class="navbar-brand-centered" asp-controller="Home" asp-action="Index">@if (!string.IsNullOrWhiteSpace(siteSettings.LogoUrl)) { <img src="@siteSettings.LogoUrl" alt="@siteSettings.BrandName" class="site-nav-logo" /> } else { @siteSettings.BrandName }</a>
+        <a class="navbar-brand-centered" asp-controller="Home" asp-action="Index">
+            @if (!string.IsNullOrWhiteSpace(siteSettings.LogoUrl))
+            {
+                <img src="@siteSettings.LogoUrl" alt="" class="site-nav-logo" onerror="this.hidden=true;this.parentElement.classList.add('logo-fallback');" />
+                <span class="site-nav-brand-text">@siteSettings.BrandName</span>
+            }
+            else
+            {
+                @siteSettings.BrandName
+            }
+        </a>
 
         <!-- Right: Icons -->
         <ul class="navbar-nav align-items-center ms-auto flex-row gap-3">

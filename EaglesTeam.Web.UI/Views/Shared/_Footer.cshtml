@@ -20,7 +20,11 @@
             <div class="col-lg-4">
                 <div class="mb-4 footer-logo-wrap">
                     <a asp-controller="Home" asp-action="Index" class="footer-logo">
-                        @if (!string.IsNullOrWhiteSpace(siteSettings.LogoUrl)) { <img src="@siteSettings.LogoUrl" alt="@siteSettings.BrandName" width="134" height="50" style="height: 50px; width: auto;" /> }
+                        @if (!string.IsNullOrWhiteSpace(siteSettings.LogoUrl))
+                        {
+                            <img src="@siteSettings.LogoUrl" alt="" width="134" height="50" style="height: 50px; width: auto;" onerror="this.hidden=true;this.parentElement.classList.add('logo-fallback');" />
+                            <span class="site-footer-brand-text">@siteSettings.BrandName</span>
+                        }
                         else { @siteSettings.BrandName }
                     </a>
                 </div>

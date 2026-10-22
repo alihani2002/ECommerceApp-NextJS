@@ -14,7 +14,7 @@
 
 <!-- Start Hero Section -->
 <div class="hero hero-home agha-hero" style="background-color:@heroPrimary !important;--hero-primary:@heroPrimary;--hero-secondary:@heroSecondary;--hero-overlay:@heroOverlay;--hero-overlay-opacity:@heroOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture);">
-    @if (!string.IsNullOrWhiteSpace(siteSettings.HeroImageUrl)) { <img src="@siteSettings.HeroImageUrl" class="hero-img-bg" alt="@heroTitle" /> }
+    @if (!string.IsNullOrWhiteSpace(siteSettings.HeroImageUrl)) { <img src="@siteSettings.HeroImageUrl" class="hero-img-bg" alt="" onerror="this.remove();" /> }
     <div class="hero-overlay"></div>
     <div class="container">
         <div class="row justify-content-center align-items-center">
@@ -32,62 +32,6 @@
     </div>
 </div>
 
-@section Scripts {
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const searchInput = document.getElementById('productSearch');
-            const sortSelect = document.getElementById('productSort');
-            const productsGrid = document.getElementById('productsGrid');
-            const noProductsMessage = document.getElementById('noProductsFound');
-            const productCards = Array.from(document.querySelectorAll('.product-card'));
-
-            let debounceTimer;
-
-            function filterAndSortProducts() {
-                const searchTerm = searchInput.value.toLowerCase().trim();
-                const sortValue = sortSelect.value;
-
-                let filteredCards = productCards.filter(card => {
-                    const productName = card.getAttribute('data-name');
-                    return productName.includes(searchTerm);
-                });
-
-                filteredCards.sort((a, b) => {
-                    const priceA = parseFloat(a.getAttribute('data-price'));
-                    const priceB = parseFloat(b.getAttribute('data-price'));
-                    
-                    if (sortValue === 'price-asc') {
-                        return priceA - priceB;
-                    } else if (sortValue === 'price-desc') {
-                        return priceB - priceA;
-                    }
-                    return 0;
-                });
-
-                productCards.forEach(card => card.style.display = 'none');
-
-                if (filteredCards.length === 0) {
-                    noProductsMessage.style.display = 'block';
-                    productsGrid.style.display = 'none';
-                } else {
-                    noProductsMessage.style.display = 'none';
-                    productsGrid.style.display = 'block';
-                    filteredCards.forEach((card, index) => {
-                        card.style.display = '';
-                        productsGrid.appendChild(card);
-                    });
-                }
-            }
-
-            searchInput.addEventListener('input', function () {
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(filterAndSortProducts, 150);
-            });
-
-            sortSelect.addEventListener('change', filterAndSortProducts);
-        });
-    </script>
-}
 <!-- End Hero Section -->
 
 <!-- Start Product Section -->
@@ -151,23 +95,6 @@
             </div>
         </div>
         
-        <div class="product-filters mb-4">
-            <div class="product-filters-inner">
-                <div class="search-wrapper">
-                    <i class="bi bi-search search-icon"></i>
-                    <input type="text" id="productSearch" class="product-search-input" placeholder="Search products..." aria-label="Search products" autocomplete="off">
-                </div>
-                <div class="sort-wrapper">
-                    <select id="productSort" class="product-sort-select" aria-label="Sort products">
-                        <option value="default">Default</option>
-                        <option value="price-asc">Price: Low to High</option>
-                        <option value="price-desc">Price: High to Low</option>
-                    </select>
-                    <i class="bi bi-chevron-down sort-icon"></i>
-                </div>
-            </div>
-        </div>
-
         <div class="row" id="productsGrid">
             @foreach (var product in Model)
             {

@@ -328,7 +328,47 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
             <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(canPurchase ? "" : "disabled")>BUY IT NOW</button>
         </form>
 
-       
+        <section class="product-policy" aria-label="Returns, shipping and payment information">
+            <div class="accordion accordion-flush" id="productPolicyAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="returnsPolicyHeading">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#returnsPolicy" aria-expanded="false" aria-controls="returnsPolicy">
+                            <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                            <span>Return &amp; Exchange Policy</span>
+                        </button>
+                    </h2>
+                    <div id="returnsPolicy" class="accordion-collapse collapse" aria-labelledby="returnsPolicyHeading" data-bs-parent="#productPolicyAccordion">
+                        <div class="accordion-body">
+                            <p>We want you to be completely satisfied with your purchase. Returns and exchanges are accepted under the following conditions:</p>
+                            <ul>
+                                <li><strong>Inspection upon delivery:</strong> Please examine the product and verify the size in the presence of the delivery representative before they leave.</li>
+                                <li><strong>Immediate returns:</strong> Returns are only permitted on the spot while the representative is present, except for manufacturing defects.</li>
+                                <li><strong>Manufacturing defects:</strong> Return the product for a full refund or exchange it for a defect-free item. We cover all shipping costs in this case.</li>
+                                <li><strong>Size exchanges:</strong> Contact us within <strong>48 hours</strong> of receiving the item. Exchanges depend on size availability and additional shipping fees apply.</li>
+                            </ul>
+                            <p><strong>Order cancellation / non-receipt:</strong> If you cancel after dispatch or choose not to receive the order, an <strong>80 EGP</strong> shipping fee must be paid to the representative or via InstaPay / Vodafone Cash.</p>
+                            <p class="mb-0"><strong>Offers &amp; discounts:</strong> Items bought during sales, promotional offers, or discounts are non-returnable and non-exchangeable.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="shippingPolicyHeading">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#shippingPolicy" aria-expanded="false" aria-controls="shippingPolicy">
+                            <i class="bi bi-box-seam" aria-hidden="true"></i>
+                            <span>Shipping &amp; Payment Information</span>
+                        </button>
+                    </h2>
+                    <div id="shippingPolicy" class="accordion-collapse collapse" aria-labelledby="shippingPolicyHeading" data-bs-parent="#productPolicyAccordion">
+                        <div class="accordion-body">
+                            <ul class="mb-0">
+                                <li><strong>Delivery time:</strong> Shipping takes <strong>3 to 5 working days</strong>.</li>
+                                <li><strong>Payment methods:</strong> Cash on delivery, online payment through our shipping partner, or InstaPay.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 
