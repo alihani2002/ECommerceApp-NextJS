@@ -14,6 +14,13 @@ var priceDisplay = Model.Sizes?.Any() == true ? (minPrice == maxPrice ? $"{minPr
     var quantityLimit = Model.TrackInventory && !Model.ContinueSellingWhenOutOfStock ? Model.Stock : 9999;
     var inStock = canPurchase ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
     var primaryImage = images.FirstOrDefault()?.ImageUrl ?? siteSettings.LogoUrl ?? siteSettings.FaviconUrl ?? string.Empty;
+    var productSocialImage = Uri.TryCreate(primaryImage, UriKind.Absolute, out var absoluteImage)
+        ? absoluteImage.ToString()
+        : string.IsNullOrWhiteSpace(primaryImage) ? string.Empty : $"{siteOrigin}{(primaryImage.StartsWith('/') ? primaryImage : "/" + primaryImage)}";
+    ViewData["MetaTitle"] = Model.Name;
+    ViewData["MetaDescription"] = string.IsNullOrWhiteSpace(Model.Description) ? Model.Name : Model.Description;
+    ViewData["MetaImage"] = productSocialImage;
+    ViewData["OgType"] = "product";
 }
 
 <!-- Product Structured Data (Rich Snippets) -->

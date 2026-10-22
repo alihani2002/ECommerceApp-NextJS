@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Security.Cryptography;
 using EaglesTeam.Services.DTOs;
 using EaglesTeam.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,6 +43,99 @@ namespace EaglesTeam.Services.Implementations
                 var response = await PostAsync($"https://api.telegram.org/bot{token}/sendPhoto", new { chat_id = chatId, photo = photoUrl, caption, parse_mode = "HTML" });
                 if (!response.IsSuccessStatusCode)
                     await PostAsync($"https://api.telegram.org/bot{token}/sendMessage", new { chat_id = chatId, text = caption, parse_mode = "HTML" });
+            }
+        }
+
+        public async Task SendOrderNotificationAsync(string? photoUrl, string caption, int orderId)
+        {
+            var (token, chatIds) = await GetRecipientsAsync();
+            if (string.IsNullOrWhiteSpace(token)) return;
+
+            var keyboard = new
+            {
+                inline_keyboard = new[]
+                {
+                    new[]
+                    {
+                        new { text = "✅ Confirm order", callback_data = CreateCallbackData(orderId, true, token) },
+                        new { text = "❌ Cancel order", callback_data = CreateCallbackData(orderId, false, token) }
+                    }
+                }
+            };
+
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<EaglesTeam.Core.Interfaces.IApplicationDbContext>();
+            foreach (var chatId in chatIds)
+            {
+                var isPhoto = !string.IsNullOrWhiteSpace(photoUrl);
+                var response = isPhoto
+                    ? await PostAsync($"https://api.telegram.org/bot{token}/sendPhoto", new { chat_id = chatId, photo = photoUrl, caption, parse_mode = "HTML", reply_markup = keyboard })
+                    : await PostAsync($"https://api.telegram.org/bot{token}/sendMessage", new { chat_id = chatId, text = caption, parse_mode = "HTML", reply_markup = keyboard });
+
+                if (!response.IsSuccessStatusCode && isPhoto)
+                {
+                    isPhoto = false;
+                    response = await PostAsync($"https://api.telegram.org/bot{token}/sendMessage", new { chat_id = chatId, text = caption, parse_mode = "HTML", reply_markup = keyboard });
+                }
+
+                if (!response.IsSuccessStatusCode) continue;
+                using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                if (document.RootElement.TryGetProperty("result", out var result) && result.TryGetProperty("message_id", out var messageId))
+                {
+                    db.TelegramOrderMessages.Add(new EaglesTeam.Core.Entities.TelegramOrderMessage
+                    {
+                        OrderId = orderId,
+                        ChatId = chatId,
+                        MessageId = messageId.GetInt32(),
+                        IsPhoto = isPhoto
+                    });
+                }
+            }
+            await db.SaveChangesAsync();
+        }
+
+        public async Task<(bool Success, string Message)> EnableOrderActionsAsync(string webhookUrl)
+        {
+            var (token, _) = await GetRecipientsAsync();
+            if (string.IsNullOrWhiteSpace(token)) return (false, "Save the Telegram bot token first.");
+            var response = await PostAsync($"https://api.telegram.org/bot{token}/setWebhook", new { url = webhookUrl, allowed_updates = new[] { "callback_query" } });
+            if (response.IsSuccessStatusCode) return (true, "Telegram order buttons are active.");
+            return (false, "Telegram could not enable the webhook. Make sure this site has a public HTTPS URL.");
+        }
+
+        public async Task<(bool Valid, int OrderId, bool Confirm)> ValidateOrderCallbackAsync(string? callbackData)
+        {
+            var parts = callbackData?.Split(':');
+            if (parts?.Length != 4 || parts[0] != "order" || !int.TryParse(parts[1], out var orderId)) return (false, 0, false);
+            var confirm = parts[2] == "confirm";
+            if (!confirm && parts[2] != "cancel") return (false, 0, false);
+            var (token, _) = await GetRecipientsAsync();
+            var expected = CreateSignature(orderId, confirm, token);
+            return (CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(parts[3]), Encoding.UTF8.GetBytes(expected)), orderId, confirm);
+        }
+
+        public async Task CompleteCallbackAsync(string callbackQueryId, string message)
+        {
+            var (token, _) = await GetRecipientsAsync();
+            if (!string.IsNullOrWhiteSpace(token))
+                await PostAsync($"https://api.telegram.org/bot{token}/answerCallbackQuery", new { callback_query_id = callbackQueryId, text = message, show_alert = false });
+        }
+
+        public async Task UpdateOrderActionMessagesAsync(int orderId, string statusText)
+        {
+            var (token, _) = await GetRecipientsAsync();
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<EaglesTeam.Core.Interfaces.IApplicationDbContext>();
+            var messages = db.TelegramOrderMessages.Where(m => m.OrderId == orderId).ToList();
+            foreach (var message in messages)
+            {
+                var method = message.IsPhoto ? "editMessageCaption" : "editMessageText";
+                var textField = message.IsPhoto ? "caption" : "text";
+                await PostAsync($"https://api.telegram.org/bot{token}/{method}", new Dictionary<string, object>
+                {
+                    ["chat_id"] = message.ChatId, ["message_id"] = message.MessageId,
+                    [textField] = statusText, ["parse_mode"] = "HTML", ["reply_markup"] = new { inline_keyboard = Array.Empty<object>() }
+                });
             }
         }
 
@@ -97,6 +191,13 @@ namespace EaglesTeam.Services.Implementations
         {
             var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
             return await _httpClient.PostAsync(url, content);
+        }
+
+        private static string CreateCallbackData(int orderId, bool confirm, string token) => $"order:{orderId}:{(confirm ? "confirm" : "cancel")}:{CreateSignature(orderId, confirm, token)}";
+        private static string CreateSignature(int orderId, bool confirm, string token)
+        {
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(token ?? string.Empty));
+            return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes($"{orderId}:{(confirm ? "confirm" : "cancel")}"))).ToLowerInvariant()[..12];
         }
     }
 }

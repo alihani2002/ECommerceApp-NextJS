@@ -311,11 +311,11 @@ namespace EaglesTeam.Services.Implementations
 
                 if (!string.IsNullOrEmpty(primaryPhotoUrl))
                 {
-                    await _telegramService.SendPhotoAsync(primaryPhotoUrl, telegramMessage);
+                    await _telegramService.SendOrderNotificationAsync(primaryPhotoUrl, telegramMessage, order.Id);
                 }
                 else
                 {
-                    await _telegramService.SendMessageAsync(telegramMessage);
+                    await _telegramService.SendOrderNotificationAsync(null, telegramMessage, order.Id);
                 }
             }
             catch { }
@@ -514,11 +514,11 @@ namespace EaglesTeam.Services.Implementations
 
                 if (!string.IsNullOrEmpty(productImgUrl))
                 {
-                    await _telegramService.SendPhotoAsync(productImgUrl, telegramMessage);
+                    await _telegramService.SendOrderNotificationAsync(productImgUrl, telegramMessage, order.Id);
                 }
                 else
                 {
-                    await _telegramService.SendMessageAsync(telegramMessage);
+                    await _telegramService.SendOrderNotificationAsync(null, telegramMessage, order.Id);
                 }
             }
             catch { }
@@ -588,6 +588,31 @@ namespace EaglesTeam.Services.Implementations
             if (order != null)
             {
                 order.Status = OrderStatus.Delivered;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<(bool Changed, OrderStatus Status)> DecideOrderFromTelegramAsync(int orderId, bool confirm)
+        {
+            var targetStatus = confirm ? OrderStatus.Delivered : OrderStatus.Cancelled;
+            var changed = await _context.Orders
+                .Where(o => o.Id == orderId && !o.IsDeleted && o.Status == OrderStatus.Pending)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(o => o.Status, targetStatus)
+                    .SetProperty(o => o.IsSeenByAdmin, true)
+                    .SetProperty(o => o.SeenAt, DateTime.Now));
+
+            if (changed > 0) return (true, targetStatus);
+            var current = await _context.Orders.Where(o => o.Id == orderId).Select(o => o.Status).FirstOrDefaultAsync();
+            return (false, current);
+        }
+
+        public async Task CancelOrderAsync(int orderId)
+        {
+            var order = await _context.Orders.FindAsync(orderId);
+            if (order != null && !order.IsDeleted)
+            {
+                order.Status = OrderStatus.Cancelled;
                 await _context.SaveChangesAsync();
             }
         }

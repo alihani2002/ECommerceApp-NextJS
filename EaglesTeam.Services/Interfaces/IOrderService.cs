@@ -46,6 +46,8 @@ namespace EaglesTeam.Services.Interfaces
         Task MarkOrderAsSeenAsync(int orderId, DateTime estimatedDeliveryTime);
         Task UpdateOrderAsync(Order order);
         Task ConfirmOrderAsync(int orderId);
+        Task<(bool Changed, OrderStatus Status)> DecideOrderFromTelegramAsync(int orderId, bool confirm);
+        Task CancelOrderAsync(int orderId);
         Task DeleteOrderAsync(int orderId);
     }
 }

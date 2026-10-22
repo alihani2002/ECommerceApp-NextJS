@@ -831,6 +831,35 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.ToTable("SiteSettings");
                 });
 
+            modelBuilder.Entity("EaglesTeam.Core.Entities.TelegramOrderMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChatId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("IsPhoto")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MessageId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("TelegramOrderMessages");
+                });
+
             modelBuilder.Entity("EaglesTeam.Core.Entities.Visitor", b =>
                 {
                     b.Property<int>("Id")
@@ -1121,6 +1150,15 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("EaglesTeam.Core.Entities.TelegramOrderMessage", b =>
+                {
+                    b.HasOne("EaglesTeam.Core.Entities.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

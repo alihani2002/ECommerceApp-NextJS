@@ -162,29 +162,35 @@
                     <i class="bi bi-speedometer2 me-2"></i><span class="nav-label">Dashboard</span>
                 </a>
                 <a asp-controller="Admin" asp-action="ProductAnalysis" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ProductAnalysis" ? "active" : "")">
-                    <i class="bi bi-graph-up-arrow me-2"></i><span class="nav-label">Product Analysis</span>
+                    <i class="bi bi-graph-up-arrow me-2"></i><span class="nav-label">Analytics</span>
                 </a>
-                <div class="sidebar-section">Store management</div>
+                <div class="sidebar-section">Orders</div>
                 <a asp-controller="Admin" asp-action="ManageOrders" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageOrders" ? "active" : "")">
-                    <i class="bi bi-cart me-2"></i><span class="nav-label">Manage Orders</span>
+                    <i class="bi bi-cart me-2"></i><span class="nav-label">Open orders</span>
                 </a>
                 <a asp-controller="Admin" asp-action="FinishedOrders" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "FinishedOrders" ? "active" : "")">
-                    <i class="bi bi-check2-circle me-2"></i><span class="nav-label">Finished Orders</span>
+                    <i class="bi bi-check2-circle me-2"></i><span class="nav-label">Order history</span>
                 </a>
+                <div class="sidebar-section">Products</div>
                 <a asp-controller="Admin" asp-action="ManageProducts" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageProducts" ? "active" : "")">
-                    <i class="bi bi-box-seam me-2"></i><span class="nav-label">Products</span>
+                    <i class="bi bi-box-seam me-2"></i><span class="nav-label">All products</span>
+                </a>
+                <a asp-controller="Admin" asp-action="MetaCommerce" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "MetaCommerce" ? "active" : "")">
+                    <i class="bi bi-meta me-2"></i><span class="nav-label">Meta catalogue</span>
                 </a>
                 <a asp-controller="Admin" asp-action="ManageCategories" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageCategories" ? "active" : "")">
                     <i class="bi bi-tags me-2"></i><span class="nav-label">Categories</span>
                 </a>
+                <div class="sidebar-section">Customers &amp; marketing</div>
                 <a asp-controller="Admin" asp-action="ManageUsers" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageUsers" ? "active" : "")">
-                    <i class="bi bi-people me-2"></i><span class="nav-label">Users</span>
+                    <i class="bi bi-people me-2"></i><span class="nav-label">Customers</span>
                 </a>
                 <a asp-controller="Admin" asp-action="ManageCoupons" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageCoupons" ? "active" : "")">
-                    <i class="bi bi-ticket-perforated me-2"></i><span class="nav-label">Coupons</span>
+                    <i class="bi bi-ticket-perforated me-2"></i><span class="nav-label">Discounts</span>
                 </a>
+                <div class="sidebar-section">Store setup</div>
                 <a asp-controller="Admin" asp-action="SiteSettings" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "SiteSettings" ? "active" : "")">
-                    <i class="bi bi-gear me-2"></i><span class="nav-label">Site Settings</span>
+                    <i class="bi bi-gear me-2"></i><span class="nav-label">Store settings</span>
                 </a>
                 <div class="sidebar-bottom">
                     <a asp-controller="Home" asp-action="Index" class="btn btn-dark w-100 btn-sm">

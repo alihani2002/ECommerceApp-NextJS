@@ -17,6 +17,7 @@ namespace EaglesTeam.Core.Interfaces
         DbSet<WoodColor> WoodColors { get; }
         DbSet<SiteSettings> SiteSettings { get; }
         DbSet<ShippingRate> ShippingRates { get; }
+        DbSet<TelegramOrderMessage> TelegramOrderMessages { get; }
 
         int SaveChanges();
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

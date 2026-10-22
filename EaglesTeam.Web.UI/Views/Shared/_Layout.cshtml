@@ -4,12 +4,14 @@
 
 @{
     var siteSettings = await SiteSettingsService.GetAsync();
-    var siteTitle = string.IsNullOrWhiteSpace(ViewData["Title"]?.ToString()) ? siteSettings.BrandName : $"{ViewData["Title"]} - {siteSettings.BrandName}";
-    var siteDescription = string.IsNullOrWhiteSpace(siteSettings.Description) ? $"Shop {siteSettings.BrandName}." : siteSettings.Description;
+    var pageTitle = ViewData["MetaTitle"]?.ToString() ?? ViewData["Title"]?.ToString();
+    var siteTitle = string.IsNullOrWhiteSpace(pageTitle) ? siteSettings.BrandName : $"{pageTitle} - {siteSettings.BrandName}";
+    var siteDescription = ViewData["MetaDescription"]?.ToString() ?? (string.IsNullOrWhiteSpace(siteSettings.Description) ? $"Shop {siteSettings.BrandName}." : siteSettings.Description);
     var siteOrigin = $"{Context.Request.Scheme}://{Context.Request.Host}";
     var pageUrl = $"{siteOrigin}{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
     var faviconUrl = siteSettings.FaviconUrl ?? siteSettings.LogoUrl ?? "/favicon.ico";
-    var socialImageUrl = siteSettings.LogoUrl ?? faviconUrl;
+    var socialImageUrl = ViewData["MetaImage"]?.ToString() ?? siteSettings.LogoUrl ?? faviconUrl;
+    var ogType = ViewData["OgType"]?.ToString() ?? "website";
 }
 
 <!DOCTYPE html>
@@ -27,7 +29,7 @@
     <meta name="theme-color" content="#ffffff">
     
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="@ogType">
     <meta property="og:url" content="@pageUrl">
     <meta property="og:title" content="@siteTitle">
     <meta property="og:description" content="@siteDescription">

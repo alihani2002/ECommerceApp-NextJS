@@ -24,6 +24,7 @@ namespace EaglesTeam.Infrastructure.Data
         public DbSet<Visitor> Visitors { get; set; }
         public DbSet<SiteSettings> SiteSettings { get; set; }
         public DbSet<ShippingRate> ShippingRates { get; set; }
+        public DbSet<TelegramOrderMessage> TelegramOrderMessages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -37,6 +38,12 @@ namespace EaglesTeam.Infrastructure.Data
                 e.HasIndex(r => r.Governorate).IsUnique();
                 e.Property(r => r.Price).HasColumnType("decimal(18,2)");
                 e.HasData(ShippingRate.DefaultRates.Select((r, i) => new ShippingRate { Id = i + 1, Governorate = r.Name, Price = r.Price }));
+            });
+
+            modelBuilder.Entity<TelegramOrderMessage>(e =>
+            {
+                e.Property(m => m.ChatId).HasMaxLength(64);
+                e.HasOne<Order>().WithMany().HasForeignKey(m => m.OrderId).OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

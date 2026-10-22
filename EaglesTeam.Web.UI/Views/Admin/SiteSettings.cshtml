@@ -214,8 +214,10 @@
                 <div class="col-lg-7"><label asp-for="TelegramChatIds" class="form-label">Telegram recipient chat IDs</label><textarea asp-for="TelegramChatIds" class="form-control" rows="3" placeholder="123456789&#10;-1001234567890"></textarea><div class="form-text">Add one chat ID per line or separate them with commas. Individual users and groups are both supported.</div></div>
                 <div class="col-12 d-flex flex-wrap align-items-center gap-3">
                     <button type="button" id="telegramTestBtn" class="btn btn-outline-primary"><i class="bi bi-send me-1"></i>Send test message</button>
+                    <button type="button" id="telegramActionsBtn" class="btn btn-outline-success"><i class="bi bi-check2-square me-1"></i>Enable confirm / cancel buttons</button>
                     <span id="telegramTestResult" class="small"></span>
                 </div>
+                <div class="col-12"><div class="form-text">First save the bot token and recipient IDs, then click <strong>Enable confirm / cancel buttons</strong>. Your live site must use HTTPS so Telegram can send button clicks back securely.</div></div>
             </div>
         </div></div></div>
         <div class="col-12"><div class="card shadow-sm" id="pixel"><div class="card-body">
@@ -264,6 +266,27 @@
             } catch (e) {
                 out.className = 'small text-danger';
                 out.textContent = 'Request failed. Please try again.';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        document.getElementById('telegramActionsBtn').addEventListener('click', async function () {
+            const btn = this, out = document.getElementById('telegramTestResult');
+            const form = btn.closest('form');
+            const body = new URLSearchParams({
+                __RequestVerificationToken: form.querySelector('[name="__RequestVerificationToken"]')?.value ?? ''
+            });
+            btn.disabled = true;
+            out.className = 'small text-muted';
+            out.textContent = 'Enabling Telegram buttons...';
+            try {
+                const res = await fetch('@Url.Action("EnableTelegramOrderActions", "Admin")', { method: 'POST', body });
+                const data = await res.json();
+                out.className = 'small ' + (data.success ? 'text-success' : 'text-danger');
+                out.textContent = data.message;
+            } catch (e) {
+                out.className = 'small text-danger';
+                out.textContent = 'Could not enable Telegram buttons.';
             } finally {
                 btn.disabled = false;
             }

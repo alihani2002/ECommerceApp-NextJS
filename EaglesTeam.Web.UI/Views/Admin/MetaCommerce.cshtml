@@ -1,0 +1,86 @@
+@model IEnumerable<EaglesTeam.Core.Entities.Product>
+@inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
+@{
+    ViewData["Title"] = "Meta Commerce";
+    var origin = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}";
+    var catalogUrl = $"{origin}/meta/catalog.json";
+    var settings = await SiteSettingsService.GetAsync();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Meta Commerce</h1>
+        <p class="text-muted mb-0">Use product links in Meta ads and keep a catalog synced with the storefront.</p>
+    </div>
+    <a asp-action="SiteSettings" asp-fragment="pixel" class="btn btn-outline-dark"><i class="bi bi-activity me-1"></i> Pixel settings</a>
+</div>
+
+<div class="alert alert-primary border-0 shadow-sm mb-4">
+    <div class="d-flex gap-3">
+        <i class="bi bi-info-circle-fill fs-4"></i>
+        <div><strong>How product ads work</strong><br />In Meta Ads Manager, paste a product URL from this page into the ad's <em>Website URL</em>. When someone clicks the ad, they land directly on that product page. For catalog ads, add the feed URL below in Meta Commerce Manager and schedule it to refresh.</div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+            <div><h2 class="h5 mb-1">Setup guide</h2><p class="text-muted small mb-0">Complete these steps once for each store. No product code editing is needed.</p></div>
+            <span class="badge @(settings.MetaPixelEnabled && !string.IsNullOrWhiteSpace(settings.MetaPixelId) ? "bg-success" : "bg-warning text-dark") align-self-start">@(settings.MetaPixelEnabled && !string.IsNullOrWhiteSpace(settings.MetaPixelId) ? "Pixel connected" : "Pixel needs setup")</span>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4"><div class="d-flex gap-3"><span class="rounded-circle bg-dark text-white d-inline-grid" style="width:28px;height:28px;place-items:center;flex:0 0 auto">1</span><div><strong>Connect the Meta Pixel</strong><p class="text-muted small mb-2">In Meta Events Manager, copy the numeric Pixel ID. Then open Store settings → Meta Pixel, paste it, enable tracking, and save.</p><a asp-action="SiteSettings" asp-fragment="pixel" class="small">Open Pixel settings <i class="bi bi-arrow-right"></i></a></div></div></div>
+            <div class="col-md-4"><div class="d-flex gap-3"><span class="rounded-circle bg-dark text-white d-inline-grid" style="width:28px;height:28px;place-items:center;flex:0 0 auto">2</span><div><strong>Add the product catalogue</strong><p class="text-muted small mb-0">In Meta Commerce Manager, create a catalogue → Data sources → Data feed. Paste the feed URL below and set a daily refresh. Products and prices update automatically.</p></div></div></div>
+            <div class="col-md-4"><div class="d-flex gap-3"><span class="rounded-circle bg-dark text-white d-inline-grid" style="width:28px;height:28px;place-items:center;flex:0 0 auto">3</span><div><strong>Publish the ad</strong><p class="text-muted small mb-0">For one product, copy its Website URL below into Ads Manager. For dynamic catalogue ads, select the synced catalogue and use the Sales objective.</p></div></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-light border mb-4 small">
+    <strong>What to ask the client for:</strong> Meta Business access, the Pixel ID, catalogue access, and access to the ad account. The current integration does not require an access token. An access token is only needed later if you want the dashboard to create campaigns automatically or add server-side Conversions API tracking.
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-2">
+            <div><h2 class="h5 mb-1">Catalog feed</h2><p class="text-muted small mb-0">Public JSON feed containing active products, price, availability, image, and destination URL.</p></div>
+            <button type="button" class="btn btn-primary" data-copy="@catalogUrl"><i class="bi bi-copy me-1"></i>Copy feed URL</button>
+        </div>
+        <code class="d-block bg-light text-dark p-3 rounded text-break">@catalogUrl</code>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white py-3"><h2 class="h5 mb-0">Product ad destinations</h2></div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Product</th><th>Catalog ID</th><th>Website URL</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var product in Model)
+            {
+                var productUrl = $"{origin}/Shop/Details/{product.Id}";
+                var image = product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl;
+                <tr>
+                    <td><div class="d-flex align-items-center gap-2">@if (!string.IsNullOrWhiteSpace(image)) { <img src="@image" alt="" width="42" height="42" class="rounded" style="object-fit:cover" /> }<strong>@product.Name</strong></div></td>
+                    <td><code>@product.Id</code></td>
+                    <td><a href="@productUrl" target="_blank" rel="noopener" class="small text-break">@productUrl</a></td>
+                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-secondary" data-copy="@productUrl" title="Copy product URL"><i class="bi bi-copy"></i></button></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', async function () {
+        try { await navigator.clipboard.writeText(button.dataset.copy); } catch { }
+        const previous = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied';
+        setTimeout(function () { button.innerHTML = previous; }, 1600);
+    });
+});
+</script>
+}

@@ -29,6 +29,10 @@
     .fw-extrabold {
         font-weight: 800;
     }
+    .workspace-link { display:flex; align-items:center; gap:14px; padding:16px; color:inherit; text-decoration:none; height:100%; border:1px solid #e9eaec; border-radius:12px; transition:.18s ease; background:#fff; }
+    .workspace-link:hover { color:inherit; border-color:#b8bec8; transform:translateY(-2px); box-shadow:0 8px 20px rgba(20,26,35,.08); }
+    .workspace-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; flex:0 0 auto; }
+    [data-theme="dark"] .workspace-link { background:#171a1f; border-color:#2b3038; }
 </style>
 
 <div class="row g-4 mb-4">
@@ -137,6 +141,18 @@
         </div>
     </div>
 </div>
+
+<section class="mb-4" aria-labelledby="workspace-heading">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div><h2 id="workspace-heading" class="h5 mb-1">Your store workspace</h2><p class="text-muted small mb-0">Start with the task you need to complete.</p></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-3"><a asp-action="ManageOrders" class="workspace-link"><span class="workspace-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-bag-check fs-5"></i></span><span><strong>Orders</strong><small class="d-block text-muted">Review and fulfill orders</small></span></a></div>
+        <div class="col-sm-6 col-xl-3"><a asp-action="ManageProducts" class="workspace-link"><span class="workspace-icon bg-success bg-opacity-10 text-success"><i class="bi bi-box-seam fs-5"></i></span><span><strong>Products</strong><small class="d-block text-muted">Catalog and inventory</small></span></a></div>
+        <div class="col-sm-6 col-xl-3"><a asp-action="ManageCoupons" class="workspace-link"><span class="workspace-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-ticket-perforated fs-5"></i></span><span><strong>Discounts</strong><small class="d-block text-muted">Offers and coupon codes</small></span></a></div>
+        <div class="col-sm-6 col-xl-3"><a asp-action="MetaCommerce" class="workspace-link"><span class="workspace-icon bg-info bg-opacity-10 text-info"><i class="bi bi-meta fs-5"></i></span><span><strong>Marketing</strong><small class="d-block text-muted">Meta catalog and ad links</small></span></a></div>
+    </div>
+</section>
 
 <!-- Charts Section -->
 <div class="row g-4 mb-4">
@@ -247,6 +263,9 @@
                                             <button type="submit" class="btn btn-sm btn-success">
                                                 <i class="bi bi-check-circle"></i> Confirm
                                             </button>
+                                        </form>
+                                        <form asp-action="CancelOrder" asp-route-id="@order.Id" asp-route-returnUrl="@Context.Request.Path" method="post" class="d-inline ms-1" onsubmit="return confirm('Cancel this order?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning"><i class="bi bi-x-circle"></i> Cancel</button>
                                         </form>
                                     }
                                     <form asp-action="DeleteOrder" asp-route-id="@order.Id" method="post" class="d-inline ms-1" onsubmit="return confirm('Are you sure you want to permanently delete this order? This cannot be undone.');">

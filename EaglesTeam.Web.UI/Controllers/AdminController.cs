@@ -201,6 +201,13 @@ namespace EaglesTeam.Web.UI.Controllers
             return View(products);
         }
 
+        /// <summary>Tools for sending product-specific traffic from Meta ads to the store.</summary>
+        public async Task<IActionResult> MetaCommerce()
+        {
+            var products = await _productService.GetAllProductsAsync();
+            return View(products.Where(p => p.IsActive).OrderBy(p => p.DisplayOrder).ThenBy(p => p.Name));
+        }
+
         [HttpPost]
         public async Task<IActionResult> ManageProducts(bool bulkUpdatePrices)
         {
@@ -444,6 +451,15 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> CancelOrder(int id, string? returnUrl = null)
+        {
+            await _orderService.CancelOrderAsync(id);
+            await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Cancelled");
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
+            return RedirectToAction(nameof(ManageOrders));
+        }
+
+        [HttpPost]
         public async Task<IActionResult> DeleteOrder(int id, string returnUrl)
         {
             await _orderService.DeleteOrderAsync(id);
@@ -478,6 +494,15 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             var (success, message) = await telegramService.SendTestAsync(token, chatIds);
             return Json(new { success, message });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EnableTelegramOrderActions([FromServices] EaglesTeam.Services.Interfaces.ITelegramService telegramService)
+        {
+            var webhookUrl = Url.Action("Webhook", "Telegram", values: null, protocol: Request.Scheme);
+            if (string.IsNullOrWhiteSpace(webhookUrl)) return Json(new { success = false, message = "Could not create the webhook URL." });
+            var (success, message) = await telegramService.EnableOrderActionsAsync(webhookUrl);
+            return Json(new { success, message, webhookUrl });
         }
 
         [HttpPost]
