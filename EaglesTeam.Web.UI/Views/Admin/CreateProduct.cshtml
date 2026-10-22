@@ -4,7 +4,7 @@
     var categories = ViewBag.Categories as IEnumerable<EaglesTeam.Core.Entities.Category>;
 }
 
-<form asp-action="CreateProduct" method="post" enctype="multipart/form-data" id="productForm">
+<form asp-action="CreateProduct" method="post" enctype="multipart/form-data" id="productForm" class="product-editor">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="h3 mb-1 fw-bold"><i class="bi bi-box-seam me-2 text-primary"></i>Add Product</h1>
@@ -182,8 +182,9 @@
                         <label asp-for="IsActive" class="form-check-label fw-semibold">Available in Store</label>
                     </div>
                     <div class="form-check form-switch mb-3">
-                        <input asp-for="IsUnlimitedStock" class="form-check-input" checked />
+                        <input asp-for="IsUnlimitedStock" class="form-check-input" />
                         <label asp-for="IsUnlimitedStock" class="form-check-label fw-semibold">Unlimited Stock</label>
+                        <div class="form-text">Leave this off to track stock and hide unavailable options from customers.</div>
                     </div>
                     <div id="stock-quantity">
                         <label asp-for="Stock" class="form-label fw-semibold">Total Stock Quantity</label>

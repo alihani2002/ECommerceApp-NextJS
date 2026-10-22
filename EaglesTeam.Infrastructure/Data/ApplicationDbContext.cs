@@ -40,6 +40,12 @@ namespace EaglesTeam.Infrastructure.Data
                 e.HasData(ShippingRate.DefaultRates.Select((r, i) => new ShippingRate { Id = i + 1, Governorate = r.Name, Price = r.Price }));
             });
 
+            // Keep the runtime model aligned with the existing migration/schema.
+            // This setting is a percentage in the 0–1 range and needs two decimals.
+            modelBuilder.Entity<SiteSettings>()
+                .Property(s => s.HeroOverlayOpacity)
+                .HasColumnType("decimal(18,2)");
+
             modelBuilder.Entity<TelegramOrderMessage>(e =>
             {
                 e.Property(m => m.ChatId).HasMaxLength(64);

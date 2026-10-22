@@ -8,6 +8,10 @@
     var orderItemsSummary = string.Join("%0A", Model.OrderItems.Select(item => $"• {item.ProductName} ({item.SizeName ?? "Default"}) × {item.Quantity}"));
     var whatsappMessage = $"Hello, I would like to confirm my order.%0A%0AOrder: #{Model.Id}%0AName: {Model.FirstName} {Model.LastName}%0APhone: {Model.RequiredPhoneNumber}%0AAddress: {Model.RequiredAddress}%0A%0AItems:%0A{orderItemsSummary}%0A%0AShipping: {Model.OrderItems.Sum(item => item.ShippingPrice):N0} L.E%0ATotal: {Model.TotalAmount:N0} L.E";
     var whatsappUrl = string.IsNullOrWhiteSpace(whatsappNumber) ? null : "https://wa.me/" + whatsappNumber + "?text=" + Uri.EscapeDataString(whatsappMessage).Replace("%25", "%");
+    var confirmationItems = string.Join("\n", Model.OrderItems.Select(item => $"- {item.ProductName} ({item.SizeName ?? "Default"}) x {item.Quantity}"));
+    var confirmationMessage = $"Hello, I would like to confirm my order.\n\nOrder: #{Model.Id}\nName: {Model.FirstName} {Model.LastName}\nPhone: {Model.RequiredPhoneNumber}\nAddress: {Model.RequiredAddress}\n\nItems:\n{confirmationItems}\n\nShipping: {Model.OrderItems.Sum(item => item.ShippingPrice):N0} L.E\nTotal: {Model.TotalAmount:N0} L.E";
+    var whatsappOrderUrl = string.IsNullOrWhiteSpace(whatsappNumber) ? null : "https://wa.me/" + whatsappNumber + "?text=" + Uri.EscapeDataString(confirmationMessage);
+    var receiptWhatsappUrl = string.IsNullOrWhiteSpace(whatsappNumber) ? null : "https://wa.me/" + whatsappNumber + "?text=" + Uri.EscapeDataString($"Order #{Model.Id} - payment receipt");
 }
 
 <!-- Start Hero Section -->
@@ -45,9 +49,13 @@
                             <span class="text-muted small text-uppercase fw-bold d-block mb-1">Order ID</span>
                             <span class="fs-4 fw-bold text-dark">#@Model.Id</span>
                         </div>
+                        @if (whatsappOrderUrl != null)
+                        {
+                            <a href="@whatsappOrderUrl" target="_blank" rel="noopener" class="btn btn-success btn-lg w-100 fw-bold mb-3 shadow-sm"><i class="bi bi-whatsapp me-2"></i>Confirm Your Order on WhatsApp</a>
+                            <p class="small text-muted mb-3">Your selected products, sizes, quantities, address, and total are added automatically.</p>
+                        }
 
                         <p class="alert alert-info border-0 mb-0 fw-bold" dir="rtl"><i class="bi bi-camera me-2"></i>يرجى الاحتفاظ بلقطة شاشة لرقم الطلب، حيث ستحتاج إليه لمتابعة حالة طلبك.</p>
-                        @if (whatsappUrl != null) { <a href="@whatsappUrl" target="_blank" rel="noopener" class="btn btn-success w-100 fw-bold mt-3"><i class="bi bi-whatsapp me-2"></i>Confirm order via WhatsApp</a> }
                     </div>
                     <div class="card-footer bg-light p-4 text-center border-top">
                         <small class="text-muted d-block mb-3">Questions? <a href="https://wa.me/201025403900" class="text-decoration-none fw-bold" style="color: #1F3327;">Contact Support</a></small>
@@ -115,9 +123,9 @@
                     <a href="https://ipn.eg/S/ahmdmostafa70/instapay/7XCRFV" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #1F3327 0%, #2d4a3d 100%); border: none;">
                         <i class="bi bi-credit-card me-2"></i>Pay Deposit Now
                     </a>
-                    <a href="https://wa.me/201025403900?text=Order%20%23@Model.Id%20Payment%20Screenshot" target="_blank" class="btn btn-outline-success">
+                    @if (receiptWhatsappUrl != null) { <a href="@receiptWhatsappUrl" target="_blank" rel="noopener" class="btn btn-outline-success">
                         <i class="bi bi-whatsapp me-2"></i>Send Receipt on WhatsApp
-                    </a>
+                    </a> }
                     <button type="button" class="btn btn-link text-muted text-decoration-none mt-2" data-bs-dismiss="modal">
                         I Understand / موافق
                     </button>

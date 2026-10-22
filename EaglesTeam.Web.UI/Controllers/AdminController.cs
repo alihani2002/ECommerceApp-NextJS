@@ -264,7 +264,7 @@ namespace EaglesTeam.Web.UI.Controllers
         public async Task<IActionResult> CreateProduct()
         {
             ViewBag.Categories = await _categoryService.GetAllCategoriesAsync();
-            return View();
+            return View(new Product { IsActive = true, IsUnlimitedStock = false });
         }
 
         [HttpPost]

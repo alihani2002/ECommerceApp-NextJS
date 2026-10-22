@@ -25,7 +25,8 @@ namespace EaglesTeam.Services.Implementations
             _telegramService = telegramService;
         }
 
-        private string ToAbsoluteUrl(string? url, string baseUrl = "https://attiika.runasp.net")
+        // Telegram requires a public, absolute image URL.
+        private string ToAbsoluteUrl(string? url, string baseUrl = "https://agha-eg.tryasp.net")
         {
             if (string.IsNullOrWhiteSpace(url)) return "";
             if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
@@ -296,6 +297,10 @@ namespace EaglesTeam.Services.Implementations
                         itemsText += $"    🎨 <a href=\"{woodColorImgUrl}\">Wood Color Image ({item.WoodColor.Name})</a>\n";
                     }
                     itemsText += $"    {item.Quantity} x {itemPrice:N0} L.E = {itemPrice * item.Quantity:N0} L.E\n\n";
+                    if (!string.IsNullOrWhiteSpace(item.Product.Sku))
+                    {
+                        itemsText += $"    Master SKU: <code>{item.Product.Sku}</code>\n\n";
+                    }
                 }
 
                 var telegramMessage = $"<b>🛍️ New Order #{order.Id}</b>\n\n"
@@ -501,6 +506,10 @@ namespace EaglesTeam.Services.Implementations
                     itemsText += $"    🎨 <a href=\"{woodColorImgUrl}\">Wood Color Image ({woodColorObj.Name})</a>\n";
                 }
                 itemsText += $"    {quantity} x {price:N0} L.E = {price * quantity:N0} L.E\n\n";
+                if (!string.IsNullOrWhiteSpace(product.Sku))
+                {
+                    itemsText += $"    Master SKU: <code>{product.Sku}</code>\n\n";
+                }
 
                 var telegramMessage = $"<b>🛍️ New Order #{order.Id} (Buy Now)</b>\n\n"
                     + $"<b>👤 Customer:</b> {customerName}\n"

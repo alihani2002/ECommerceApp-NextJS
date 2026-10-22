@@ -4,7 +4,7 @@
     var categories = ViewBag.Categories as IEnumerable<EaglesTeam.Core.Entities.Category>;
 }
 
-<form asp-action="EditProduct" method="post" enctype="multipart/form-data" id="editProductForm">
+<form asp-action="EditProduct" method="post" enctype="multipart/form-data" id="editProductForm" class="product-editor">
     <input asp-for="Id" type="hidden" />
 
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -243,6 +243,7 @@
                     <div class="form-check form-switch mb-3">
                         <input asp-for="IsUnlimitedStock" class="form-check-input" />
                         <label asp-for="IsUnlimitedStock" class="form-check-label fw-semibold">Unlimited Stock</label>
+                        <div class="form-text">Turn this on only when the product can always be ordered without stock limits.</div>
                     </div>
                     <div id="stock-quantity">
                         <label asp-for="Stock" class="form-label fw-semibold">Total Stock Quantity</label>

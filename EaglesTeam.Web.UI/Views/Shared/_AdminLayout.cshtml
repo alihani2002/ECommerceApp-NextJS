@@ -110,6 +110,23 @@
         .admin-action:hover { color:#111827!important; background:#f3f4f6!important; border-color:#d1d5db!important; transform:translateY(-1px); }
         .admin-action.logout:hover { color:#b91c1c!important; background:#fef2f2!important; border-color:#fecaca!important; }
         .card { border:1px solid var(--admin-line)!important; border-radius:12px!important; box-shadow:0 2px 8px rgba(20,26,35,.035)!important; }
+        /* Product editor: clear groups, comfortable inputs, and a tidy desktop/mobile layout. */
+        .product-editor > .row > [class*="col-lg-"] { display:flex; flex-direction:column; gap:1.25rem; }
+        .product-editor .card { margin-bottom:0!important; overflow:hidden; }
+        .product-editor .card-body { padding:1.45rem; }
+        .product-editor .card-header { padding:1rem 1.45rem!important; }
+        .product-editor h2 { letter-spacing:-.015em; }
+        .product-editor .form-label { color:#374151; font-size:.86rem; margin-bottom:.42rem; }
+        .product-editor .form-control, .product-editor .form-select, .product-editor .input-group-text { min-height:42px; border-color:#dfe3e8; }
+        .product-editor textarea.form-control { min-height:130px; }
+        .product-editor .form-control:focus, .product-editor .form-select:focus { border-color:#7aa7ff; box-shadow:0 0 0 .2rem rgba(13,110,253,.11); }
+        .product-editor #sizes-table th { white-space:nowrap; font-size:.75rem; letter-spacing:.02em; text-transform:uppercase; color:#657080; }
+        .product-editor #sizes-table td { padding:.75rem .5rem; }
+        .product-editor .product-image-item > div { box-shadow:0 1px 3px rgba(20,26,35,.08); }
+        .product-editor .form-switch { padding:.75rem 0 .75rem 2.75rem; border-bottom:1px solid #edf0f2; }
+        .product-editor .form-switch:last-of-type { border-bottom:0; }
+        @@media (max-width: 991.98px) { .product-editor > .row > [class*="col-lg-"] { gap:1rem; } .product-editor .card-body { padding:1.1rem; } .product-editor .card-header { padding:.9rem 1.1rem!important; } }
+        @@media (max-width: 575.98px) { .product-editor > .d-flex { align-items:flex-start!important; flex-direction:column; gap:1rem; } .product-editor > .d-flex > .d-flex { width:100%; } .product-editor > .d-flex .btn { flex:1; } }
 
         /* Admin dark theme: keep the complete dashboard on one visual system. */
         [data-theme="dark"] body { background:#0d0f12; color:#edf0f5; }

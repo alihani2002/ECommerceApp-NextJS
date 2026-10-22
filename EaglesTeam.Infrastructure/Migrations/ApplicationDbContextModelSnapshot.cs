@@ -163,18 +163,6 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<DateTime?>("LastUpdatedOn")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("MaxHeightCm")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MaxWeightKg")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MinHeightCm")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MinWeightKg")
-                        .HasColumnType("int");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -509,6 +497,18 @@ namespace EaglesTeam.Infrastructure.Migrations
 
                     b.Property<DateTime?>("LastUpdatedOn")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("MaxHeightCm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxWeightKg")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MinHeightCm")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MinWeightKg")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");

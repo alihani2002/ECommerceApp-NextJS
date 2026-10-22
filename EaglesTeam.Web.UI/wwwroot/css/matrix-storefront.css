@@ -78,10 +78,10 @@ body main { min-height: 62vh; }
 .bn-submit, .bn-coupon .btn-apply { border-radius: 0 !important; background: var(--matrix-ink) !important; }
 .bn-cod, .bn-page .form-control, .bn-page .form-select { border-radius: 0 !important; }
 
-.footer-section { background: var(--matrix-ink) !important; color: #fff; padding-top: 4rem; }
-.footer-section h1, .footer-section h2, .footer-section h3, .footer-section h4, .footer-section p, .footer-section a, .footer-section li { color: #fff !important; }
+.footer-section { background: #ffffff !important; color: var(--matrix-ink); border-top: 1px solid var(--matrix-line); padding-top: 4rem; }
+.footer-section h1, .footer-section h2, .footer-section h3, .footer-section h4, .footer-section p, .footer-section a, .footer-section li { color: var(--matrix-ink) !important; }
 .footer-section .footer-logo { font-family: var(--matrix-display); font-weight: 900; letter-spacing: .12em; }
-.footer-section .copyright { border-color: rgba(255,255,255,.2) !important; }
+.footer-section .copyright { border-color: var(--matrix-line) !important; }
 .whatsapp-float { background: var(--matrix-ink) !important; box-shadow: 0 4px 18px rgba(0,0,0,.2) !important; }
 
 @media (max-width: 767.98px) {
