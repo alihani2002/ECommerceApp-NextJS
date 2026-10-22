@@ -46,6 +46,10 @@ body main { min-height: 62vh; }
 .product-card .product-item h3, .product-card .product-title { font-family: var(--matrix-display); font-weight: 800; text-transform: uppercase; letter-spacing: .025em; }
 .product-card .product-price, .product-card .discounted-price { font-family: var(--matrix-display); font-weight: 800; }
 .product-card .btn-view-details { border-radius: 0 !important; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.product-card-actions { display:flex; align-items:center; justify-content:center; gap:.55rem; }
+.quick-add-form { display:inline-flex; margin:0; }
+.quick-add-button { width:46px; height:46px; display:inline-grid; place-items:center; padding:0; border:1px solid var(--matrix-ink); background:var(--matrix-ink); color:#fff; font-size:1.15rem; line-height:1; transition:transform .18s ease, background .18s ease; }
+.quick-add-button:hover, .quick-add-button:focus-visible { background:#000; color:#fff; transform:translateY(-2px); }
 
 .product-details-container { max-width: 1220px !important; padding: clamp(1rem, 3vw, 3rem) !important; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr); align-items: start; gap: clamp(2rem, 6vw, 6rem); }
 .product-details-container #productCarousel { position: sticky; top: 1rem; background: #f0f0ed; }

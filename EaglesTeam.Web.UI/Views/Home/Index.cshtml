@@ -99,7 +99,10 @@
             @foreach (var product in Model)
             {
                 var firstImage = product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault();
-                var firstSize = product.Sizes?.FirstOrDefault();
+                var firstSize = product.Sizes?.FirstOrDefault(s => !product.TrackInventory || s.Stock > 0);
+                var canQuickAdd = product.Sizes?.Any() == true
+                    ? firstSize != null
+                    : !product.TrackInventory || product.Stock > 0;
                 decimal? nullablePrice = firstSize != null ? firstSize.Price : product.BasePrice;
                 decimal displayPriceValue = nullablePrice ?? 0;
                 decimal finalPrice = displayPriceValue;
@@ -145,10 +148,22 @@
                         {
                             <strong class="product-price">@displayPriceValue.ToString("0") L.E</strong>
                         }
-                        <div class="mt-3">
+                        <div class="mt-3 product-card-actions">
                             <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="btn-view-details" aria-label="View Details for @product.Name">
                                 View Details
                             </a>
+                            @if (canQuickAdd)
+                            {
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="quick-add-form">
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="productSizeId" value="@firstSize?.Id" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
+                                    <button type="submit" class="quick-add-button" aria-label="Add @product.Name to cart" title="Add to cart">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            }
                         </div>
                     </div>
                 </div>
