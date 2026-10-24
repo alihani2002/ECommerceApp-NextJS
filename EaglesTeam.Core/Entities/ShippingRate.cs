@@ -28,16 +28,20 @@ namespace EaglesTeam.Core.Entities
             ["North Sinai"] = "شمال سيناء", ["South Sinai"] = "جنوب سيناء"
         };
 
-        // Initial prices = courier delivery rates (excl. VAT): Cairo 97, Alexandria 102, Delta & Canal 110, Upper Egypt & Red Sea 140.
+        // Governorates the courier does not serve (Arish). Kept in the table but never offered or listed.
+        public static readonly string[] UnservedGovernorates = { "North Sinai" };
+
+        // Parcel Shipping rates (up to 3 kg; +5 EGP per extra kg): same governorate as the store (Monufia) 80,
+        // Lower Egypt / Delta / Canal / Greater Cairo 100, Upper Egypt up to Assiut 120, beyond Assiut and remote areas 140.
         // Admin can change every price from Site Settings; these only seed the table.
         public static readonly (string Name, decimal Price)[] DefaultRates =
         {
-            ("Cairo", 97), ("Giza", 97), ("Qalyubia", 97),
-            ("Alexandria", 102),
-            ("Port Said", 110), ("Suez", 110), ("Ismailia", 110), ("Damietta", 110), ("Dakahlia", 110),
-            ("Sharqia", 110), ("Gharbia", 110), ("Monufia", 110), ("Beheira", 110), ("Kafr El Sheikh", 110),
-            ("Faiyum", 140), ("Beni Suef", 140), ("Minya", 140), ("Assiut", 140), ("Sohag", 140),
-            ("Qena", 140), ("Luxor", 140), ("Aswan", 140), ("Red Sea", 140), ("New Valley", 140),
+            ("Cairo", 100),
+            ("Giza", 100), ("Qalyubia", 100), ("Alexandria", 100),
+            ("Port Said", 100), ("Suez", 100), ("Ismailia", 100), ("Damietta", 100), ("Dakahlia", 100),
+            ("Sharqia", 100), ("Gharbia", 100), ("Monufia", 80), ("Beheira", 100), ("Kafr El Sheikh", 100),
+            ("Faiyum", 120), ("Beni Suef", 120), ("Minya", 120), ("Assiut", 120),
+            ("Sohag", 140), ("Qena", 140), ("Luxor", 140), ("Aswan", 140), ("Red Sea", 140), ("New Valley", 140),
             ("Matrouh", 140), ("North Sinai", 140), ("South Sinai", 140)
         };
     }

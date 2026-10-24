@@ -12,7 +12,7 @@ public class ShippingService : IShippingService
     public ShippingService(IApplicationDbContext context) => _context = context;
 
     public Task<List<ShippingRate>> GetRatesAsync() =>
-        _context.ShippingRates.AsNoTracking().OrderBy(r => r.Governorate).ToListAsync();
+        _context.ShippingRates.AsNoTracking().Where(r => !ShippingRate.UnservedGovernorates.Contains(r.Governorate)).OrderBy(r => r.Governorate).ToListAsync();
 
     public async Task SaveRatesAsync(IDictionary<int, decimal> pricesById)
     {

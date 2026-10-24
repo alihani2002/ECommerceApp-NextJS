@@ -565,109 +565,109 @@ namespace EaglesTeam.Infrastructure.Migrations
                         {
                             Id = 1,
                             Governorate = "Cairo",
-                            Price = 97m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 2,
                             Governorate = "Giza",
-                            Price = 97m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 3,
                             Governorate = "Qalyubia",
-                            Price = 97m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 4,
                             Governorate = "Alexandria",
-                            Price = 102m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 5,
                             Governorate = "Port Said",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 6,
                             Governorate = "Suez",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 7,
                             Governorate = "Ismailia",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 8,
                             Governorate = "Damietta",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 9,
                             Governorate = "Dakahlia",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 10,
                             Governorate = "Sharqia",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 11,
                             Governorate = "Gharbia",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 12,
                             Governorate = "Monufia",
-                            Price = 110m
+                            Price = 80m
                         },
                         new
                         {
                             Id = 13,
                             Governorate = "Beheira",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 14,
                             Governorate = "Kafr El Sheikh",
-                            Price = 110m
+                            Price = 100m
                         },
                         new
                         {
                             Id = 15,
                             Governorate = "Faiyum",
-                            Price = 140m
+                            Price = 120m
                         },
                         new
                         {
                             Id = 16,
                             Governorate = "Beni Suef",
-                            Price = 140m
+                            Price = 120m
                         },
                         new
                         {
                             Id = 17,
                             Governorate = "Minya",
-                            Price = 140m
+                            Price = 120m
                         },
                         new
                         {
                             Id = 18,
                             Governorate = "Assiut",
-                            Price = 140m
+                            Price = 120m
                         },
                         new
                         {
