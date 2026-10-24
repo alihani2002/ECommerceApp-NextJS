@@ -52,8 +52,8 @@ public class TelegramController : Controller
                 break;
 
             case EaglesTeam.Core.Entities.OrderStatus.Shipped:
-                statusText = $"🚚 <b>Order #{parsed.OrderId} Shipped</b>\nOrder has been marked as shipped. Tap below once delivered.";
-                nextKeyboard = await _telegramService.CreateDeliverKeyboardAsync(parsed.OrderId);
+                statusText = $"🚚 <b>Order #{parsed.OrderId} Shipped</b>\nOrder has been marked as shipped.";
+                nextKeyboard = null;
                 hubStatus = "Shipped";
                 break;
 
