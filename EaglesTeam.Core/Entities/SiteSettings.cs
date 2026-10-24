@@ -17,10 +17,10 @@ public class SiteSettings
     [StringLength(160)] public string? HeroTitle { get; set; } = "AGHA";
     [StringLength(160)] public string? HeroSubtitle { get; set; } = "CLOTHES";
     [StringLength(500)] public string? HeroDescription { get; set; } = "Discover our latest collection.";
-    [StringLength(80)] public string HeroPrimaryColor { get; set; } = "#111111";
-    [StringLength(80)] public string HeroSecondaryColor { get; set; } = "#ffffff";
-    [StringLength(80)] public string HeroOverlayColor { get; set; } = "#000000";
-    [Range(0, 1)] public decimal HeroOverlayOpacity { get; set; } = 0.45m;
+    [StringLength(80)] public string HeroPrimaryColor { get; set; } = "#ffffff";
+    [StringLength(80)] public string HeroSecondaryColor { get; set; } = "#000000";
+    [StringLength(80)] public string HeroOverlayColor { get; set; } = "transparent";
+    [Range(0, 1)] public decimal HeroOverlayOpacity { get; set; } = 0m;
 
     [StringLength(40)] public string? WhatsAppNumber { get; set; }
     [EmailAddress, StringLength(254)] public string? ContactEmail { get; set; }

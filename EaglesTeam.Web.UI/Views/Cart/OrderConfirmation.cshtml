@@ -55,10 +55,10 @@
                             <p class="small text-muted mb-3">Your selected products, sizes, quantities, address, and total are added automatically.</p>
                         }
 
-                        <p class="alert alert-info border-0 mb-0 fw-bold" dir="rtl"><i class="bi bi-camera me-2"></i>يرجى الاحتفاظ بلقطة شاشة لرقم الطلب، حيث ستحتاج إليه لمتابعة حالة طلبك.</p>
+                        <p class="alert alert-info border-0 mb-0 fw-bold"><i class="bi bi-camera me-2"></i>Please take a screenshot of your Order ID, as you will need it to track your order.</p>
                     </div>
                     <div class="card-footer bg-light p-4 text-center border-top">
-                        <small class="text-muted d-block mb-3">Questions? <a href="https://wa.me/201025403900" class="text-decoration-none fw-bold" style="color: #1F3327;">Contact Support</a></small>
+                        <small class="text-muted d-block mb-3">Questions? <a href="@(whatsappOrderUrl != null ? ("https://wa.me/" + whatsappNumber) : "https://wa.me/201025403900")" class="text-decoration-none fw-bold" style="color: #1F3327;">Contact Support</a></small>
                         
                         <div class="row g-2">
                              <div class="col-4">
@@ -78,7 +78,7 @@
                         @if (Model.OrderItems != null && Model.OrderItems.Any(oi => !string.IsNullOrEmpty(oi.SizeName)))
                         {
                             <div class="mt-3 pt-3 border-top">
-                                <small class="text-muted d-block text-uppercase mb-1" style="font-size: 10px;">المقاسات</small>
+                                <small class="text-muted d-block text-uppercase mb-1" style="font-size: 10px;">Sizes</small>
                                 @foreach (var oi in Model.OrderItems.Where(oi => !string.IsNullOrEmpty(oi.SizeName)))
                                 {
                                     <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
@@ -114,9 +114,9 @@
                 
                 <h4 class="fw-bold mb-3">Delivery Information</h4>
                 
-                <p class="mb-4 text-muted" style="direction: rtl; line-height: 1.6;">
-                    سيتم توصيل الطلب خلال مدة تتراوح من <strong class="text-dark">20 إلى 25 يومًا</strong>.<br>
-                    يُرجى دفع مقدم <strong class="text-dark">25%</strong> عبر إنستاباي، وإرسال صورة الإيصال على واتساب لتأكيد الطلب.
+                <p class="mb-4 text-muted" style="line-height: 1.6;">
+                    Your order will be delivered within <strong class="text-dark">20 to 25 days</strong>.<br>
+                    Please pay a <strong class="text-dark">25%</strong> deposit via InstaPay, and send the receipt on WhatsApp to confirm your order.
                 </p>
 
                 <div class="d-grid gap-2">
@@ -127,7 +127,7 @@
                         <i class="bi bi-whatsapp me-2"></i>Send Receipt on WhatsApp
                     </a> }
                     <button type="button" class="btn btn-link text-muted text-decoration-none mt-2" data-bs-dismiss="modal">
-                        I Understand / موافق
+                        I Understand
                     </button>
                 </div>
             </div>

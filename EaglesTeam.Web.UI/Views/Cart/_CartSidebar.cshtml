@@ -1,7 +1,14 @@
 @model IEnumerable<EaglesTeam.Core.Entities.CartItem>
 
 @{
-    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? i.Product.BasePrice ?? 0));
+    var subtotal = Model.Sum(i => {
+        decimal p = i.Product.BasePrice ?? 0;
+        var dp = i.Product.DiscountPercentage;
+        var de = i.Product.DiscountExpiryDate;
+        if (dp.HasValue && dp > 0 && (!de.HasValue || de > DateTime.UtcNow))
+            p = p * (1m - dp.Value / 100m);
+        return i.Quantity * p;
+    });
 }
 
 <div class="offcanvas-header">
@@ -14,6 +21,12 @@
         <div class="cart-items flex-grow-1 overflow-auto">
             @foreach (var item in Model)
             {
+                var bp = item.Product.BasePrice ?? 0;
+                var dp = item.Product.DiscountPercentage;
+                var de = item.Product.DiscountExpiryDate;
+                var unitPrice = (dp.HasValue && dp > 0 && (!de.HasValue || de > DateTime.UtcNow))
+                    ? bp * (1m - dp.Value / 100m)
+                    : bp;
                 <div class="cart-item d-flex align-items-center mb-3">
                     <div class="cart-item-image me-3" style="width: 60px;">
                         @{
@@ -28,7 +41,7 @@
                         {
                             <small class="text-muted">Size: @item.ProductSize.SizeName</small><br/>
                         }
-                        <small class="text-muted">@item.Quantity x @((item.ProductSize?.Price ?? item.Product.BasePrice ?? 0).ToString("0")) L.E</small>
+                        <small class="text-muted">@item.Quantity x @(unitPrice.ToString("0")) L.E</small>
                     </div>
                     <button type="button" class="btn btn-black btn-sm remove-from-cart-btn" data-cart-item-id="@item.Id">X</button>
                 </div>

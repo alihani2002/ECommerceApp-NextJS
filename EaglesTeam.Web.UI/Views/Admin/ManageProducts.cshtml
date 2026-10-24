@@ -65,7 +65,7 @@
                                     <div class="d-flex flex-wrap gap-1 align-items-center">
                                         @foreach (var size in item.Sizes)
                                         {
-                                            <span class="badge bg-dark bg-opacity-75" title="Price: @size.Price.ToString("0") L.E | Stock: @size.Stock">@size.SizeName</span>
+                                            <span class="badge bg-dark bg-opacity-75" title="Stock: @size.Stock">@size.SizeName</span>
                                         }
                                     </div>
                                     <small class="text-muted d-block mt-1">@item.Sizes.Count sizes</small>

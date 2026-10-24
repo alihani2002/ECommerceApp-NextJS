@@ -2,7 +2,14 @@
 
 @{
     ViewData["Title"] = "Cart";
-    var subtotal = Model.Sum(i => i.Quantity * (i.ProductSize?.Price ?? i.Product.BasePrice ?? 0));
+    var subtotal = Model.Sum(i => {
+        decimal p = i.Product.BasePrice ?? 0;
+        var dp = i.Product.DiscountPercentage;
+        var de = i.Product.DiscountExpiryDate;
+        if (dp.HasValue && dp > 0 && (!de.HasValue || de > DateTime.UtcNow))
+            p = p * (1m - dp.Value / 100m);
+        return i.Quantity * p;
+    });
     var total = subtotal;
 }
 
@@ -46,7 +53,12 @@
                                         <td class="product-thumbnail">
                                             @{
                                             var imgUrl = item.Product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl;
-                                                 var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
+                                            var basePrice = item.Product.BasePrice ?? 0;
+                                            var discPct = item.Product.DiscountPercentage;
+                                            var discExp = item.Product.DiscountExpiryDate;
+                                            var price = (discPct.HasValue && discPct > 0 && (!discExp.HasValue || discExp > DateTime.UtcNow))
+                                                ? basePrice * (1m - discPct.Value / 100m)
+                                                : basePrice;
                                             }
                                             @if(!string.IsNullOrEmpty(imgUrl))
                                             {

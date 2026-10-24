@@ -35,8 +35,8 @@
                             <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
                             <td class="fw-bold">@order.TotalAmount.ToString("0") L.E</td>
                             <td>
-                                <span class="badge @(order.Status == EaglesTeam.Core.Entities.OrderStatus.Pending ? "bg-warning" : "bg-info")">
-                                    @order.Status
+                                <span class="badge @(order.Status == EaglesTeam.Core.Entities.OrderStatus.Pending ? "bg-warning text-dark" : order.Status == EaglesTeam.Core.Entities.OrderStatus.Shipped ? "bg-primary" : order.Status == EaglesTeam.Core.Entities.OrderStatus.Delivered ? "bg-success" : order.Status == EaglesTeam.Core.Entities.OrderStatus.Cancelled ? "bg-danger" : "bg-info")">
+                                    @(order.Status == EaglesTeam.Core.Entities.OrderStatus.Seen ? "Confirmed" : order.Status.ToString())
                                 </span>
                             </td>
                             <td>
@@ -44,11 +44,30 @@
                                     <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-eye"></i> Details
                                     </a>
-                                    <form asp-action="ConfirmOrder" asp-route-id="@order.Id" method="post" class="d-inline ms-1">
-                                        <button type="submit" class="btn btn-sm btn-success">
-                                            <i class="bi bi-check-circle"></i> Confirm
-                                        </button>
-                                    </form>
+                                    @if (order.Status == EaglesTeam.Core.Entities.OrderStatus.Pending)
+                                    {
+                                        <form asp-action="ConfirmOrder" asp-route-id="@order.Id" asp-route-returnUrl="@Context.Request.Path" method="post" class="d-inline ms-1">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-check-circle"></i> Confirm
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (order.Status == EaglesTeam.Core.Entities.OrderStatus.Pending || order.Status == EaglesTeam.Core.Entities.OrderStatus.Seen)
+                                    {
+                                        <form asp-action="ShipOrder" asp-route-id="@order.Id" asp-route-returnUrl="@Context.Request.Path" method="post" class="d-inline ms-1">
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-truck"></i> Ship
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (order.Status == EaglesTeam.Core.Entities.OrderStatus.Shipped)
+                                    {
+                                        <form asp-action="DeliverOrder" asp-route-id="@order.Id" asp-route-returnUrl="@Context.Request.Path" method="post" class="d-inline ms-1">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-box-seam"></i> Deliver
+                                            </button>
+                                        </form>
+                                    }
                                     <form asp-action="CancelOrder" asp-route-id="@order.Id" asp-route-returnUrl="@Context.Request.Path" method="post" class="d-inline ms-1" onsubmit="return confirm('Cancel this order?');">
                                         <button type="submit" class="btn btn-sm btn-outline-warning">
                                             <i class="bi bi-x-circle"></i> Cancel

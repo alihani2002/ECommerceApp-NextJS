@@ -30,22 +30,54 @@ public class TelegramController : Controller
         var callbackData = callback.TryGetProperty("data", out var data) ? data.GetString() : null;
         if (string.IsNullOrWhiteSpace(callbackId)) return Ok();
 
-        var parsed = await _telegramService.ValidateOrderCallbackAsync(callbackData);
+        var parsed = await _telegramService.ValidateOrderActionCallbackAsync(callbackData);
         if (!parsed.Valid)
         {
             await _telegramService.CompleteCallbackAsync(callbackId, "This action is invalid or has expired.");
             return Ok();
         }
 
-        var decision = await _orderService.DecideOrderFromTelegramAsync(parsed.OrderId, parsed.Confirm);
-        var displayStatus = decision.Status == EaglesTeam.Core.Entities.OrderStatus.Cancelled ? "Cancelled" : "Confirmed";
-        var statusText = decision.Changed
-            ? $"{(parsed.Confirm ? "✅" : "❌")} <b>Order #{parsed.OrderId} {displayStatus}</b>\nThis decision was applied from Telegram."
-            : $"ℹ️ <b>Order #{parsed.OrderId} is already {displayStatus}</b>\nNo additional action was taken.";
+        var decision = await _orderService.DecideOrderActionFromTelegramAsync(parsed.OrderId, parsed.Action);
 
-        await _telegramService.UpdateOrderActionMessagesAsync(parsed.OrderId, statusText);
-        await _telegramService.CompleteCallbackAsync(callbackId, decision.Changed ? $"Order #{parsed.OrderId} {displayStatus}." : $"Order already {displayStatus}.");
-        await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", parsed.OrderId, displayStatus);
+        string statusText;
+        object? nextKeyboard = null;
+        string hubStatus = decision.Status.ToString();
+
+        switch (decision.Status)
+        {
+            case EaglesTeam.Core.Entities.OrderStatus.Seen:
+                statusText = $"✅ <b>Order #{parsed.OrderId} Confirmed</b>\nOrder has been confirmed. Tap below when ready to ship.";
+                nextKeyboard = await _telegramService.CreateShipKeyboardAsync(parsed.OrderId);
+                hubStatus = "Confirmed";
+                break;
+
+            case EaglesTeam.Core.Entities.OrderStatus.Shipped:
+                statusText = $"🚚 <b>Order #{parsed.OrderId} Shipped</b>\nOrder has been marked as shipped. Tap below once delivered.";
+                nextKeyboard = await _telegramService.CreateDeliverKeyboardAsync(parsed.OrderId);
+                hubStatus = "Shipped";
+                break;
+
+            case EaglesTeam.Core.Entities.OrderStatus.Delivered:
+                statusText = $"📦 <b>Order #{parsed.OrderId} Delivered</b>\nOrder completed successfully.";
+                nextKeyboard = null;
+                hubStatus = "Delivered";
+                break;
+
+            case EaglesTeam.Core.Entities.OrderStatus.Cancelled:
+                statusText = $"❌ <b>Order #{parsed.OrderId} Cancelled</b>\nOrder has been cancelled.";
+                nextKeyboard = null;
+                hubStatus = "Cancelled";
+                break;
+
+            default:
+                statusText = $"ℹ️ <b>Order #{parsed.OrderId} Status: {decision.Status}</b>";
+                nextKeyboard = null;
+                break;
+        }
+
+        await _telegramService.UpdateOrderActionMessagesAsync(parsed.OrderId, statusText, nextKeyboard);
+        await _telegramService.CompleteCallbackAsync(callbackId, $"Order #{parsed.OrderId}: {hubStatus}");
+        await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", parsed.OrderId, hubStatus);
         return Ok();
     }
 }

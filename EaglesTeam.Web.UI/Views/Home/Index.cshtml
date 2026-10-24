@@ -6,10 +6,10 @@
     var heroTitle = !string.IsNullOrWhiteSpace(siteSettings.HeroTitle) ? siteSettings.HeroTitle : (!string.IsNullOrWhiteSpace(siteSettings.BrandName) ? siteSettings.BrandName : "AGHA");
     var heroSubtitle = !string.IsNullOrWhiteSpace(siteSettings.HeroSubtitle) ? siteSettings.HeroSubtitle : "CLOTHES";
     var heroDesc = !string.IsNullOrWhiteSpace(siteSettings.HeroDescription) ? siteSettings.HeroDescription : "Discover our latest collection.";
-    var heroPrimary = !string.IsNullOrWhiteSpace(siteSettings.HeroPrimaryColor) ? siteSettings.HeroPrimaryColor : "#111111";
-    var heroSecondary = !string.IsNullOrWhiteSpace(siteSettings.HeroSecondaryColor) ? siteSettings.HeroSecondaryColor : "#ffffff";
-    var heroOverlay = !string.IsNullOrWhiteSpace(siteSettings.HeroOverlayColor) ? siteSettings.HeroOverlayColor : "#000000";
-    var heroOpacity = siteSettings.HeroOverlayOpacity > 0 ? siteSettings.HeroOverlayOpacity : 0.45m;
+    var heroPrimary = !string.IsNullOrWhiteSpace(siteSettings.HeroPrimaryColor) && siteSettings.HeroPrimaryColor != "#111111" ? siteSettings.HeroPrimaryColor : "#ffffff";
+    var heroSecondary = !string.IsNullOrWhiteSpace(siteSettings.HeroSecondaryColor) && siteSettings.HeroSecondaryColor != "#ffffff" ? siteSettings.HeroSecondaryColor : "#000000";
+    var heroOverlay = !string.IsNullOrWhiteSpace(siteSettings.HeroOverlayColor) && siteSettings.HeroOverlayColor != "#000000" ? siteSettings.HeroOverlayColor : "transparent";
+    var heroOpacity = siteSettings.HeroOverlayOpacity > 0 && siteSettings.HeroOverlayColor != "#000000" ? siteSettings.HeroOverlayOpacity : 0m;
 }
 
 <!-- Start Hero Section -->
@@ -55,7 +55,7 @@
                             <div class="product-thumbnail-wrap position-relative" style="overflow: hidden; cursor: pointer;">
                                  @if(!string.IsNullOrEmpty(category.ImageUrl))
                                 {
-                                    <img src="@category.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 1/1;">
+                                    <img src="@category.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 3/4;">
                                 }
                                 else
                                 {
@@ -103,7 +103,7 @@
                 var canQuickAdd = product.Sizes?.Any() == true
                     ? firstSize != null
                     : !product.TrackInventory || product.Stock > 0;
-                decimal? nullablePrice = firstSize != null ? firstSize.Price : product.BasePrice;
+                decimal? nullablePrice = product.BasePrice;
                 decimal displayPriceValue = nullablePrice ?? 0;
                 decimal finalPrice = displayPriceValue;
                 var discountActive = product.DiscountPercentage.HasValue && product.DiscountPercentage > 0 && (!product.DiscountExpiryDate.HasValue || product.DiscountExpiryDate > DateTime.UtcNow);
@@ -113,11 +113,12 @@
                 }
                 <div class="col-6 col-md-4 col-lg-3 mb-3 product-card" data-name="@product.Name.ToLower()" data-price="@finalPrice">
                     <div class="product-item">
-                        <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="d-block mb-3" aria-label="@product.Name">
+                        <div class="product-media">
+                        <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="d-block" aria-label="@product.Name">
                             <div class="product-thumbnail-wrap position-relative" style="overflow: hidden;">
                                 @if (firstImage != null && !string.IsNullOrEmpty(firstImage.ImageUrl))
                                 {
-                                    <img src="@firstImage.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 1/1;" alt="@product.Name" loading="lazy" width="400" height="400">
+                                    <img src="@firstImage.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 3/4;" alt="@product.Name" loading="lazy" width="400" height="400">
                                 }
                                 else
                                 {
@@ -135,6 +136,20 @@
                                 }
                             </div>
                         </a>
+                    @if (canQuickAdd)
+                    {
+                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="quick-add-form">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="productSizeId" value="@firstSize?.Id" />
+                            <input type="hidden" name="quantity" value="1" />
+                            <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
+                            <button type="submit" class="quick-add-button" aria-label="Add @product.Name to cart" title="Add to cart">
+                                <i class="bi bi-cart-plus" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    }
+
+                        </div>
                         <h3 class="product-title"><a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">@product.Name</a></h3>
                         @if (discountActive)
                         {
@@ -148,23 +163,6 @@
                         {
                             <strong class="product-price">@displayPriceValue.ToString("0") L.E</strong>
                         }
-                        <div class="mt-3 product-card-actions">
-                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id" class="btn-view-details" aria-label="View Details for @product.Name">
-                                View Details
-                            </a>
-                            @if (canQuickAdd)
-                            {
-                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="quick-add-form">
-                                    <input type="hidden" name="productId" value="@product.Id" />
-                                    <input type="hidden" name="productSizeId" value="@firstSize?.Id" />
-                                    <input type="hidden" name="quantity" value="1" />
-                                    <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
-                                    <button type="submit" class="quick-add-button" aria-label="Add @product.Name to cart" title="Add to cart">
-                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                                    </button>
-                                </form>
-                            }
-                        </div>
                     </div>
                 </div>
             }

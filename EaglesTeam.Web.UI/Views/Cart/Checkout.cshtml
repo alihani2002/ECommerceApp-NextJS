@@ -2,12 +2,12 @@
 @inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 
 @{
-    ViewData["Title"] = "إتمام الطلب";
+    ViewData["Title"] = "Checkout";
 
     // Effective price for a cart item, applying the product discount if active
     Func<EaglesTeam.Core.Entities.CartItem, decimal> effectivePrice = item =>
     {
-        decimal p = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
+        decimal p = item.Product.BasePrice ?? 0;
         var dp = item.Product.DiscountPercentage;
         var de = item.Product.DiscountExpiryDate;
         if (dp.HasValue && dp > 0 && de.HasValue && de > DateTime.UtcNow)
@@ -24,9 +24,9 @@
 
 <partial name="_CheckoutStyles" />
 
-<div class="bn-page" dir="rtl" lang="ar">
-    <h1 class="bn-title">إتمام الطلب</h1>
-    <p class="bn-sub">الدفع عند الاستلام &middot; أدخل بياناتك وسنقوم بتأكيد طلبك.</p>
+<div class="bn-page" dir="ltr" lang="en">
+    <h1 class="bn-title">Checkout</h1>
+    <p class="bn-sub">Cash on Delivery &middot; Enter your details to confirm your order.</p>
 
     <form asp-action="Checkout" method="post" id="checkoutForm">
         <input type="hidden" name="Country" value="Egypt" />
@@ -36,7 +36,7 @@
             <div class="col-lg-5 order-lg-2">
                 <div class="bn-summary">
                     <div class="bn-card">
-                        <h2><i class="bi bi-bag-check"></i>ملخص الطلب</h2>
+                        <h2><i class="bi bi-bag-check"></i>Order Summary</h2>
 
                         @foreach (var item in Model)
                         {
@@ -48,48 +48,48 @@
                                 }
                                 <div>
                                     <p class="bn-product-name">@item.Product.Name</p>
-                                    <span class="bn-muted">الكمية: @item.Quantity@(item.ProductSize != null ? " · المقاس: " + item.ProductSize.SizeName : "")</span>
+                                    <span class="bn-muted">Qty: @item.Quantity@(item.ProductSize != null ? " · Size: " + item.ProductSize.SizeName : "")</span>
                                 </div>
-                                <span class="bn-product-price">@((item.Quantity * effectivePrice(item)).ToString("0")) ج.م</span>
+                                <span class="bn-product-price">@((item.Quantity * effectivePrice(item)).ToString("0")) L.E</span>
                             </div>
                         }
 
                         <div class="bn-row">
-                            <span>المجموع الفرعي</span>
-                            <span>@itemsSubtotal.ToString("0") ج.م</span>
+                            <span>Subtotal</span>
+                            <span>@itemsSubtotal.ToString("0") L.E</span>
                         </div>
                         <div class="bn-row">
-                            <span>الشحن <span class="bn-muted d-block">حسب المحافظة</span></span>
-                            <span id="shipping-cell" class="bn-muted">اختر المحافظة</span>
+                            <span>Shipping <span class="bn-muted d-block">By Governorate</span></span>
+                            <span id="shipping-cell" class="bn-muted">Select Governorate</span>
                         </div>
                         @if (couponDiscount > 0)
                         {
                             <div class="bn-row text-success">
                                 <span>
-                                    خصم الكوبون (@ViewBag.CouponCode)
-                                    <button type="submit" asp-action="RemoveCoupon" formnovalidate class="btn btn-sm btn-link text-danger p-0" style="font-size:.8em;">(إزالة)</button>
+                                    Coupon Discount (@ViewBag.CouponCode)
+                                    <button type="submit" asp-action="RemoveCoupon" formnovalidate class="btn btn-sm btn-link text-danger p-0" style="font-size:.8em;">(Remove)</button>
                                 </span>
-                                <span>-@couponDiscount.ToString("0") ج.م</span>
+                                <span>-@couponDiscount.ToString("0") L.E</span>
                             </div>
                         }
                         <div class="bn-row">
-                            <span class="bn-total">الإجمالي</span>
-                            <span class="bn-total order-total">@baseTotal.ToString("0") ج.م</span>
+                            <span class="bn-total">Total</span>
+                            <span class="bn-total order-total">@baseTotal.ToString("0") L.E</span>
                         </div>
 
                         @if (couponDiscount == 0)
                         {
                             <div class="mt-2">
-                                <label class="form-label" for="coupon-code-input">كود الخصم</label>
+                                <label class="form-label" for="coupon-code-input">Discount Code</label>
                                 <div id="coupon-message" style="display:none;"></div>
                                 <div class="bn-coupon">
-                                    <input type="text" id="coupon-code-input" class="form-control bn-ltr" placeholder="أدخل الكود" />
-                                    <button type="button" id="apply-coupon-btn" class="btn-apply">تطبيق</button>
+                                    <input type="text" id="coupon-code-input" class="form-control bn-ltr" placeholder="Enter code" />
+                                    <button type="button" id="apply-coupon-btn" class="btn-apply">Apply</button>
                                 </div>
                             </div>
                         }
 
-                        <button type="submit" class="bn-submit d-none d-lg-block">تأكيد الطلب</button>
+                        <button type="submit" class="bn-submit d-none d-lg-block">Confirm Order</button>
                     </div>
                 </div>
             </div>
@@ -98,58 +98,58 @@
             <div class="col-lg-7 order-lg-1">
                 @if (User?.Identity?.IsAuthenticated != true)
                 {
-                    <p class="bn-muted mb-3">عميل سابق؟ <a asp-area="Identity" asp-page="/Account/Login">سجّل الدخول</a></p>
+                    <p class="bn-muted mb-3">Already have an account? <a asp-area="Identity" asp-page="/Account/Login">Log in</a></p>
                 }
 
                 <div class="bn-card">
-                    <h2><i class="bi bi-person"></i>بيانات التواصل</h2>
+                    <h2><i class="bi bi-person"></i>Contact Information</h2>
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="form-label" for="FirstName">الاسم الأول <span class="text-danger">*</span></label>
+                            <label class="form-label" for="FirstName">First Name <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="FirstName" name="FirstName" required autocomplete="given-name" />
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label" for="LastName">اسم العائلة <span class="text-danger">*</span></label>
+                            <label class="form-label" for="LastName">Last Name <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="LastName" name="LastName" required autocomplete="family-name" />
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="phoneNumber">رقم الهاتف <span class="text-danger">*</span></label>
+                            <label class="form-label" for="phoneNumber">Phone Number <span class="text-danger">*</span></label>
                             <input type="tel" class="form-control bn-ltr" id="phoneNumber" name="phoneNumber" required placeholder="01xxxxxxxxx" autocomplete="tel" inputmode="tel" />
                         </div>
                     </div>
                 </div>
 
                 <div class="bn-card">
-                    <h2><i class="bi bi-geo-alt"></i>عنوان التوصيل</h2>
+                    <h2><i class="bi bi-geo-alt"></i>Delivery Address</h2>
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label" for="State">المحافظة <span class="text-danger">*</span></label>
+                            <label class="form-label" for="State">Governorate <span class="text-danger">*</span></label>
                             <select class="form-select" id="State" name="State" required>
-                                <option value="" data-price="0">اختر المحافظة</option>
+                                <option value="" data-price="0">Select Governorate</option>
                                 @foreach (var rate in shippingRates)
                                 {
-                                    <option value="@rate.Governorate" data-price="@rate.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">@rate.ArabicName</option>
+                                    <option value="@rate.Governorate" data-price="@rate.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">@rate.Governorate</option>
                                 }
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="address">العنوان بالتفصيل <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="address" name="address" rows="2" required placeholder="الشارع، رقم العقار، الدور، الشقة" autocomplete="street-address"></textarea>
+                            <label class="form-label" for="address">Detailed Address <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="address" name="address" rows="2" required placeholder="Street, building number, floor, apartment" autocomplete="street-address"></textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="OrderNotes">ملاحظات على الطلب <span class="text-muted fw-normal">(اختياري)</span></label>
-                            <textarea name="OrderNotes" id="OrderNotes" rows="2" class="form-control" placeholder="أي ملاحظات تود إخبارنا بها؟"></textarea>
+                            <label class="form-label" for="OrderNotes">Order Notes <span class="text-muted fw-normal">(Optional)</span></label>
+                            <textarea name="OrderNotes" id="OrderNotes" rows="2" class="form-control" placeholder="Any special notes or delivery instructions?"></textarea>
                         </div>
                     </div>
                 </div>
 
                 <div class="bn-card">
-                    <h2><i class="bi bi-cash-coin"></i>طريقة الدفع</h2>
+                    <h2><i class="bi bi-cash-coin"></i>Payment Method</h2>
                     <label class="bn-cod" for="cod">
                         <input id="cod" name="paymentMethod" type="radio" class="form-check-input" checked />
-                        <span><strong>الدفع عند الاستلام</strong><span class="bn-muted d-block">ادفع عند وصول طلبك إليك.</span></span>
+                        <span><strong>Cash on Delivery</strong><span class="bn-muted d-block">Pay when your order arrives.</span></span>
                     </label>
-                    <button type="submit" class="bn-submit d-lg-none">تأكيد الطلب</button>
+                    <button type="submit" class="bn-submit d-lg-none">Confirm Order</button>
                 </div>
             </div>
         </div>
@@ -170,9 +170,9 @@
             function updateShipping() {
                 const hasState = !!stateSelect.value;
                 const price = hasState ? parseFloat(stateSelect.selectedOptions[0].dataset.price || '0') : 0;
-                shippingCell.textContent = hasState ? price.toFixed(0) + ' ج.م' : 'اختر المحافظة';
+                shippingCell.textContent = hasState ? price.toFixed(0) + ' L.E' : 'Select Governorate';
                 document.querySelectorAll('.order-total').forEach(function (el) {
-                    el.textContent = (baseTotal + price).toFixed(0) + ' ج.م';
+                    el.textContent = (baseTotal + price).toFixed(0) + ' L.E';
                 });
             }
             stateSelect.addEventListener('change', updateShipping);
@@ -193,12 +193,12 @@
                 applyCouponBtn.addEventListener('click', function () {
                     const code = couponInput.value.trim();
                     if (!code) {
-                        showCouponMessage('من فضلك أدخل كود الخصم.', false);
+                        showCouponMessage('Please enter a discount code.', false);
                         return;
                     }
 
                     applyCouponBtn.disabled = true;
-                    applyCouponBtn.textContent = 'جارٍ التطبيق...';
+                    applyCouponBtn.textContent = 'Applying...';
                     const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
 
                     $.ajax({
@@ -206,13 +206,13 @@
                         type: 'POST',
                         data: { code: code, __RequestVerificationToken: token },
                         success: function (response) {
-                            showCouponMessage(response.success ? 'تم تطبيق الكوبون بنجاح.' : 'كود الخصم غير صالح أو منتهي.', response.success);
+                            showCouponMessage(response.success ? 'Coupon applied successfully.' : 'Invalid or expired discount code.', response.success);
                             if (response.success) setTimeout(function () { window.location.reload(); }, 1200);
                         },
-                        error: function () { showCouponMessage('حدث خطأ، حاول مرة أخرى.', false); },
+                        error: function () { showCouponMessage('An error occurred, please try again.', false); },
                         complete: function () {
                             applyCouponBtn.disabled = false;
-                            applyCouponBtn.textContent = 'تطبيق';
+                            applyCouponBtn.textContent = 'Apply';
                         }
                     });
                 });

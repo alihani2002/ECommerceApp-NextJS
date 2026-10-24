@@ -70,7 +70,7 @@ namespace EaglesTeam.Web.UI.Controllers
         {
             // Note: View needs to pass productSizeId and woodColorId if available
             await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId, woodColorId);
-            
+            TempData["SuccessMessage"] = "Item added to cart successfully!";
             if (!string.IsNullOrEmpty(returnUrl))
             {
                 return Redirect(returnUrl);
@@ -98,7 +98,7 @@ namespace EaglesTeam.Web.UI.Controllers
             try
             {
                 await _cartService.AddToCartAsync(GetCartIdentifier(), productId, quantity, productSizeId, woodColorId);
-                return Json(new { success = true });
+                return Json(new { success = true, message = "Item added to cart successfully!" });
             }
             catch (Exception ex)
             {
@@ -159,10 +159,10 @@ namespace EaglesTeam.Web.UI.Controllers
                      // Calculate discount for display
                     decimal totalAmount = items.Sum(i =>
                     {
-                        decimal p = i.ProductSize?.Price ?? i.Product.BasePrice ?? 0;
+                        decimal p = i.Product.BasePrice ?? 0;
                         var dp = i.Product.DiscountPercentage;
                         var de = i.Product.DiscountExpiryDate;
-                        if (dp.HasValue && dp > 0 && de.HasValue && de > DateTime.UtcNow)
+                        if (dp.HasValue && dp > 0 && (!de.HasValue || de > DateTime.UtcNow))
                             p = p * (1m - dp.Value / 100m);
                         return p * i.Quantity;
                     });
@@ -179,10 +179,10 @@ namespace EaglesTeam.Web.UI.Controllers
                         {
                              var eligibleAmount = eligible.Sum(i =>
                              {
-                                 decimal p = i.ProductSize?.Price ?? i.Product.BasePrice ?? 0;
+                                 decimal p = i.Product.BasePrice ?? 0;
                                  var dp = i.Product.DiscountPercentage;
                                  var de = i.Product.DiscountExpiryDate;
-                                 if (dp.HasValue && dp > 0 && de.HasValue && de > DateTime.UtcNow)
+                                 if (dp.HasValue && dp > 0 && (!de.HasValue || de > DateTime.UtcNow))
                                      p = p * (1m - dp.Value / 100m);
                                  return p * i.Quantity;
                              });
@@ -285,12 +285,12 @@ namespace EaglesTeam.Web.UI.Controllers
         public async Task<IActionResult> PreviewBuyNowCoupon(int productId, int? sizeId, string? code)
         {
             if (string.IsNullOrWhiteSpace(code))
-                return Json(new { success = false, message = "من فضلك أدخل كود الخصم." });
+                return Json(new { success = false, message = "Please enter a discount code." });
 
             var (valid, discount) = await _orderService.PreviewProductCouponAsync(productId, sizeId, code.Trim());
             return valid
-                ? Json(new { success = true, discount, message = "تم تطبيق الكوبون بنجاح." })
-                : Json(new { success = false, message = "كود الخصم غير صالح أو لا ينطبق على هذا المنتج." });
+                ? Json(new { success = true, discount, message = "Coupon applied successfully." })
+                : Json(new { success = false, message = "Invalid discount code or does not apply to this product." });
         }
 
         [AllowAnonymous]

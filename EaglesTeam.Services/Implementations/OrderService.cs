@@ -85,7 +85,7 @@ namespace EaglesTeam.Services.Implementations
             decimal totalAmount = 0;
             foreach (var item in cartItems)
             {
-                decimal price = item.ProductSize != null ? item.ProductSize.Price : item.Product.BasePrice ?? 0;
+                decimal price = item.Product.BasePrice ?? 0;
                 var discPct = item.Product.DiscountPercentage;
                 var discExpiry = item.Product.DiscountExpiryDate;
                 if (discPct.HasValue && discPct > 0 && (!discExpiry.HasValue || discExpiry > DateTime.UtcNow))
@@ -115,7 +115,15 @@ namespace EaglesTeam.Services.Implementations
                         var eligibleItems = cartItems.Where(i => i.ProductId == coupon.ProductId.Value);
                         if (eligibleItems.Any())
                         {
-                            var eligibleAmount = eligibleItems.Sum(i => ((i.ProductSize?.Price ?? i.Product.BasePrice ?? 0)) * i.Quantity);
+                            var eligibleAmount = eligibleItems.Sum(i =>
+                            {
+                                decimal p = i.Product.BasePrice ?? 0;
+                                var dp = i.Product.DiscountPercentage;
+                                var de = i.Product.DiscountExpiryDate;
+                                if (dp.HasValue && dp > 0 && (!de.HasValue || de > DateTime.UtcNow))
+                                    p = p * (1m - dp.Value / 100m);
+                                return p * i.Quantity;
+                            });
                             if (coupon.Type == DiscountType.Percentage)
                             {
                                 discount = eligibleAmount * (coupon.Value / 100);
@@ -173,7 +181,7 @@ namespace EaglesTeam.Services.Implementations
             var shippingAssigned = false;
             foreach (var item in cartItems)
             {
-                var price = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
+                var price = item.Product.BasePrice ?? 0;
                 var itemDiscPct = item.Product.DiscountPercentage;
                 var itemDiscExpiry = item.Product.DiscountExpiryDate;
                 if (itemDiscPct.HasValue && itemDiscPct > 0 && (!itemDiscExpiry.HasValue || itemDiscExpiry > DateTime.UtcNow))
@@ -279,10 +287,10 @@ namespace EaglesTeam.Services.Implementations
                     if (item.WoodColor != null) details.Add($"Wood: {item.WoodColor.Name}");
                     var detailsStr = details.Any() ? $" ({string.Join(", ", details)})" : "";
 
-                    var itemPrice = item.ProductSize?.Price ?? item.Product.BasePrice ?? 0;
+                    var itemPrice = item.Product.BasePrice ?? 0;
                     var itemDiscPct = item.Product.DiscountPercentage;
                     var itemDiscExpiry = item.Product.DiscountExpiryDate;
-                    if (itemDiscPct.HasValue && itemDiscPct > 0 && itemDiscExpiry.HasValue && itemDiscExpiry > DateTime.UtcNow)
+                    if (itemDiscPct.HasValue && itemDiscPct > 0 && (!itemDiscExpiry.HasValue || itemDiscExpiry > DateTime.UtcNow))
                     {
                         itemPrice = itemPrice * (1m - itemDiscPct.Value / 100m);
                     }
@@ -347,8 +355,7 @@ namespace EaglesTeam.Services.Implementations
         {
             var product = await _context.Products.Include(p => p.Sizes).FirstOrDefaultAsync(p => p.Id == productId);
             if (product == null) return (false, 0);
-            var size = (sizeId.HasValue ? product.Sizes.FirstOrDefault(x => x.Id == sizeId.Value) : null) ?? product.Sizes.FirstOrDefault();
-            decimal price = size?.Price ?? product.BasePrice ?? 0;
+            decimal price = product.BasePrice ?? 0;
             if (product.DiscountPercentage.HasValue && product.DiscountPercentage > 0 && (!product.DiscountExpiryDate.HasValue || product.DiscountExpiryDate > DateTime.UtcNow))
                 price = price * (1m - product.DiscountPercentage.Value / 100m);
             var (coupon, discount) = await ComputeProductCouponAsync(couponCode, productId, price, 1);
@@ -385,7 +392,7 @@ namespace EaglesTeam.Services.Implementations
             }
 
             var size = (sizeId.HasValue ? product.Sizes.FirstOrDefault(x => x.Id == sizeId.Value) : null) ?? product.Sizes.FirstOrDefault();
-            decimal price = size?.Price ?? product.BasePrice ?? 0;
+            decimal price = product.BasePrice ?? 0;
             var discPct = product.DiscountPercentage;
             var discExpiry = product.DiscountExpiryDate;
             if (discPct.HasValue && discPct > 0 && (!discExpiry.HasValue || discExpiry > DateTime.UtcNow))
@@ -594,26 +601,77 @@ namespace EaglesTeam.Services.Implementations
         public async Task ConfirmOrderAsync(int orderId)
         {
             var order = await _context.Orders.FindAsync(orderId);
-            if (order != null)
+            if (order != null && !order.IsDeleted)
             {
-                order.Status = OrderStatus.Delivered;
+                order.Status = OrderStatus.Seen;
+                order.IsSeenByAdmin = true;
+                order.SeenAt ??= DateTime.Now;
                 await _context.SaveChangesAsync();
             }
         }
 
+        public async Task ShipOrderAsync(int orderId)
+        {
+            var order = await _context.Orders.FindAsync(orderId);
+            if (order != null && !order.IsDeleted)
+            {
+                order.Status = OrderStatus.Shipped;
+                order.IsSeenByAdmin = true;
+                order.SeenAt ??= DateTime.Now;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task DeliverOrderAsync(int orderId)
+        {
+            var order = await _context.Orders.FindAsync(orderId);
+            if (order != null && !order.IsDeleted)
+            {
+                order.Status = OrderStatus.Delivered;
+                order.IsSeenByAdmin = true;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<(bool Changed, OrderStatus Status)> DecideOrderActionFromTelegramAsync(int orderId, string action)
+        {
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && !o.IsDeleted);
+            if (order == null) return (false, OrderStatus.Cancelled);
+
+            OrderStatus targetStatus;
+            switch (action.ToLowerInvariant())
+            {
+                case "confirm":
+                    targetStatus = OrderStatus.Seen;
+                    break;
+                case "ship":
+                    targetStatus = OrderStatus.Shipped;
+                    break;
+                case "deliver":
+                    targetStatus = OrderStatus.Delivered;
+                    break;
+                case "cancel":
+                    targetStatus = OrderStatus.Cancelled;
+                    break;
+                default:
+                    return (false, order.Status);
+            }
+
+            if (order.Status == targetStatus)
+            {
+                return (false, order.Status);
+            }
+
+            order.Status = targetStatus;
+            order.IsSeenByAdmin = true;
+            order.SeenAt ??= DateTime.Now;
+            await _context.SaveChangesAsync();
+            return (true, targetStatus);
+        }
+
         public async Task<(bool Changed, OrderStatus Status)> DecideOrderFromTelegramAsync(int orderId, bool confirm)
         {
-            var targetStatus = confirm ? OrderStatus.Delivered : OrderStatus.Cancelled;
-            var changed = await _context.Orders
-                .Where(o => o.Id == orderId && !o.IsDeleted && o.Status == OrderStatus.Pending)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(o => o.Status, targetStatus)
-                    .SetProperty(o => o.IsSeenByAdmin, true)
-                    .SetProperty(o => o.SeenAt, DateTime.Now));
-
-            if (changed > 0) return (true, targetStatus);
-            var current = await _context.Orders.Where(o => o.Id == orderId).Select(o => o.Status).FirstOrDefaultAsync();
-            return (false, current);
+            return await DecideOrderActionFromTelegramAsync(orderId, confirm ? "confirm" : "cancel");
         }
 
         public async Task CancelOrderAsync(int orderId)

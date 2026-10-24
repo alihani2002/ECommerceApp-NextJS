@@ -57,19 +57,15 @@ namespace EaglesTeam.Services.Implementations
             // Clean up sizes
             if (product.Sizes != null)
             {
+                var basePrice = product.BasePrice ?? 0;
                 product.Sizes = product.Sizes
                     .Where(s => !string.IsNullOrWhiteSpace(s.SizeName))
                     .Select(s => { 
                         s.SizeName = s.SizeName!.Trim(); 
-                        s.Price = s.Price > 0 ? s.Price : (product.BasePrice ?? 0); 
+                        s.Price = basePrice; 
                         return s; 
                     })
                     .ToList();
-
-                if (!product.BasePrice.HasValue && product.Sizes.Any())
-                {
-                    product.BasePrice = product.Sizes.First().Price;
-                }
             }
 
             _context.Products.Add(product);
@@ -118,9 +114,9 @@ namespace EaglesTeam.Services.Implementations
             }
 
             // 2. Update existing and insert new sizes
+            var effectivePrice = dbProduct.BasePrice ?? 0;
             foreach (var submitted in submittedSizes)
             {
-                var effectivePrice = submitted.Price > 0 ? submitted.Price : (dbProduct.BasePrice ?? 0);
                 if (submitted.Id > 0)
                 {
                     var existing = dbProduct.Sizes.FirstOrDefault(s => s.Id == submitted.Id);
@@ -157,6 +153,12 @@ namespace EaglesTeam.Services.Implementations
                         CreatedOn = DateTime.UtcNow
                     });
                 }
+            }
+
+            // Sync all sizes for this product to match BasePrice
+            foreach (var s in dbProduct.Sizes)
+            {
+                s.Price = effectivePrice;
             }
 
             // Fallback BasePrice to first size if BasePrice not set and sizes exist

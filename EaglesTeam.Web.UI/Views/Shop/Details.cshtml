@@ -13,10 +13,10 @@
         .Where(s => hasUnlimitedStock || s.Stock > 0)
         .ToList() ?? new List<EaglesTeam.Core.Entities.ProductSize>();
     var fitGuideAvailable = availableSizes.Any(s => s.MinHeightCm.HasValue || s.MaxHeightCm.HasValue || s.MinWeightKg.HasValue || s.MaxWeightKg.HasValue);
-    var productPrice = hasSizes ? availableSizes.FirstOrDefault()?.Price ?? Model.Sizes!.First().Price : (Model.BasePrice ?? 0);
-    var minPrice = hasSizes ? availableSizes.DefaultIfEmpty().Min(s => s?.Price ?? productPrice) : productPrice;
-    var maxPrice = hasSizes ? availableSizes.DefaultIfEmpty().Max(s => s?.Price ?? productPrice) : productPrice;
-var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{minPrice:0} L.E - {maxPrice:0} L.E") : $"{productPrice:0} L.E";
+    var productPrice = Model.BasePrice ?? 0;
+    var minPrice = productPrice;
+    var maxPrice = productPrice;
+    var priceDisplay = $"{productPrice:0} L.E";
     var canPurchase = hasSizes
         ? availableSizes.Any()
         : !Model.TrackInventory || Model.Stock > 0 || Model.ContinueSellingWhenOutOfStock;
@@ -63,6 +63,11 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
         max-width: 600px;
         margin: 0 auto;
         padding-bottom: 5rem;
+    }
+
+    .carousel-control-prev,
+    .carousel-control-next {
+        display: none !important;
     }
 
     .carousel-indicators {
@@ -270,15 +275,6 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
                 </div>
             }
         </div>
-        <!-- Manual Controls -->
-        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev" style="filter: invert(1); width: 10%;">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next" style="filter: invert(1); width: 10%;">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-        </button>
     </div>
 
     <!-- Info Section -->
@@ -323,7 +319,7 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
                         {
                             var isChecked = size == firstSize;
                             <div class="size-option">
-                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@size.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@size.Stock" data-min-height="@size.MinHeightCm" data-max-height="@size.MaxHeightCm" data-min-weight="@size.MinWeightKg" data-max-weight="@size.MaxWeightKg" @(isChecked ? "checked" : "")>
+                                <input type="radio" name="productSizeId" id="size-@size.Id" value="@size.Id" data-price="@productPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@size.Stock" data-min-height="@size.MinHeightCm" data-max-height="@size.MaxHeightCm" data-min-weight="@size.MinWeightKg" data-max-weight="@size.MaxWeightKg" @(isChecked ? "checked" : "")>
                                 <label class="size-label" for="size-@size.Id">@size.SizeName</label>
                             </div>
                         }
@@ -378,6 +374,14 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
             </div>
 
             <button type="button" id="buyItNowBtn" class="buy-it-now-btn" @(!canPurchase && !hasSizes ? "disabled" : "")>BUY IT NOW</button>
+
+            <div id="addToCartSuccessAlert" class="alert alert-success align-items-center justify-content-between mt-3 py-2 px-3 fw-bold shadow-sm rounded-3" role="alert" style="display: none;">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill fs-5 text-success me-2"></i>
+                    <span>Item added to cart successfully!</span>
+                </div>
+                <a asp-controller="Cart" asp-action="Index" class="btn btn-sm btn-dark text-white fw-bold">View Cart</a>
+            </div>
         </form>
 
         <section class="product-policy" aria-label="Returns, shipping and payment information">
@@ -570,22 +574,51 @@ var priceDisplay = hasSizes ? (minPrice == maxPrice ? $"{minPrice:0} L.E" : $"{m
                         return;
                     }
 
+                    const $btn = $('#addToCartBtn');
+                    const origHtml = $btn.html();
+
                     $.ajax({
                         url: '/Cart/AddToCartJson',
                         type: 'POST',
                         data: $(this).serialize(),
                         success: function(response) {
                             if(response.success) {
-                            if (window.fbq) { const pixelPrice = document.querySelector('.current-price'); fbq('track', 'AddToCart', { content_ids: ['@Model.Id'], content_name: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(Model.Name))', content_type: 'product', value: pixelPrice ? parseFloat(pixelPrice.textContent) || 0 : 0, currency: 'EGP' }); }
-                                var toastEl = document.getElementById('cartToast');
-                                if(toastEl) {
-                                    var toast = new bootstrap.Toast(toastEl);
-                                    toast.show();
+                                if (window.fbq) { const pixelPrice = document.querySelector('.current-price'); fbq('track', 'AddToCart', { content_ids: ['@Model.Id'], content_name: '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(Model.Name))', content_type: 'product', value: pixelPrice ? parseFloat(pixelPrice.textContent) || 0 : 0, currency: 'EGP' }); }
+                                
+                                // Button feedback
+                                $btn.prop('disabled', true).html('<i class="bi bi-check2-circle me-1"></i> Added Successfully!');
+                                $btn.addClass('btn-success bg-success border-success text-white');
+
+                                // Show inline alert below button
+                                $('#addToCartSuccessAlert').stop(true, true).slideDown(200);
+
+                                // Show global top notification
+                                if (window.showCartSuccessMessage) {
+                                    window.showCartSuccessMessage(response.message || 'Item added to cart successfully!');
+                                } else {
+                                    var toastEl = document.getElementById('cartToast');
+                                    if(toastEl) {
+                                        var toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 4000 });
+                                        toast.show();
+                                    }
                                 }
+
                                 if (window.refreshCartSidebar) window.refreshCartSidebar();
+
+                                setTimeout(function() {
+                                    $btn.prop('disabled', false).html(origHtml);
+                                    $btn.removeClass('btn-success bg-success border-success text-white');
+                                }, 2500);
+
+                                setTimeout(function() {
+                                    $('#addToCartSuccessAlert').slideUp(300);
+                                }, 5000);
                             } else {
                                 alert(response.message || 'Error adding to cart.');
                             }
+                        },
+                        error: function() {
+                            alert('An error occurred while adding the item to cart.');
                         }
                     });
                 });

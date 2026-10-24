@@ -310,10 +310,6 @@ namespace EaglesTeam.Web.UI.Controllers
                         {
                             ModelState.AddModelError($"Sizes[{i}].SizeName", "Size name is required.");
                         }
-                        if (size.Price < 0)
-                        {
-                            ModelState.AddModelError($"Sizes[{i}].Price", "Size price must be greater than or equal to 0.");
-                        }
                     }
                 }
                 
@@ -440,13 +436,29 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ConfirmOrder(int id)
+        public async Task<IActionResult> ConfirmOrder(int id, string? returnUrl = null)
         {
             await _orderService.ConfirmOrderAsync(id);
-            
-            // Notify Hub
-            await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Delivered");
+            await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Confirmed");
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
+            return RedirectToAction(nameof(ManageOrders));
+        }
 
+        [HttpPost]
+        public async Task<IActionResult> ShipOrder(int id, string? returnUrl = null)
+        {
+            await _orderService.ShipOrderAsync(id);
+            await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Shipped");
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
+            return RedirectToAction(nameof(ManageOrders));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeliverOrder(int id, string? returnUrl = null)
+        {
+            await _orderService.DeliverOrderAsync(id);
+            await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Delivered");
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
             return RedirectToAction(nameof(ManageOrders));
         }
 
@@ -734,10 +746,6 @@ namespace EaglesTeam.Web.UI.Controllers
                         if (string.IsNullOrWhiteSpace(size.SizeName))
                         {
                             ModelState.AddModelError($"Sizes[{i}].SizeName", "Size name is required.");
-                        }
-                        if (size.Price < 0)
-                        {
-                            ModelState.AddModelError($"Sizes[{i}].Price", "Size price must be greater than or equal to 0.");
                         }
                     }
                 }

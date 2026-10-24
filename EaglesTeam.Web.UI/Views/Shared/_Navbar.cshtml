@@ -1,5 +1,7 @@
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.EntityFrameworkCore
 @inject IViewLocalizer Localizer
+@inject EaglesTeam.Core.Interfaces.IApplicationDbContext OfferDb
 @inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 
 @{
@@ -7,6 +9,40 @@
                      ViewContext.RouteData.Values["action"]?.ToString() == "Index";
     var navbarClass = isHomePage ? "home-navbar" : "default-navbar";
     var siteSettings = await SiteSettingsService.GetAsync();
+    var nowUtc = DateTime.UtcNow;
+    var offer = await OfferDb.Products.AsNoTracking()
+        .Where(p => p.IsActive && p.DiscountPercentage > 0 && (!p.DiscountExpiryDate.HasValue || p.DiscountExpiryDate > nowUtc))
+        .OrderByDescending(p => p.DiscountPercentage)
+        .ThenBy(p => p.DiscountExpiryDate == null)
+        .ThenBy(p => p.DiscountExpiryDate)
+        .Select(p => new { p.DiscountPercentage, p.DiscountExpiryDate })
+        .FirstOrDefaultAsync();
+}
+
+@if (offer != null)
+{
+    var offerMs = offer.DiscountExpiryDate.HasValue ? (long)Math.Max(0, (offer.DiscountExpiryDate.Value - DateTime.UtcNow).TotalMilliseconds) : -1L;
+    <div class="offer-bar" role="status">
+        <span class="offer-bar__text"><i class="bi bi-tag-fill"></i> SALE · UP TO @(((int)offer.DiscountPercentage!.Value)+"%") OFF</span>
+        @if (offerMs >= 0)
+        {
+            <span class="offer-bar__timer" id="offerTimer" data-remaining="@offerMs.ToString(System.Globalization.CultureInfo.InvariantCulture)">ENDS IN <b id="offerCountdown"></b></span>
+            <script>
+                (function () {
+                    var el = document.getElementById('offerCountdown'), bar = el.closest('.offer-bar');
+                    var end = Date.now() + parseInt(document.getElementById('offerTimer').dataset.remaining, 10);
+                    function p(n) { return String(n).padStart(2, '0'); }
+                    function tick() {
+                        var d = end - Date.now();
+                        if (d <= 0) { bar.style.display = 'none'; clearInterval(iv); return; }
+                        var days = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1e3);
+                        el.textContent = (days > 0 ? days + 'd ' : '') + p(h) + ':' + p(m) + ':' + p(s);
+                    }
+                    var iv = setInterval(tick, 1000); tick();
+                })();
+            </script>
+        }
+    </div>
 }
 
 <!-- Start Header/Navigation -->

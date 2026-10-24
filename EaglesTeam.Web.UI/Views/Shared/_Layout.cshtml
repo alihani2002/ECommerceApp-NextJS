@@ -149,13 +149,17 @@
         </div>
     </div>
 
-    <!-- Added to Cart Toast -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 5000;">
-        <div id="cartToast" class="toast align-items-center text-white bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body">
-                    <i class="bi bi-check-circle-fill me-2"></i> Item added to cart successfully!
+    <!-- Added to Cart Toast / Notification Banner -->
+    <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 99999; max-width: 92vw; width: 440px;">
+        <div id="cartToast" class="toast align-items-center text-white bg-dark shadow-lg border-0 rounded-3" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+            <div class="d-flex align-items-center p-2">
+                <div class="toast-body d-flex align-items-center flex-grow-1 py-1 px-2 fs-6">
+                    <span class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center me-2" style="width: 28px; height: 28px; min-width: 28px;">
+                        <i class="bi bi-check2 fs-5"></i>
+                    </span>
+                    <span id="cartToastMessage" class="fw-bold">Item added to cart successfully!</span>
                 </div>
+                <a asp-controller="Cart" asp-action="Index" class="btn btn-sm btn-light fw-bold text-dark me-2 text-nowrap">View Cart</a>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
         </div>
@@ -199,17 +203,20 @@
 
     <!-- WhatsApp Float Button -->
     @{
-        var whatsappNumber = string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber)
-            ? string.Empty
-            : new string(siteSettings.WhatsAppNumber.Where(char.IsDigit).ToArray());
-        var hasWhatsAppNumber = !string.IsNullOrWhiteSpace(whatsappNumber);
+        var rawWa = !string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber) ? siteSettings.WhatsAppNumber : siteSettings.PhoneNumber;
+        var digitsWa = new string((rawWa ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (digitsWa.StartsWith("00")) digitsWa = digitsWa.Substring(2);
+        else if (digitsWa.StartsWith("0") && digitsWa.Length == 11) digitsWa = "20" + digitsWa.Substring(1);
+        else if (!digitsWa.StartsWith("20") && digitsWa.Length == 10) digitsWa = "20" + digitsWa;
+        if (string.IsNullOrWhiteSpace(digitsWa)) digitsWa = "201025403900";
+        var finalWaUrl = $"https://wa.me/{digitsWa}";
     }
-    <a href="@(hasWhatsAppNumber ? $"https://wa.me/{whatsappNumber}" : "#")"
-       class="whatsapp-float @(hasWhatsAppNumber ? string.Empty : "whatsapp-not-configured")"
-       target="@(hasWhatsAppNumber ? "_blank" : null)"
+    <a href="@finalWaUrl"
+       class="whatsapp-float"
+       target="_blank"
        rel="noopener noreferrer"
        aria-label="Chat with us on WhatsApp"
-       title="@(hasWhatsAppNumber ? "Chat with us on WhatsApp" : "Add a WhatsApp number in Site Settings")"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+       title="Chat with us on WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
 
     <!-- Global Scripts (loaded at bottom for performance) -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -332,7 +339,7 @@
                             <div class="form-check me-3">
                                 <input class="form-check-input" type="radio" name="productSizeId" id="sizeRadio_${sId}" value="${sId}" ${checked}>
                                 <label class="form-check-label" for="sizeRadio_${sId}">
-                                    ${sName} - ${priceStr}
+                                    ${sName}
                                 </label>
                             </div>
                          `;
@@ -391,21 +398,11 @@
                         if(response.success) {
                             if (window.fbq) fbq('track', 'AddToCart', { content_ids: [String(productId)], content_name: productName, content_type: 'product', value: 0, currency: 'EGP' });
                             // Close modal
-                            bootstrap.Modal.getInstance(document.getElementById('quickAddModal')).hide();
+                            var quickAddModal = bootstrap.Modal.getInstance(document.getElementById('quickAddModal'));
+                            if (quickAddModal) quickAddModal.hide();
                             
-                            // Show Toast
-                            var toastEl = document.getElementById('cartToast');
-                            var toast = new bootstrap.Toast(toastEl);
-                            toast.show();
-                            
-                            // Refresh cart count or sidebar hiddenly
-                            loadCartSidebar();
-                            
-                            // Animation on cart icon
-                            $('.bi-bag').parent().addClass('animate-bounce');
-                            setTimeout(() => {
-                                $('.bi-bag').parent().removeClass('animate-bounce');
-                            }, 1000);
+                            // Show Notification Banner
+                            window.showCartSuccessMessage(response.message || 'Item added to cart successfully!');
                         } else {
                             alert(response.message || 'Error adding to cart.');
                         }
@@ -415,8 +412,66 @@
                     }
                 });
             });
+
+            // Global Cart Success Message Handler
+            window.showCartSuccessMessage = function(message) {
+                var msg = message || 'Item added to cart successfully!';
+                var $msgEl = $('#cartToastMessage');
+                if ($msgEl.length) $msgEl.text(msg);
+
+                var toastEl = document.getElementById('cartToast');
+                if (toastEl) {
+                    var toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 4000 });
+                    toast.show();
+                }
+
+                if (window.refreshCartSidebar) window.refreshCartSidebar();
+
+                $('.bi-bag').parent().addClass('animate-bounce');
+                setTimeout(function() {
+                    $('.bi-bag').parent().removeClass('animate-bounce');
+                }, 1200);
+            };
+
+            // Handle Homepage Quick Add Forms with AJAX
+            $(document).on('submit', '.quick-add-form', function(e) {
+                e.preventDefault();
+                var $form = $(this);
+                var $btn = $form.find('button[type="submit"]');
+                var origHtml = $btn.html();
+
+                $.ajax({
+                    url: '/Cart/AddToCartJson',
+                    type: 'POST',
+                    data: $form.serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            $btn.html('<i class="bi bi-check2 text-success"></i>');
+                            window.showCartSuccessMessage(response.message || 'Item added to cart successfully!');
+                            setTimeout(function() {
+                                $btn.html(origHtml);
+                            }, 2000);
+                        } else {
+                            alert(response.message || 'Error adding to cart.');
+                        }
+                    },
+                    error: function() {
+                        $form.off('submit').submit();
+                    }
+                });
+            });
         });
     </script>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (window.showCartSuccessMessage) {
+                    window.showCartSuccessMessage('@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(TempData["SuccessMessage"]!.ToString()!))');
+                }
+            });
+        </script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

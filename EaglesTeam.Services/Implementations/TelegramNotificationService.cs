@@ -103,15 +103,53 @@ namespace EaglesTeam.Services.Implementations
             return (false, "Telegram could not enable the webhook. Make sure this site has a public HTTPS URL.");
         }
 
-        public async Task<(bool Valid, int OrderId, bool Confirm)> ValidateOrderCallbackAsync(string? callbackData)
+        public async Task<(bool Valid, int OrderId, string Action)> ValidateOrderActionCallbackAsync(string? callbackData)
         {
             var parts = callbackData?.Split(':');
-            if (parts?.Length != 4 || parts[0] != "order" || !int.TryParse(parts[1], out var orderId)) return (false, 0, false);
-            var confirm = parts[2] == "confirm";
-            if (!confirm && parts[2] != "cancel") return (false, 0, false);
+            if (parts?.Length != 4 || parts[0] != "order" || !int.TryParse(parts[1], out var orderId)) return (false, 0, string.Empty);
+            var action = parts[2].ToLowerInvariant();
+            if (action != "confirm" && action != "ship" && action != "deliver" && action != "cancel") return (false, 0, string.Empty);
             var (token, _) = await GetRecipientsAsync();
-            var expected = CreateSignature(orderId, confirm, token);
-            return (CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(parts[3]), Encoding.UTF8.GetBytes(expected)), orderId, confirm);
+            var expected = CreateSignature(orderId, action, token);
+            var valid = CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(parts[3]), Encoding.UTF8.GetBytes(expected));
+            return (valid, orderId, action);
+        }
+
+        public async Task<(bool Valid, int OrderId, bool Confirm)> ValidateOrderCallbackAsync(string? callbackData)
+        {
+            var (valid, orderId, action) = await ValidateOrderActionCallbackAsync(callbackData);
+            return (valid, orderId, action == "confirm");
+        }
+
+        public async Task<object> CreateShipKeyboardAsync(int orderId)
+        {
+            var (token, _) = await GetRecipientsAsync();
+            return new
+            {
+                inline_keyboard = new[]
+                {
+                    new[]
+                    {
+                        new { text = "🚚 Mark as Shipped", callback_data = CreateCallbackData(orderId, "ship", token) },
+                        new { text = "❌ Cancel order", callback_data = CreateCallbackData(orderId, "cancel", token) }
+                    }
+                }
+            };
+        }
+
+        public async Task<object> CreateDeliverKeyboardAsync(int orderId)
+        {
+            var (token, _) = await GetRecipientsAsync();
+            return new
+            {
+                inline_keyboard = new[]
+                {
+                    new[]
+                    {
+                        new { text = "📦 Mark as Delivered", callback_data = CreateCallbackData(orderId, "deliver", token) }
+                    }
+                }
+            };
         }
 
         public async Task CompleteCallbackAsync(string callbackQueryId, string message)
@@ -121,12 +159,13 @@ namespace EaglesTeam.Services.Implementations
                 await PostAsync($"https://api.telegram.org/bot{token}/answerCallbackQuery", new { callback_query_id = callbackQueryId, text = message, show_alert = false });
         }
 
-        public async Task UpdateOrderActionMessagesAsync(int orderId, string statusText)
+        public async Task UpdateOrderActionMessagesAsync(int orderId, string statusText, object? replyMarkup = null)
         {
             var (token, _) = await GetRecipientsAsync();
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<EaglesTeam.Core.Interfaces.IApplicationDbContext>();
             var messages = db.TelegramOrderMessages.Where(m => m.OrderId == orderId).ToList();
+            var markup = replyMarkup ?? new { inline_keyboard = Array.Empty<object>() };
             foreach (var message in messages)
             {
                 var method = message.IsPhoto ? "editMessageCaption" : "editMessageText";
@@ -134,7 +173,7 @@ namespace EaglesTeam.Services.Implementations
                 await PostAsync($"https://api.telegram.org/bot{token}/{method}", new Dictionary<string, object>
                 {
                     ["chat_id"] = message.ChatId, ["message_id"] = message.MessageId,
-                    [textField] = statusText, ["parse_mode"] = "HTML", ["reply_markup"] = new { inline_keyboard = Array.Empty<object>() }
+                    [textField] = statusText, ["parse_mode"] = "HTML", ["reply_markup"] = markup
                 });
             }
         }
@@ -193,11 +232,14 @@ namespace EaglesTeam.Services.Implementations
             return await _httpClient.PostAsync(url, content);
         }
 
-        private static string CreateCallbackData(int orderId, bool confirm, string token) => $"order:{orderId}:{(confirm ? "confirm" : "cancel")}:{CreateSignature(orderId, confirm, token)}";
-        private static string CreateSignature(int orderId, bool confirm, string token)
+        private static string CreateCallbackData(int orderId, string action, string token) => $"order:{orderId}:{action.ToLowerInvariant()}:{CreateSignature(orderId, action, token)}";
+        private static string CreateCallbackData(int orderId, bool confirm, string token) => CreateCallbackData(orderId, confirm ? "confirm" : "cancel", token);
+
+        private static string CreateSignature(int orderId, string action, string token)
         {
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(token ?? string.Empty));
-            return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes($"{orderId}:{(confirm ? "confirm" : "cancel")}"))).ToLowerInvariant()[..12];
+            return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes($"{orderId}:{action.ToLowerInvariant()}"))).ToLowerInvariant()[..12];
         }
+        private static string CreateSignature(int orderId, bool confirm, string token) => CreateSignature(orderId, confirm ? "confirm" : "cancel", token);
     }
 }
