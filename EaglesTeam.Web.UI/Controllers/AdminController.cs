@@ -619,6 +619,27 @@ namespace EaglesTeam.Web.UI.Controllers
                 settings.MetaPixelEnabled = model.MetaPixelEnabled && !string.IsNullOrWhiteSpace(model.MetaPixelId);
                 settings.MetaPixelId = string.IsNullOrWhiteSpace(model.MetaPixelId) ? null : model.MetaPixelId.Trim();
 
+                // Sanitize Google and Bing verification codes (handles raw code, full <meta> tag, or google*.html)
+                string? ExtractVerificationCode(string? input)
+                {
+                    if (string.IsNullOrWhiteSpace(input)) return null;
+                    var trimmed = input.Trim();
+                    var match = System.Text.RegularExpressions.Regex.Match(trimmed, @"content=[""']([^""']+)[""']", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    if (match.Success) return match.Groups[1].Value.Trim();
+                    if (trimmed.StartsWith("google", StringComparison.OrdinalIgnoreCase) && trimmed.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return trimmed.Substring(6, trimmed.Length - 11);
+                    }
+                    return trimmed;
+                }
+
+                settings.GoogleVerificationCode = ExtractVerificationCode(model.GoogleVerificationCode);
+                settings.BingVerificationCode = ExtractVerificationCode(model.BingVerificationCode);
+                settings.MetaKeywords = !string.IsNullOrWhiteSpace(model.MetaKeywords) ? model.MetaKeywords.Trim() : null;
+                settings.EnableSearchEngineIndexing = model.EnableSearchEngineIndexing;
+                settings.RobotsCustomContent = model.RobotsCustomContent;
+                settings.CanonicalDomain = SanitizeUrl(model.CanonicalDomain) ?? "https://agha-eg.tryasp.net";
+
                 if (logoFile?.Length > 0)
                     settings.LogoUrl = await _imageStorageService.UpdateImageAsync(logoFile, settings.LogoUrl, "uploads/site-settings");
                 if (faviconFile?.Length > 0)

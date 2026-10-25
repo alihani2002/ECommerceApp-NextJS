@@ -92,31 +92,392 @@ body main { min-height: 62vh; }
 
 @media (max-width: 767.98px) {
     .matrix-announcement { height: 27px; }.matrix-announcement__track { justify-content: flex-start; animation: matrixTicker 18s linear infinite; }
-    /* The collapsed navigation sits over the hero on the home page. Keep it a
-       readable white panel instead of inheriting the legacy dark overlay. */
-    .custom-navbar .navbar-collapse,
-    .custom-navbar.home-navbar .navbar-collapse,
-    .custom-navbar.default-navbar .navbar-collapse {
-        background: #ffffff !important;
-        backdrop-filter: none;
-        border-top: 1px solid var(--matrix-line);
-        border-bottom: 1px solid var(--matrix-line);
-        box-shadow: 0 14px 24px rgba(0,0,0,.10);
-        padding: .55rem 0 .75rem;
-        z-index: 2002;
-    }
-    .custom-navbar .navbar-collapse .nav-link,
-    .custom-navbar.home-navbar .navbar-collapse .nav-link,
-    .custom-navbar.default-navbar .navbar-collapse .nav-link {
-        color: var(--matrix-ink) !important;
-        min-height: 44px;
-        padding: .72rem 1.5rem !important;
-    }
     .agha-hero.hero-home::after { inset: 12px 16px; }
     .product-details-container { display: block; padding: 0 !important; }.product-details-container #productCarousel { position: static; }.product-info-wrap { padding: 1.5rem 1rem !important; }
     .matrix-inner-hero.hero { min-height: 150px; padding-block: 2rem; }.matrix-cart-page .site-blocks-table { padding: .5rem; overflow-x: auto; }
 }
 @keyframes matrixTicker { from { transform: translateX(0); } to { transform: translateX(-45%); } }
+
+/* ==========================================================================
+   Mobile Responsive Navigation Sidebar & Contact Us
+   ========================================================================== */
+.mobile-sidebar-toggler {
+    background: transparent !important;
+    border: none !important;
+    padding: 6px 8px !important;
+    margin-left: -6px;
+    box-shadow: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--matrix-ink, #111111) !important;
+    line-height: 1;
+}
+.mobile-sidebar-toggler:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+.mobile-sidebar-toggler .bi-list,
+.mobile-sidebar-toggler span,
+.mobile-sidebar-toggler i {
+    font-size: 26px !important;
+    color: var(--matrix-ink, #111111) !important;
+    line-height: 1;
+}
+
+/* Offcanvas Sidebar Container */
+.offcanvas.mobile-nav-sidebar {
+    width: 320px !important;
+    max-width: 86vw !important;
+    background: #ffffff !important;
+    border-right: 1px solid #eef0f2 !important;
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.12) !important;
+    z-index: 2100 !important;
+}
+.offcanvas-backdrop {
+    z-index: 2090 !important;
+}
+
+/* Header */
+.mobile-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.15rem 1.25rem;
+    border-bottom: 1px solid #eef0f2;
+    background: #ffffff;
+}
+.mobile-sidebar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+}
+.mobile-sidebar-brand-text {
+    font-family: var(--matrix-display, "Montserrat"), sans-serif;
+    font-weight: 900;
+    font-size: 1.15rem;
+    letter-spacing: 0.14em;
+    color: #111111;
+    text-transform: uppercase;
+    line-height: 1;
+}
+.mobile-sidebar-logo {
+    height: 30px;
+    width: auto;
+    object-fit: contain;
+}
+.mobile-sidebar-close {
+    padding: 0.5rem;
+    font-size: 0.85rem;
+    opacity: 0.7;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.mobile-sidebar-close:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* Body */
+.mobile-sidebar-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #ffffff;
+}
+
+/* Navigation Links */
+.mobile-sidebar-nav {
+    padding: 0.85rem 0.65rem;
+    flex-shrink: 0;
+}
+.mobile-nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+.mobile-nav-item {
+    width: 100%;
+}
+.mobile-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.82rem 0.95rem !important;
+    font-family: var(--matrix-display, "Montserrat"), sans-serif;
+    font-size: 0.88rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase;
+    color: #17191d !important;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+.mobile-nav-link-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+.mobile-nav-icon {
+    font-size: 1.05rem;
+    color: #555c68;
+    transition: color 0.2s ease;
+}
+.mobile-nav-title {
+    font-size: 0.88rem;
+    line-height: 1;
+}
+.mobile-nav-arrow {
+    font-size: 0.72rem;
+    color: #b0b6c0;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+.mobile-nav-link:hover,
+.mobile-nav-link:focus,
+.mobile-nav-link:active {
+    background: #f4f5f8;
+    color: #000000 !important;
+    padding-left: 1.25rem !important;
+}
+.mobile-nav-link:hover .mobile-nav-icon {
+    color: #000000;
+}
+.mobile-nav-link:hover .mobile-nav-arrow {
+    transform: translateX(3px);
+    color: #000000;
+}
+.mobile-nav-link.admin-link {
+    color: #d97706 !important;
+}
+.mobile-nav-link.logout-btn {
+    color: #dc3545 !important;
+}
+
+/* Contact Us Section */
+.mobile-sidebar-contact {
+    margin-top: auto;
+    padding: 1.25rem 1.2rem 1.5rem;
+    background: #f9fafb;
+    border-top: 1px solid #eef0f2;
+}
+.contact-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.95rem;
+}
+.contact-header-badge {
+    width: 4px;
+    height: 14px;
+    background: #111111;
+    border-radius: 2px;
+}
+.contact-title {
+    font-family: var(--matrix-display, "Montserrat"), sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #1f2937;
+}
+.contact-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+.contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+.contact-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: #1f2937;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.contact-icon.wa-icon {
+    color: #25d366;
+}
+.contact-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.contact-label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8b929e;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+.contact-val {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #17191d;
+    line-height: 1.35;
+}
+.contact-phones {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+.contact-phone-link,
+.contact-link {
+    color: #17191d;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.contact-phone-link:hover,
+.contact-link:hover {
+    color: #000000;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.contact-sep {
+    color: #9ca3af;
+    font-weight: 400;
+}
+.btn-sidebar-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.72rem 1rem;
+    background: #25d366;
+    color: #ffffff !important;
+    border-radius: 8px;
+    font-family: var(--matrix-display, "Montserrat"), sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.28);
+    transition: all 0.2s ease;
+}
+.btn-sidebar-whatsapp i {
+    font-size: 1.05rem;
+}
+.btn-sidebar-whatsapp:hover {
+    background: #20ba59;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(37, 211, 102, 0.40);
+}
+.mobile-sidebar-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.95rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed #e5e7eb;
+}
+.mobile-sidebar-social a {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4b5563;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.mobile-sidebar-social a:hover {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+    transform: translateY(-2px);
+}
+
+/* Dark Mode Support */
+[data-theme="dark"] .offcanvas.mobile-nav-sidebar {
+    background: #15171c !important;
+    border-right-color: #262932 !important;
+}
+[data-theme="dark"] .mobile-sidebar-header {
+    background: #15171c;
+    border-bottom-color: #262932;
+}
+[data-theme="dark"] .mobile-sidebar-brand-text {
+    color: #ffffff;
+}
+[data-theme="dark"] .mobile-sidebar-close {
+    filter: invert(1);
+}
+[data-theme="dark"] .mobile-sidebar-body {
+    background: #15171c;
+}
+[data-theme="dark"] .mobile-nav-link {
+    color: #e5e7eb !important;
+}
+[data-theme="dark"] .mobile-nav-link:hover,
+[data-theme="dark"] .mobile-nav-link:focus {
+    background: #20232a;
+    color: #ffffff !important;
+}
+[data-theme="dark"] .mobile-nav-icon {
+    color: #9ca3af;
+}
+[data-theme="dark"] .mobile-sidebar-contact {
+    background: #1a1c23;
+    border-top-color: #262932;
+}
+[data-theme="dark"] .contact-title {
+    color: #e5e7eb;
+}
+[data-theme="dark"] .contact-header-badge {
+    background: #ffffff;
+}
+[data-theme="dark"] .contact-icon {
+    background: #22252e;
+    border-color: #2e323e;
+    color: #f3f4f6;
+}
+[data-theme="dark"] .contact-val,
+[data-theme="dark"] .contact-link,
+[data-theme="dark"] .contact-phone-link {
+    color: #e5e7eb;
+}
+[data-theme="dark"] .mobile-sidebar-social {
+    border-top-color: #2e323e;
+}
+[data-theme="dark"] .mobile-sidebar-social a {
+    background: #22252e;
+    border-color: #2e323e;
+    color: #9ca3af;
+}
+[data-theme="dark"] .mobile-sidebar-social a:hover {
+    background: #ffffff;
+    color: #111111;
+    border-color: #ffffff;
+}
 
 /* Compact sale badge */
 .product-card .product-badge-container { top: 6px !important; left: 6px !important; gap: 2px !important; }
@@ -136,3 +497,288 @@ body main { min-height: 62vh; }
 /* White storefront background everywhere */
 html, body, main, .product-section, .product-details, .product-details-container, .cart-section, .untree_co-section, .why-choose-section, .footer-section, .product-filters-inner, .custom-navbar { background-color: #ffffff !important; }
 .product-card .product-thumbnail-wrap, .product-card .product-thumbnail { background: #ffffff !important; }
+
+/* ==========================================================================
+   Product Detail Image Free Zoom & Pan Viewer
+   ========================================================================== */
+#productCarousel {
+    position: relative;
+}
+#productCarousel .carousel-item {
+    cursor: zoom-in;
+    position: relative;
+    user-select: none;
+}
+.product-zoom-hint {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: rgba(17, 24, 39, 0.88);
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+    font-family: var(--matrix-display, "Montserrat"), sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+.product-zoom-hint:hover {
+    background: #000000;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+.product-zoom-hint i {
+    font-size: 0.85rem;
+}
+
+/* Free Zoom Modal / Fullscreen Overlay */
+.free-zoom-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    background: rgba(8, 10, 14, 0.96);
+    backdrop-filter: blur(20px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.free-zoom-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Top Navigation & Toolbar */
+.zoom-toolbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 100%);
+    pointer-events: none;
+}
+.zoom-counter {
+    pointer-events: auto;
+    font-family: var(--matrix-display, "Montserrat"), sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.12);
+    padding: 5px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: auto;
+}
+.zoom-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+}
+.zoom-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: scale(1.08);
+}
+.zoom-btn:active {
+    transform: scale(0.95);
+}
+.zoom-btn.zoom-btn-close {
+    background: rgba(239, 68, 68, 0.35);
+    border-color: rgba(239, 68, 68, 0.5);
+    margin-left: 0.25rem;
+}
+.zoom-btn.zoom-btn-close:hover {
+    background: rgba(239, 68, 68, 0.85);
+}
+.zoom-badge {
+    min-width: 52px;
+    text-align: center;
+    font-family: var(--matrix-display, "Montserrat"), sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 6px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Viewport Stage */
+.zoom-viewport {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+}
+.zoom-viewport.dragging {
+    cursor: grabbing !important;
+}
+.zoom-stage {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+    transition: transform 0.04s linear;
+}
+.zoom-stage.animating {
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.zoom-stage img {
+    max-width: 90vw;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+/* Helpful Gesture Hint Banner */
+.zoom-hint-banner {
+    position: absolute;
+    bottom: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0, 0, 0, 0.75);
+    color: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 7px 18px;
+    border-radius: 22px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    white-space: nowrap;
+}
+.zoom-hint-banner.fade-out {
+    opacity: 0;
+}
+
+/* Navigation Arrows */
+.zoom-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+}
+.zoom-arrow:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: translateY(-50%) scale(1.1);
+}
+.zoom-arrow.prev { left: 16px; }
+.zoom-arrow.next { right: 16px; }
+
+/* Bottom Thumbnails Strip */
+.zoom-thumbs {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px;
+    overflow-x: auto;
+    pointer-events: auto;
+}
+.zoom-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    opacity: 0.6;
+    background: #000000;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+.zoom-thumb:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+.zoom-thumb.active {
+    opacity: 1;
+    border-color: #ffffff;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+    transform: scale(1.08);
+}
+.zoom-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 575.98px) {
+    .zoom-toolbar { padding: 0.75rem 0.85rem; }
+    .zoom-btn { width: 34px; height: 34px; font-size: 0.9rem; }
+    .zoom-arrow { width: 36px; height: 36px; font-size: 1rem; }
+    .zoom-arrow.prev { left: 8px; }
+    .zoom-arrow.next { right: 8px; }
+    .zoom-thumb { width: 40px; height: 40px; }
+    .zoom-hint-banner { bottom: 74px; font-size: 0.7rem; padding: 6px 12px; }
+}

@@ -24,7 +24,36 @@ public class SiteSettingsService : ISiteSettingsService
         var settings = await _context.SiteSettings
             .OrderBy(s => s.Id)
             .FirstOrDefaultAsync();
-        if (settings != null) return _cachedSettings = settings;
+        if (settings != null)
+        {
+            bool hasChanges = false;
+            if (string.IsNullOrWhiteSpace(settings.GoogleVerificationCode))
+            {
+                settings.GoogleVerificationCode = "s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw";
+                hasChanges = true;
+            }
+            if (string.IsNullOrWhiteSpace(settings.MetaKeywords))
+            {
+                settings.MetaKeywords = "agha, agha eg, agha clothes, آغا, ملابس آغا, hoodies, oversized t-shirts, streetwear egypt, online shopping egypt, تيشرتات, هوديز رجالي";
+                hasChanges = true;
+            }
+            if (string.IsNullOrWhiteSpace(settings.CanonicalDomain))
+            {
+                settings.CanonicalDomain = "https://agha-eg.tryasp.net";
+                hasChanges = true;
+            }
+            if (!settings.EnableSearchEngineIndexing && settings.UpdatedAtUtc < DateTime.UtcNow.AddMinutes(-2))
+            {
+                settings.EnableSearchEngineIndexing = true;
+                hasChanges = true;
+            }
+            if (hasChanges)
+            {
+                _context.SiteSettings.Update(settings);
+                await _context.SaveChangesAsync();
+            }
+            return _cachedSettings = settings;
+        }
 
         settings = new SiteSettings();
         _context.SiteSettings.Add(settings);

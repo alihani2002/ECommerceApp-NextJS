@@ -12,6 +12,11 @@
     var faviconUrl = siteSettings.FaviconUrl ?? siteSettings.LogoUrl ?? "/favicon.ico";
     var socialImageUrl = ViewData["MetaImage"]?.ToString() ?? siteSettings.LogoUrl ?? faviconUrl;
     var ogType = ViewData["OgType"]?.ToString() ?? "website";
+    var socialLinks = new List<string?> { siteSettings.InstagramUrl, siteSettings.FacebookUrl, siteSettings.TikTokUrl, siteSettings.XUrl }
+        .Where(u => !string.IsNullOrWhiteSpace(u))
+        .Select(u => u!)
+        .ToList();
+    var metaKeywords = string.IsNullOrWhiteSpace(siteSettings.MetaKeywords) ? $"{siteSettings.BrandName}, {siteSettings.Tagline}" : siteSettings.MetaKeywords;
 }
 
 <!DOCTYPE html>
@@ -20,10 +25,34 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
+    <title>@siteTitle</title>
+
+    <!-- Search Engine & AI Indexing Directives -->
+    @if (siteSettings.EnableSearchEngineIndexing)
+    {
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    }
+    else
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+
+    <!-- Search Engine Verification (Google Search Console & Bing) -->
+    @if (!string.IsNullOrWhiteSpace(siteSettings.GoogleVerificationCode))
+    {
+        <meta name="google-site-verification" content="@siteSettings.GoogleVerificationCode" />
+    }
+    @if (!string.IsNullOrWhiteSpace(siteSettings.BingVerificationCode))
+    {
+        <meta name="msvalidate.01" content="@siteSettings.BingVerificationCode" />
+    }
+
     <!-- Primary Meta Tags -->
     <meta name="title" content="@siteTitle">
     <meta name="description" content="@siteDescription">
-    <meta name="keywords" content="@siteSettings.BrandName, @siteSettings.Tagline">
+    <meta name="keywords" content="@metaKeywords">
     <meta name="author" content="@siteSettings.BrandName">
     <meta name="application-name" content="@siteSettings.BrandName" />
     <meta name="theme-color" content="#ffffff">
@@ -45,7 +74,7 @@
     <meta property="twitter:description" content="@siteDescription">
     <meta property="twitter:image" content="@socialImageUrl">
 
-    <!-- Structured Data for WebSite & Organization (Rich Snippets) -->
+    <!-- Structured Data for WebSite & ClothingStore / Organization (Rich Snippets & AI Discovery) -->
     <script type="application/ld+json">
     {
       "@@context": "https://schema.org",
@@ -59,28 +88,37 @@
           "publisher": {
             "@@id": "@siteOrigin/#organization"
           },
+          "potentialAction": {
+            "@@type": "SearchAction",
+            "target": "@siteOrigin/Shop?search={search_term_string}",
+            "query-input": "required name=search_term_string"
+          },
           "inLanguage": ["en-US", "ar-EG"]
         },
         {
-          "@@type": "Organization",
+          "@@type": "ClothingStore",
           "@@id": "@siteOrigin/#organization",
           "name": "@siteSettings.BrandName",
           "url": "@siteOrigin/",
           "logo": "@socialImageUrl",
-          "sameAs": []
+          "description": "@siteDescription",
+          "telephone": "@(siteSettings.WhatsAppNumber ?? siteSettings.PhoneNumber)",
+          "email": "@siteSettings.ContactEmail",
+          "priceRange": "EGP",
+          "address": {
+            "@@type": "PostalAddress",
+            "addressLocality": "@(siteSettings.Address ?? "Al-Menofia")",
+            "addressCountry": "EG"
+          },
+          "sameAs": [ @Html.Raw(string.Join(", ", socialLinks.Select(s => $"\"{s}\""))) ]
         }
       ]
     }
     </script>
-    <meta name="google-site-verification" content="s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw" />
-    
-    <title>@siteTitle</title>
-    
-    <!-- Google verification -->
-    <meta name="google-site-verification" content="s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw" />
 
-    <!-- Canonical -->
+    <!-- Canonical & Sitemap Links -->
     <link rel="canonical" href="@pageUrl" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="@siteOrigin/sitemap.xml" />
 
 
     <!-- Preconnect hints for performance -->
@@ -208,7 +246,7 @@
         if (digitsWa.StartsWith("00")) digitsWa = digitsWa.Substring(2);
         else if (digitsWa.StartsWith("0") && digitsWa.Length == 11) digitsWa = "20" + digitsWa.Substring(1);
         else if (!digitsWa.StartsWith("20") && digitsWa.Length == 10) digitsWa = "20" + digitsWa;
-        if (string.IsNullOrWhiteSpace(digitsWa)) digitsWa = "201025403900";
+        if (string.IsNullOrWhiteSpace(digitsWa)) digitsWa = "201098258326";
         var finalWaUrl = $"https://wa.me/{digitsWa}";
     }
     <a href="@finalWaUrl"

@@ -9,7 +9,7 @@
     if (digitsWa.StartsWith("00")) digitsWa = digitsWa.Substring(2);
     else if (digitsWa.StartsWith("0") && digitsWa.Length == 11) digitsWa = "20" + digitsWa.Substring(1);
     else if (!digitsWa.StartsWith("20") && digitsWa.Length == 10) digitsWa = "20" + digitsWa;
-    if (string.IsNullOrWhiteSpace(digitsWa)) digitsWa = "201025403900";
+    if (string.IsNullOrWhiteSpace(digitsWa)) digitsWa = "201098258326";
     var whatsappUrl = $"https://wa.me/{digitsWa}";
 
     var rawPhone = siteSettings.PhoneNumber;

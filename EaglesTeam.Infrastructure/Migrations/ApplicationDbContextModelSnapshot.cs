@@ -737,10 +737,18 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<string>("BingVerificationCode")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
                     b.Property<string>("BrandName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CanonicalDomain")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("ContactEmail")
                         .HasMaxLength(254)
@@ -750,6 +758,9 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("EnableSearchEngineIndexing")
+                        .HasColumnType("bit");
+
                     b.Property<string>("FacebookUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -757,6 +768,10 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<string>("FaviconUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("GoogleVerificationCode")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("HeroDescription")
                         .HasMaxLength(500)
@@ -800,6 +815,10 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("MetaKeywords")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<bool>("MetaPixelEnabled")
                         .HasColumnType("bit");
 
@@ -810,6 +829,10 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RobotsCustomContent")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("Tagline")
                         .HasMaxLength(250)

@@ -53,6 +53,7 @@
             <a href="#shipping"><i class="bi bi-truck"></i>Shipping</a>
             <a href="#notifications"><i class="bi bi-telegram"></i>Notifications</a>
             <a href="#pixel"><i class="bi bi-meta"></i>Meta Pixel</a>
+            <a href="#seo"><i class="bi bi-search"></i>SEO &amp; AI Search</a>
         </aside>
         <div class="settings-content"><div class="row g-4">
         <div class="col-lg-6">
@@ -236,6 +237,84 @@
                         <label asp-for="MetaPixelEnabled" class="form-check-label">Enable Meta Pixel tracking</label>
                     </div>
                     <div class="form-text">Tracking remains disabled until both the toggle and a valid Pixel ID are saved.</div>
+                </div>
+            </div>
+        </div></div></div>
+        <div class="col-12"><div class="card shadow-sm" id="seo"><div class="card-body">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div>
+                    <h2 class="h5 mb-1"><i class="bi bi-search me-2"></i>SEO, Google Search Console &amp; AI Search (ChatGPT / Perplexity)</h2>
+                    <p class="text-muted small mb-0">Control Google Search Console verification, Bing, sitemaps, and allow AI search engines to discover your catalog.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/sitemap.xml" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-diagram-3 me-1"></i>View sitemap.xml</a>
+                    <a href="/robots.txt" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-robot me-1"></i>View robots.txt</a>
+                    <a href="https://search.google.com/search-console" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-google me-1"></i>Google Search Console</a>
+                </div>
+            </div>
+
+            <!-- Google Search Console URL Prefix Instructions Alert -->
+            <div class="alert alert-primary bg-opacity-10 border-primary border-opacity-25 mt-3 mb-4" role="alert">
+                <div class="d-flex gap-3 align-items-start">
+                    <div class="fs-4 text-primary"><i class="bi bi-info-circle-fill"></i></div>
+                    <div class="small">
+                        <strong class="d-block mb-1 text-primary">How to verify agha-eg.tryasp.net in Google Search Console:</strong>
+                        <ol class="mb-2 ps-3">
+                            <li>When Google Search Console asks for the property type, select <strong>URL prefix</strong> (بادئة عنوان URL) on the right side — do <em>not</em> choose "Domain" because DNS TXT records require access to tryasp.net root domain.</li>
+                            <li>Enter your live URL: <code>https://agha-eg.tryasp.net/</code> and click <strong>Continue</strong>.</li>
+                            <li>Under <em>"Other verification methods"</em>, choose <strong>HTML tag</strong> (علامة HTML).</li>
+                            <li>Copy the verification code (e.g. <code>s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw</code>) or the full <code>&lt;meta ...&gt;</code> tag, paste it below, and click <strong>Save site settings</strong>.</li>
+                            <li>Return to Google Search Console and click <strong>VERIFY</strong> (تأكيد). Google will immediately verify your website!</li>
+                        </ol>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">Note: HTML file verification (<code>/google[code].html</code>) and Bing verification (<code>/BingSiteAuth.xml</code>) are also automatically active!</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="GoogleVerificationCode" class="form-label fw-semibold">Google Search Console Verification Code / Tag</label>
+                    <input asp-for="GoogleVerificationCode" class="form-control font-monospace" placeholder="e.g. s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw" />
+                    <div class="form-text">Paste the code or the entire <code>&lt;meta name="google-site-verification" content="..."&gt;</code> tag. It will be automatically parsed.</div>
+                    <span asp-validation-for="GoogleVerificationCode" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="BingVerificationCode" class="form-label fw-semibold">Bing / Microsoft Copilot Verification Code</label>
+                    <input asp-for="BingVerificationCode" class="form-control font-monospace" placeholder="e.g. 1234567890ABCDEF" />
+                    <div class="form-text">Used for Bing Webmaster Tools &amp; Copilot indexing.</div>
+                    <span asp-validation-for="BingVerificationCode" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="CanonicalDomain" class="form-label fw-semibold">Canonical Domain (Store Base URL)</label>
+                    <input asp-for="CanonicalDomain" class="form-control" placeholder="https://agha-eg.tryasp.net" />
+                    <div class="form-text">Used for canonical links, Schema.org entities, and XML sitemaps.</div>
+                    <span asp-validation-for="CanonicalDomain" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card bg-light border-0 p-3 h-100 justify-content-center">
+                        <div class="form-check form-switch mb-1">
+                            <input asp-for="EnableSearchEngineIndexing" class="form-check-input" role="switch" />
+                            <label asp-for="EnableSearchEngineIndexing" class="form-check-label fw-bold">Enable Search Engine &amp; AI Indexing</label>
+                        </div>
+                        <div class="form-text mb-0">Allows Google, Bing, and AI search engines (OpenAI GPTBot, PerplexityBot, Claude, Applebot) to discover and crawl your catalog.</div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="MetaKeywords" class="form-label fw-semibold">Store SEO Keywords (Arabic &amp; English)</label>
+                    <textarea asp-for="MetaKeywords" class="form-control" rows="2" placeholder="agha, agha eg, ملابس رجالي, hoodies, oversized t-shirts, streetwear egypt, online shopping egypt"></textarea>
+                    <div class="form-text">Keywords shoppers search for. Included in metadata and discoverable by search and AI shopping engines.</div>
+                    <span asp-validation-for="MetaKeywords" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="RobotsCustomContent" class="form-label fw-semibold">Custom robots.txt Directives <span class="text-muted fw-normal">(Optional)</span></label>
+                    <textarea asp-for="RobotsCustomContent" class="form-control font-monospace small" rows="2" placeholder="# Extra crawler rules&#10;Disallow: /temp/"></textarea>
+                    <div class="form-text">Appended to your live <code>/robots.txt</code> file.</div>
+                    <span asp-validation-for="RobotsCustomContent" class="text-danger small"></span>
                 </div>
             </div>
         </div></div></div>

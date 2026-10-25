@@ -22,10 +22,10 @@ public class SiteSettings
     [StringLength(80)] public string HeroOverlayColor { get; set; } = "transparent";
     [Range(0, 1)] public decimal HeroOverlayOpacity { get; set; } = 0m;
 
-    [StringLength(40)] public string? WhatsAppNumber { get; set; }
-    [EmailAddress, StringLength(254)] public string? ContactEmail { get; set; }
-    [StringLength(100)] public string? PhoneNumber { get; set; }
-    [StringLength(250)] public string? Address { get; set; }
+    [StringLength(40)] public string? WhatsAppNumber { get; set; } = "201098258326";
+    [EmailAddress, StringLength(254)] public string? ContactEmail { get; set; } = "AGHAEG96@GMAIL.COM";
+    [StringLength(100)] public string? PhoneNumber { get; set; } = "01098258326 - 01095912877";
+    [StringLength(250)] public string? Address { get; set; } = "Al-Menofia";
     [Url, StringLength(500)] public string? InstagramUrl { get; set; }
     [Url, StringLength(500)] public string? FacebookUrl { get; set; }
     [Url, StringLength(500)] public string? TikTokUrl { get; set; }
@@ -40,6 +40,14 @@ public class SiteSettings
     public bool MetaPixelEnabled { get; set; }
     [StringLength(32), RegularExpression("^[0-9]*$", ErrorMessage = "Meta Pixel ID must contain numbers only.")]
     public string? MetaPixelId { get; set; }
+
+    /// <summary>SEO and Search Engine / AI Discoverability configuration.</summary>
+    [StringLength(255)] public string? GoogleVerificationCode { get; set; } = "s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw";
+    [StringLength(255)] public string? BingVerificationCode { get; set; }
+    [StringLength(1000)] public string? MetaKeywords { get; set; } = "agha, agha eg, agha clothes, آغا, ملابس آغا, hoodies, oversized t-shirts, streetwear egypt, online shopping egypt, تيشرتات, هوديز رجالي";
+    public bool EnableSearchEngineIndexing { get; set; } = true;
+    [StringLength(2000)] public string? RobotsCustomContent { get; set; }
+    [StringLength(255)] public string? CanonicalDomain { get; set; } = "https://agha-eg.tryasp.net";
 
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 }
