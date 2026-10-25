@@ -70,6 +70,29 @@
         padding-bottom: 5rem;
     }
 
+    #productCarousel,
+    .product-details-container #productCarousel {
+        position: relative !important;
+    }
+
+    .product-zoom-hint {
+        position: absolute !important;
+        bottom: 16px !important;
+        right: 16px !important;
+        z-index: 25 !important;
+    }
+
+    @@media (max-width: 767.98px) {
+        .product-details-container #productCarousel {
+            position: relative !important;
+            top: auto !important;
+        }
+        .product-zoom-hint {
+            bottom: 12px !important;
+            right: 12px !important;
+        }
+    }
+
     .carousel-control-prev,
     .carousel-control-next {
         display: none !important;

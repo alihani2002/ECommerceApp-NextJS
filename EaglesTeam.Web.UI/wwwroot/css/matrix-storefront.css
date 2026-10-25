@@ -93,7 +93,7 @@ body main { min-height: 62vh; }
 @media (max-width: 767.98px) {
     .matrix-announcement { height: 27px; }.matrix-announcement__track { justify-content: flex-start; animation: matrixTicker 18s linear infinite; }
     .agha-hero.hero-home::after { inset: 12px 16px; }
-    .product-details-container { display: block; padding: 0 !important; }.product-details-container #productCarousel { position: static; }.product-info-wrap { padding: 1.5rem 1rem !important; }
+    .product-details-container { display: block; padding: 0 !important; }.product-details-container #productCarousel { position: relative !important; top: auto !important; }.product-info-wrap { padding: 1.5rem 1rem !important; }
     .matrix-inner-hero.hero { min-height: 150px; padding-block: 2rem; }.matrix-cart-page .site-blocks-table { padding: .5rem; overflow-x: auto; }
 }
 @keyframes matrixTicker { from { transform: translateX(0); } to { transform: translateX(-45%); } }
@@ -501,8 +501,9 @@ html, body, main, .product-section, .product-details, .product-details-container
 /* ==========================================================================
    Product Detail Image Free Zoom & Pan Viewer
    ========================================================================== */
-#productCarousel {
-    position: relative;
+#productCarousel,
+.product-details-container #productCarousel {
+    position: relative !important;
 }
 #productCarousel .carousel-item {
     cursor: zoom-in;
@@ -510,10 +511,10 @@ html, body, main, .product-section, .product-details, .product-details-container
     user-select: none;
 }
 .product-zoom-hint {
-    position: absolute;
-    bottom: 16px;
-    right: 16px;
-    z-index: 10;
+    position: absolute !important;
+    bottom: 16px !important;
+    right: 16px !important;
+    z-index: 25 !important;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -521,16 +522,25 @@ html, body, main, .product-section, .product-details, .product-details-container
     background: rgba(17, 24, 39, 0.88);
     color: #ffffff !important;
     border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 20px;
+    border-radius: 9999px;
     font-family: var(--matrix-display, "Montserrat"), sans-serif;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     transition: all 0.2s ease;
     cursor: pointer;
+}
+@media (max-width: 767.98px) {
+    .product-zoom-hint {
+        bottom: 12px !important;
+        right: 12px !important;
+        padding: 6px 12px;
+        font-size: 0.68rem;
+    }
 }
 .product-zoom-hint:hover {
     background: #000000;

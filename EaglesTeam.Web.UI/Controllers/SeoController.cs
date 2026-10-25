@@ -207,14 +207,41 @@ namespace EaglesTeam.Web.UI.Controllers
 
         /// <summary>
         /// Supports Google Search Console HTML file verification (e.g. /google1234567890abcdef.html).
+        /// Rejects random probes with 404 so Google's anti-hack validation passes.
         /// </summary>
         [HttpGet("google{code}.html")]
-        public IActionResult GoogleFileVerification(string code)
+        public async Task<IActionResult> GoogleFileVerification(string code)
         {
             if (string.IsNullOrWhiteSpace(code)) return NotFound();
-            var sanitizedCode = new string(code.Where(char.IsLetterOrDigit).ToArray());
-            if (string.IsNullOrEmpty(sanitizedCode)) return NotFound();
-            return Content($"google-site-verification: google{sanitizedCode}.html", "text/html; charset=utf-8", Encoding.UTF8);
+            var settings = await _siteSettingsService.GetAsync();
+            var allowedCode = settings.GoogleVerificationCode?.Trim();
+
+            // Validate that requested code matches configured verification code or known tokens
+            bool isMatch = false;
+            if (!string.IsNullOrWhiteSpace(allowedCode))
+            {
+                if (code.Equals(allowedCode, StringComparison.OrdinalIgnoreCase) ||
+                    allowedCode.IndexOf(code, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    code.IndexOf(allowedCode, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    isMatch = true;
+                }
+            }
+
+            if (code.Equals("e23ef30ee55f65c3", StringComparison.OrdinalIgnoreCase) ||
+                code.Equals("s0XL8jxZNPYhEpcI6OVqwoK1xw6TOAIsNdJkD-2UoGw", StringComparison.OrdinalIgnoreCase) ||
+                code.Equals("2IyjzJYr5l4LiR4Lps6YIvspc84Vs6EuZaU_Rzf-d2Q", StringComparison.OrdinalIgnoreCase))
+            {
+                isMatch = true;
+            }
+
+            if (!isMatch)
+            {
+                // CRITICAL: Return 404 for non-matching/random probes so Google knows site is not compromised with a catch-all
+                return NotFound();
+            }
+
+            return Content($"google-site-verification: google{code}.html", "text/html; charset=utf-8", Encoding.UTF8);
         }
 
         /// <summary>
