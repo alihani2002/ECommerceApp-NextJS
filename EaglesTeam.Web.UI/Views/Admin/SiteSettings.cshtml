@@ -138,8 +138,131 @@
             </div></div>
         </div>
         <div class="col-12"><div class="card shadow-sm" id="hero"><div class="card-body">
-            <h2 class="h5 mb-3"><i class="bi bi-stars me-2"></i>Home hero</h2>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0"><i class="bi bi-stars me-2"></i>Home Hero &amp; Media Banner</h2>
+                <span class="badge bg-dark-subtle text-dark border">Brand Showcase</span>
+            </div>
+            <p class="text-muted small mb-4">Customize the desktop and mobile hero presentation, upload multiple carousel images or an ambient background video, and configure screen fitting.</p>
+
             <div class="row g-3">
+                <!-- Media Mode & Display Fit Settings -->
+                <div class="col-md-4">
+                    <label asp-for="HeroMediaType" class="form-label fw-bold">Hero Media Type</label>
+                    <select asp-for="HeroMediaType" class="form-select" id="heroMediaTypeSelect">
+                        <option value="carousel">Multi-Image Carousel (Slideshow - Recommended)</option>
+                        <option value="video">Ambient Background Video (MP4)</option>
+                        <option value="image">Single Static Image</option>
+                    </select>
+                    <div class="form-text">Choose between a multi-slide carousel, video, or single banner.</div>
+                    <span asp-validation-for="HeroMediaType" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="HeroMediaFit" class="form-label fw-bold">Desktop Image Display Fit</label>
+                    <select asp-for="HeroMediaFit" class="form-select">
+                        <option value="natural">Full Height (No Cropping - Recommended)</option>
+                        <option value="contain-desktop">Contain on Desktop / Fill on Mobile</option>
+                        <option value="cover">Fill / Cover Screen (May zoom &amp; crop edges)</option>
+                    </select>
+                    <div class="form-text">Select "Full Height" to display 100% of the image on PC/laptops without top/bottom cropping.</div>
+                    <span asp-validation-for="HeroMediaFit" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="HeroAutoPlayInterval" class="form-label fw-bold">Carousel Autoplay Speed</label>
+                    <div class="input-group">
+                        <input asp-for="HeroAutoPlayInterval" type="number" min="2" max="30" class="form-control" />
+                        <span class="input-group-text">Seconds</span>
+                    </div>
+                    <div class="form-text">Time each slide stays visible before transitioning (Default: 5s).</div>
+                    <span asp-validation-for="HeroAutoPlayInterval" class="text-danger small"></span>
+                </div>
+
+                <!-- Carousel Images Manager -->
+                <div class="col-12 border-top pt-3 mt-3">
+                    <h3 class="h6 fw-bold mb-2"><i class="bi bi-images me-2"></i>Carousel Slides &amp; Images</h3>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Add New Images to Carousel</label>
+                            <input name="heroImageFiles" type="file" multiple class="form-control" accept="image/*" />
+                            <div class="form-text">You can select multiple photos at once (JPG, PNG, WEBP) to add to your slideshow.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Single / Primary Image Replacement</label>
+                            <input name="heroImageFile" type="file" class="form-control" accept="image/*" />
+                            <div class="form-text">Replaces the primary hero image or sets the fallback cover.</div>
+                        </div>
+
+                        @{
+                            var heroImages = Model.GetHeroImageList();
+                        }
+                        @if (heroImages.Count > 0)
+                        {
+                            <div class="col-12 mt-3">
+                                <label class="form-label fw-bold d-block mb-2">Active Hero Slides (@heroImages.Count total):</label>
+                                <div class="row g-3">
+                                    @for (int i = 0; i < heroImages.Count; i++)
+                                    {
+                                        var imgUrl = heroImages[i];
+                                        <div class="col-6 col-md-4 col-lg-3">
+                                            <div class="card h-100 border shadow-none bg-light overflow-hidden">
+                                                <div class="position-relative" style="height: 140px; background: #111;">
+                                                    <span class="badge bg-dark position-absolute top-0 start-0 m-2 z-1">Slide #@(i + 1)</span>
+                                                    <img src="@imgUrl" alt="Hero Slide @(i + 1)" class="w-100 h-100" style="object-fit: contain;" />
+                                                </div>
+                                                <div class="card-body p-2 text-center">
+                                                    <div class="form-check form-switch d-inline-block text-start mb-0">
+                                                        <input class="form-check-input" type="checkbox" name="deletedHeroImageUrls" value="@imgUrl" id="delSlide_@i">
+                                                        <label class="form-check-label text-danger small fw-semibold" for="delSlide_@i">
+                                                            <i class="bi bi-trash3 me-1"></i>Delete Slide
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="form-text text-muted mt-2"><i class="bi bi-info-circle me-1"></i>Check "Delete Slide" on any image and click "Save site settings" below to remove it.</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Video Manager -->
+                <div class="col-12 border-top pt-3 mt-3">
+                    <h3 class="h6 fw-bold mb-2"><i class="bi bi-play-circle me-2"></i>Hero Video Settings</h3>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Upload Hero Video (MP4)</label>
+                            <input name="heroVideoFile" type="file" class="form-control" accept="video/mp4,video/webm" />
+                            <div class="form-text">Upload a video from your computer (auto-saved to /uploads/hero-videos/).</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="HeroVideoUrl" class="form-label fw-semibold">Or Video URL</label>
+                            <input asp-for="HeroVideoUrl" class="form-control" placeholder="https://example.com/banner.mp4 or /uploads/hero-videos/..." />
+                            <div class="form-text">Direct URL to an MP4 or WebM video file.</div>
+                            <span asp-validation-for="HeroVideoUrl" class="text-danger small"></span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.HeroVideoUrl))
+                        {
+                            <div class="col-12 mt-2">
+                                <label class="form-label small text-muted">Current Video Preview:</label>
+                                <div class="rounded border p-2 bg-black text-center" style="max-width: 600px;">
+                                    <video controls muted autoplay loop playsinline class="w-100 rounded" style="max-height: 240px;">
+                                        <source src="@Model.HeroVideoUrl" type="video/mp4" />
+                                        Your browser does not support HTML5 video.
+                                    </video>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Text & Colors -->
+                <div class="col-12 border-top pt-3 mt-3">
+                    <h3 class="h6 fw-bold mb-3"><i class="bi bi-type me-2"></i>Hero Text &amp; Color Overlay</h3>
+                </div>
+
                 <div class="col-md-6">
                     <label asp-for="HeroTitle" class="form-label fw-bold">Hero title</label>
                     <input asp-for="HeroTitle" class="form-control" placeholder="AGHA"/>
@@ -160,6 +283,7 @@
                 <div class="col-md-4">
                     <label asp-for="HeroPrimaryColor" class="form-label">Hero background color</label>
                     <input asp-for="HeroPrimaryColor" type="color" class="form-control form-control-color"/>
+                    <div class="form-text">Base background color behind images/video.</div>
                     <span asp-validation-for="HeroPrimaryColor" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
@@ -171,24 +295,15 @@
                 <div class="col-md-4">
                     <label asp-for="HeroOverlayColor" class="form-label">Image overlay color</label>
                     <input asp-for="HeroOverlayColor" type="color" class="form-control form-control-color"/>
+                    <div class="form-text">Tint color laid on top of images/video.</div>
                     <span asp-validation-for="HeroOverlayColor" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
                     <label asp-for="HeroOverlayOpacity" class="form-label">Overlay opacity (0.0 to 1.0)</label>
                     <input asp-for="HeroOverlayOpacity" type="number" min="0" max="1" step="0.05" class="form-control"/>
+                    <div class="form-text">Set 0 for clear/no overlay, higher for darker tint.</div>
                     <span asp-validation-for="HeroOverlayOpacity" class="text-danger small"></span>
                 </div>
-                <div class="col-md-8">
-                    <label class="form-label">Hero background image</label>
-                    <input name="heroImageFile" type="file" class="form-control" accept="image/*" />
-                    <div class="form-text">Upload a high-resolution hero photo (JPG, PNG, WEBP).</div>
-                </div>
-                @if (!string.IsNullOrWhiteSpace(Model.HeroImageUrl)) {
-                    <div class="col-12">
-                        <label class="form-label small text-muted">Current Hero Image:</label>
-                        <img src="@Model.HeroImageUrl" alt="Current hero" class="img-fluid rounded border d-block" style="max-height:220px;object-fit:cover;width:100%;" />
-                    </div>
-                }
             </div>
         </div></div></div>
         <div class="col-12"><div class="card shadow-sm" id="shipping"><div class="card-body">

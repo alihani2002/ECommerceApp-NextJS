@@ -10,11 +10,54 @@
     var heroSecondary = !string.IsNullOrWhiteSpace(siteSettings.HeroSecondaryColor) && siteSettings.HeroSecondaryColor != "#ffffff" ? siteSettings.HeroSecondaryColor : "#000000";
     var heroOverlay = !string.IsNullOrWhiteSpace(siteSettings.HeroOverlayColor) && siteSettings.HeroOverlayColor != "#000000" ? siteSettings.HeroOverlayColor : "transparent";
     var heroOpacity = siteSettings.HeroOverlayOpacity > 0 && siteSettings.HeroOverlayColor != "#000000" ? siteSettings.HeroOverlayOpacity : 0m;
+
+    var heroImages = siteSettings.GetHeroImageList();
+    var isVideo = (siteSettings.HeroMediaType?.ToLowerInvariant() == "video") && !string.IsNullOrWhiteSpace(siteSettings.HeroVideoUrl);
+    var fitClass = (siteSettings.HeroMediaFit?.ToLowerInvariant()) switch {
+        "contain-desktop" => "hero-fit-contain-desktop",
+        "cover" => "hero-fit-cover",
+        _ => "hero-fit-natural"
+    };
+    var autoPlayIntervalMs = (siteSettings.HeroAutoPlayInterval > 0 ? siteSettings.HeroAutoPlayInterval : 5) * 1000;
 }
 
 <!-- Start Hero Section -->
-<div class="hero hero-home agha-hero" style="background-color:@heroPrimary !important;--hero-primary:@heroPrimary;--hero-secondary:@heroSecondary;--hero-overlay:@heroOverlay;--hero-overlay-opacity:@heroOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture);">
-    @if (!string.IsNullOrWhiteSpace(siteSettings.HeroImageUrl)) { <img src="@siteSettings.HeroImageUrl" class="hero-img-bg" alt="" onerror="this.remove();" /> }
+<div class="hero hero-home agha-hero @fitClass" style="background-color:@heroPrimary !important;--hero-primary:@heroPrimary;--hero-secondary:@heroSecondary;--hero-overlay:@heroOverlay;--hero-overlay-opacity:@heroOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture);">
+    @if (isVideo)
+    {
+        <video class="hero-video-bg" autoplay muted loop playsinline poster="@siteSettings.HeroImageUrl">
+            <source src="@siteSettings.HeroVideoUrl" type="video/mp4" />
+        </video>
+    }
+    else if (heroImages.Count > 1)
+    {
+        <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel-bg" data-bs-ride="carousel" data-bs-interval="@autoPlayIntervalMs">
+            <div class="carousel-indicators hero-indicators">
+                @for (int i = 0; i < heroImages.Count; i++)
+                {
+                    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i + 1)"></button>
+                }
+            </div>
+            <div class="carousel-inner w-100 h-100">
+                @for (int i = 0; i < heroImages.Count; i++)
+                {
+                    <div class="carousel-item w-100 h-100 @(i == 0 ? "active" : "")">
+                        <img src="@heroImages[i]" class="hero-img-bg" alt="@heroTitle slide @(i + 1)" />
+                    </div>
+                }
+            </div>
+            <button class="carousel-control-prev hero-arrow hero-arrow-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous slide">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            </button>
+            <button class="carousel-control-next hero-arrow hero-arrow-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next slide">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            </button>
+        </div>
+    }
+    else if (heroImages.Count == 1 || !string.IsNullOrWhiteSpace(siteSettings.HeroImageUrl))
+    {
+        <img src="@(heroImages.FirstOrDefault() ?? siteSettings.HeroImageUrl)" class="hero-img-bg" alt="" onerror="this.remove();" />
+    }
     <div class="hero-overlay"></div>
     <div class="container">
         <div class="row justify-content-center align-items-center">

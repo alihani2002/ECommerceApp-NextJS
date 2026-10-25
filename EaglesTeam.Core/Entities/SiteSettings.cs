@@ -14,6 +14,38 @@ public class SiteSettings
     [StringLength(500)] public string? FaviconUrl { get; set; }
 
     [StringLength(500)] public string? HeroImageUrl { get; set; }
+    [StringLength(4000)] public string? HeroImagesJson { get; set; }
+    [StringLength(1000)] public string? HeroVideoUrl { get; set; }
+    [StringLength(30)] public string HeroMediaType { get; set; } = "carousel";
+    [StringLength(30)] public string HeroMediaFit { get; set; } = "natural";
+    public int HeroAutoPlayInterval { get; set; } = 5;
+
+    public List<string> GetHeroImageList()
+    {
+        var list = new List<string>();
+        if (!string.IsNullOrWhiteSpace(HeroImagesJson))
+        {
+            try
+            {
+                var parsed = System.Text.Json.JsonSerializer.Deserialize<List<string>>(HeroImagesJson);
+                if (parsed != null && parsed.Count > 0)
+                {
+                    list.AddRange(parsed.Where(u => !string.IsNullOrWhiteSpace(u)));
+                }
+            }
+            catch
+            {
+                var split = HeroImagesJson.Split(new[] { ';', ',', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+                list.AddRange(split.Select(s => s.Trim()).Where(s => !string.IsNullOrWhiteSpace(s)));
+            }
+        }
+        if (list.Count == 0 && !string.IsNullOrWhiteSpace(HeroImageUrl))
+        {
+            list.Add(HeroImageUrl.Trim());
+        }
+        return list;
+    }
+
     [StringLength(160)] public string? HeroTitle { get; set; } = "AGHA";
     [StringLength(160)] public string? HeroSubtitle { get; set; } = "CLOTHES";
     [StringLength(500)] public string? HeroDescription { get; set; } = "Discover our latest collection.";

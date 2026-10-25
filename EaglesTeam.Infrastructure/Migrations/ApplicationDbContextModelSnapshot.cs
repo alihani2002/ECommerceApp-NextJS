@@ -773,6 +773,9 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<int>("HeroAutoPlayInterval")
+                        .HasColumnType("int");
+
                     b.Property<string>("HeroDescription")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -780,6 +783,20 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<string>("HeroImageUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("HeroImagesJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("HeroMediaFit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("HeroMediaType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("HeroOverlayColor")
                         .IsRequired()
@@ -806,6 +823,10 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<string>("HeroTitle")
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("HeroVideoUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("InstagramUrl")
                         .HasMaxLength(500)

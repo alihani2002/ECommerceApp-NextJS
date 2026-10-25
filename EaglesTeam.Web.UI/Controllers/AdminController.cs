@@ -518,7 +518,17 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SiteSettings(SiteSettings model, IFormFile? logoFile, IFormFile? faviconFile, IFormFile? heroImageFile, Dictionary<int, decimal>? shippingPrices, [FromServices] EaglesTeam.Services.Interfaces.IShippingService shippingService)
+        public async Task<IActionResult> SiteSettings(
+            SiteSettings model,
+            IFormFile? logoFile,
+            IFormFile? faviconFile,
+            IFormFile? heroImageFile,
+            IFormFileCollection? heroImageFiles,
+            IFormFile? heroVideoFile,
+            List<string>? deletedHeroImageUrls,
+            Dictionary<int, decimal>? shippingPrices,
+            [FromServices] EaglesTeam.Services.Interfaces.IShippingService shippingService,
+            [FromServices] Microsoft.AspNetCore.Hosting.IWebHostEnvironment webHostEnvironment)
         {
             // Handle decimal culture mismatch (e.g. Arabic culture where '.' is not recognized by default model binder)
             if (Request.Form.TryGetValue(nameof(model.HeroOverlayOpacity), out var rawOpacity))
@@ -606,6 +616,10 @@ namespace EaglesTeam.Web.UI.Controllers
                 settings.HeroSecondaryColor = !string.IsNullOrWhiteSpace(model.HeroSecondaryColor) ? model.HeroSecondaryColor : "#ffffff";
                 settings.HeroOverlayColor = !string.IsNullOrWhiteSpace(model.HeroOverlayColor) ? model.HeroOverlayColor : "#000000";
                 settings.HeroOverlayOpacity = model.HeroOverlayOpacity;
+                settings.HeroMediaType = !string.IsNullOrWhiteSpace(model.HeroMediaType) ? model.HeroMediaType : "carousel";
+                settings.HeroMediaFit = !string.IsNullOrWhiteSpace(model.HeroMediaFit) ? model.HeroMediaFit : "natural";
+                settings.HeroAutoPlayInterval = model.HeroAutoPlayInterval > 0 ? model.HeroAutoPlayInterval : 5;
+
                 settings.WhatsAppNumber = model.WhatsAppNumber;
                 settings.ContactEmail = model.ContactEmail;
                 settings.PhoneNumber = model.PhoneNumber;
@@ -644,8 +658,71 @@ namespace EaglesTeam.Web.UI.Controllers
                     settings.LogoUrl = await _imageStorageService.UpdateImageAsync(logoFile, settings.LogoUrl, "uploads/site-settings");
                 if (faviconFile?.Length > 0)
                     settings.FaviconUrl = await _imageStorageService.UpdateImageAsync(faviconFile, settings.FaviconUrl, "uploads/site-settings");
+
+                // --- Handle Hero Media (Carousel Images & Video) ---
+                var heroImageList = settings.GetHeroImageList();
+
+                // 1. Remove deleted images
+                if (deletedHeroImageUrls != null && deletedHeroImageUrls.Count > 0)
+                {
+                    heroImageList = heroImageList.Where(url => !deletedHeroImageUrls.Contains(url)).ToList();
+                }
+
+                // 2. Single image file update (legacy or primary)
                 if (heroImageFile?.Length > 0)
-                    settings.HeroImageUrl = await _imageStorageService.UpdateImageAsync(heroImageFile, settings.HeroImageUrl, "uploads/site-settings");
+                {
+                    var updatedUrl = await _imageStorageService.UpdateImageAsync(heroImageFile, settings.HeroImageUrl, "uploads/site-settings");
+                    if (!string.IsNullOrEmpty(updatedUrl))
+                    {
+                        settings.HeroImageUrl = updatedUrl;
+                        if (!heroImageList.Contains(updatedUrl))
+                        {
+                            heroImageList.Insert(0, updatedUrl);
+                        }
+                    }
+                }
+
+                // 3. Multiple hero images upload for carousel
+                if (heroImageFiles != null && heroImageFiles.Count > 0)
+                {
+                    foreach (var file in heroImageFiles)
+                    {
+                        if (file.Length > 0)
+                        {
+                            var uploadedUrl = await _imageStorageService.UploadImageAsync(file, "uploads/site-settings");
+                            if (!string.IsNullOrEmpty(uploadedUrl))
+                            {
+                                heroImageList.Add(uploadedUrl);
+                            }
+                        }
+                    }
+                }
+
+                settings.HeroImagesJson = System.Text.Json.JsonSerializer.Serialize(heroImageList);
+                if (heroImageList.Count > 0)
+                {
+                    settings.HeroImageUrl = heroImageList.First();
+                }
+
+                // 4. Hero Video Upload or URL
+                if (heroVideoFile?.Length > 0)
+                {
+                    var videoFolder = Path.Combine(webHostEnvironment.WebRootPath, "uploads", "hero-videos");
+                    if (!Directory.Exists(videoFolder)) Directory.CreateDirectory(videoFolder);
+                    var ext = Path.GetExtension(heroVideoFile.FileName);
+                    if (string.IsNullOrWhiteSpace(ext)) ext = ".mp4";
+                    var fileName = $"{Guid.NewGuid()}{ext}";
+                    var filePath = Path.Combine(videoFolder, fileName);
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await heroVideoFile.CopyToAsync(stream);
+                    }
+                    settings.HeroVideoUrl = $"/uploads/hero-videos/{fileName}";
+                }
+                else if (!string.IsNullOrWhiteSpace(model.HeroVideoUrl))
+                {
+                    settings.HeroVideoUrl = model.HeroVideoUrl.Trim();
+                }
 
                 await _siteSettingsService.SaveAsync(settings);
                 TempData["Success"] = "Site settings saved successfully.";
