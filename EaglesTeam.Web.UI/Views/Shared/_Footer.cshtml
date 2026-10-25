@@ -12,16 +12,14 @@
     if (string.IsNullOrWhiteSpace(digitsWa)) digitsWa = "201098258326";
     var whatsappUrl = $"https://wa.me/{digitsWa}";
 
-    var rawPhone = siteSettings.PhoneNumber;
-    var hasContact = !string.IsNullOrWhiteSpace(rawPhone) || !string.IsNullOrWhiteSpace(siteSettings.ContactEmail) || !string.IsNullOrWhiteSpace(siteSettings.Address) || !string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber);
 }
 
 <!-- Start Footer Section -->
 <footer class="footer-section py-4 border-top">
     <div class="container relative">
-        <div class="row g-4 mb-3 align-items-start">
+        <div class="row g-4 mb-3 align-items-start justify-content-between">
             <!-- Brand & Social -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-6 col-md-7">
                 <div class="mb-2 footer-logo-wrap">
                     <a asp-controller="Home" asp-action="Index" class="footer-logo text-decoration-none">
                         @if (!string.IsNullOrWhiteSpace(siteSettings.LogoUrl))
@@ -47,7 +45,7 @@
             </div>
 
             <!-- Quick Links -->
-            <div class="col-lg-4 col-md-6 col-6">
+            <div class="col-lg-5 col-md-5">
                 <h6 class="fw-bold mb-2 text-uppercase small text-dark">Quick Links</h6>
                 <div class="row links-wrap g-1">
                     <div class="col-6">
@@ -65,38 +63,6 @@
                         </ul>
                     </div>
                 </div>
-            </div>
-
-            <!-- Contact info from SiteSettings -->
-            <div class="col-lg-4 col-md-12">
-                <h6 class="fw-bold mb-2 text-uppercase small text-dark">Contact Us</h6>
-                <ul class="list-unstyled small mb-0 text-muted">
-                    @if (!string.IsNullOrWhiteSpace(siteSettings.Address))
-                    {
-                        <li class="mb-1 d-flex align-items-center gap-2">
-                            <i class="bi bi-geo-alt text-dark"></i>
-                            <span>@siteSettings.Address</span>
-                        </li>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(siteSettings.PhoneNumber))
-                    {
-                        <li class="mb-1 d-flex align-items-center gap-2">
-                            <i class="bi bi-telephone text-dark"></i>
-                            <a href="tel:@siteSettings.PhoneNumber" class="text-decoration-none text-muted">@siteSettings.PhoneNumber</a>
-                        </li>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(siteSettings.ContactEmail))
-                    {
-                        <li class="mb-1 d-flex align-items-center gap-2">
-                            <i class="bi bi-envelope text-dark"></i>
-                            <a href="mailto:@siteSettings.ContactEmail" class="text-decoration-none text-muted">@siteSettings.ContactEmail</a>
-                        </li>
-                    }
-                    <li class="mb-1 d-flex align-items-center gap-2">
-                        <i class="bi bi-whatsapp text-success"></i>
-                        <a href="@whatsappUrl" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-muted">WhatsApp: @(!string.IsNullOrWhiteSpace(siteSettings.WhatsAppNumber) ? siteSettings.WhatsAppNumber : digitsWa)</a>
-                    </li>
-                </ul>
             </div>
         </div>
 
