@@ -1,4 +1,4 @@
-@model IEnumerable<EaglesTeam.Core.Entities.Product>
+﻿@model IEnumerable<EaglesTeam.Core.Entities.Product>
 @inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 @{
     ViewData["Title"] = "Home";
@@ -6,10 +6,10 @@
     var heroTitle = !string.IsNullOrWhiteSpace(siteSettings.HeroTitle) ? siteSettings.HeroTitle : (!string.IsNullOrWhiteSpace(siteSettings.BrandName) ? siteSettings.BrandName : "AGHA");
     var heroSubtitle = !string.IsNullOrWhiteSpace(siteSettings.HeroSubtitle) ? siteSettings.HeroSubtitle : "CLOTHES";
     var heroDesc = !string.IsNullOrWhiteSpace(siteSettings.HeroDescription) ? siteSettings.HeroDescription : "Discover our latest collection.";
-    var heroPrimary = !string.IsNullOrWhiteSpace(siteSettings.HeroPrimaryColor) && siteSettings.HeroPrimaryColor != "#111111" ? siteSettings.HeroPrimaryColor : "#ffffff";
-    var heroSecondary = !string.IsNullOrWhiteSpace(siteSettings.HeroSecondaryColor) && siteSettings.HeroSecondaryColor != "#ffffff" ? siteSettings.HeroSecondaryColor : "#000000";
-    var heroOverlay = !string.IsNullOrWhiteSpace(siteSettings.HeroOverlayColor) && siteSettings.HeroOverlayColor != "#000000" ? siteSettings.HeroOverlayColor : "transparent";
-    var heroOpacity = siteSettings.HeroOverlayOpacity > 0 && siteSettings.HeroOverlayColor != "#000000" ? siteSettings.HeroOverlayOpacity : 0m;
+    var heroPrimary = !string.IsNullOrWhiteSpace(siteSettings.HeroPrimaryColor) ? siteSettings.HeroPrimaryColor : "#ffffff";
+    var heroSecondary = !string.IsNullOrWhiteSpace(siteSettings.HeroSecondaryColor) ? siteSettings.HeroSecondaryColor : "#000000";
+    var heroOverlay = !string.IsNullOrWhiteSpace(siteSettings.HeroOverlayColor) ? siteSettings.HeroOverlayColor : "transparent";
+    var heroOpacity = siteSettings.HeroOverlayOpacity > 0 ? siteSettings.HeroOverlayOpacity : 0m;
 
     var heroImages = siteSettings.GetHeroImageList();
     var isVideo = (siteSettings.HeroMediaType?.ToLowerInvariant() == "video") && !string.IsNullOrWhiteSpace(siteSettings.HeroVideoUrl);
@@ -58,7 +58,10 @@
     {
         <img src="@(heroImages.FirstOrDefault() ?? siteSettings.HeroImageUrl)" class="hero-img-bg" alt="" onerror="this.remove();" />
     }
-    <div class="hero-overlay"></div>
+    @if (heroOpacity > 0 && heroOverlay != "transparent")
+    {
+        <div class="hero-overlay"></div>
+    }
     <div class="container">
         <div class="row justify-content-center align-items-center">
             <div class="col-lg-10">

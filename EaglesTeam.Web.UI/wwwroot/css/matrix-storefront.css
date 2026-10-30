@@ -1,4 +1,4 @@
-/* Matrix-inspired storefront system: intentionally isolated from the admin area. */
+﻿/* Matrix-inspired storefront system: intentionally isolated from the admin area. */
 :root {
     --matrix-ink: #111111;
     --matrix-paper: #ffffff;
@@ -26,12 +26,13 @@ body main { min-height: 62vh; }
 .custom-navbar .nav-link { font-family: var(--matrix-display); font-weight: 700; letter-spacing: .1em !important; text-transform: uppercase; }
 .custom-navbar .nav-link:hover { background: transparent !important; color: var(--matrix-ink) !important; text-decoration: underline; text-underline-offset: 5px; }
 
-.agha-hero.hero-home { min-height: min(720px, calc(100vh - 102px)); position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden; background: #ffffff !important; }
+.agha-hero.hero-home { min-height: min(720px, calc(100vh - 102px)); position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden; background: var(--hero-primary, #ffffff) !important; }
 .agha-hero.hero-home::after { content: ""; position: absolute; inset: 18px 32px; border: 1px solid rgba(0,0,0,.12); pointer-events: none; z-index: 1; }
 .agha-hero.hero-home .hero-copy { position: relative; z-index: 2; }
-.agha-hero.hero-home .hero-brand { font-family: var(--matrix-display) !important; font-style: normal; font-weight: 900 !important; text-transform: uppercase; letter-spacing: -.055em !important; line-height: 1.08 !important; padding: .06em .08em .15em !important; overflow: visible !important; color: #000000 !important; }
-.agha-hero.hero-home .hero-tag { font-family: var(--matrix-display); font-size: 11px !important; letter-spacing: .3em !important; color: #333333 !important; }
-.agha-hero.hero-home .hero-desc { font-size: 1rem !important; max-width: 540px !important; color: #444444 !important; }
+.agha-hero.hero-home .hero-brand { font-family: var(--matrix-display) !important; font-style: normal; font-weight: 900 !important; text-transform: uppercase; letter-spacing: -.055em !important; line-height: 1.08 !important; padding: .06em .08em .15em !important; overflow: visible !important; color: var(--hero-secondary, #000000) !important; }
+.agha-hero.hero-home .hero-tag { font-family: var(--matrix-display); font-size: 11px !important; letter-spacing: .3em !important; color: var(--hero-secondary, #333333) !important; }
+.agha-hero.hero-home .hero-desc { font-size: 1rem !important; max-width: 540px !important; color: var(--hero-secondary, #444444) !important; opacity: .88; }
+.agha-hero.hero-home .hero-overlay { position: absolute; inset: 0; background: var(--hero-overlay, transparent) !important; opacity: var(--hero-overlay-opacity, 0) !important; pointer-events: none; z-index: 1; }
 .agha-hero.hero-home .btn-hero-outline, .btn, .btn-primary, .btn-success, .btn-outline-success, .btn-outline-primary, .btn-outline-secondary { border-radius: 0 !important; font-family: var(--matrix-display); font-size: 11px !important; font-weight: 800 !important; letter-spacing: .12em; text-transform: uppercase; }
 .agha-hero.hero-home .btn-hero-outline { min-width: 235px; background: #000000 !important; border-color: #000000 !important; color: #ffffff !important; }
 .agha-hero.hero-home .btn-hero-outline:hover { background: #222222 !important; border-color: #222222 !important; color: #ffffff !important; }
