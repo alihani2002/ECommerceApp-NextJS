@@ -616,6 +616,9 @@ namespace EaglesTeam.Web.UI.Controllers
                 settings.HeroSecondaryColor = !string.IsNullOrWhiteSpace(model.HeroSecondaryColor) ? model.HeroSecondaryColor : "#ffffff";
                 settings.HeroOverlayColor = !string.IsNullOrWhiteSpace(model.HeroOverlayColor) ? model.HeroOverlayColor : "#000000";
                 settings.HeroOverlayOpacity = model.HeroOverlayOpacity;
+                settings.HeroTitleFontSize = model.HeroTitleFontSize;
+                settings.HeroTitleVerticalOffset = model.HeroTitleVerticalOffset;
+                settings.HeroTitleAlignment = string.IsNullOrWhiteSpace(model.HeroTitleAlignment) ? "center" : model.HeroTitleAlignment;
                 settings.HeroMediaType = !string.IsNullOrWhiteSpace(model.HeroMediaType) ? model.HeroMediaType : "carousel";
                 settings.HeroMediaFit = !string.IsNullOrWhiteSpace(model.HeroMediaFit) ? model.HeroMediaFit : "natural";
                 settings.HeroAutoPlayInterval = model.HeroAutoPlayInterval > 0 ? model.HeroAutoPlayInterval : 5;

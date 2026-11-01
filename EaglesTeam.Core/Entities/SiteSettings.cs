@@ -54,6 +54,10 @@ public class SiteSettings
     [StringLength(80)] public string HeroOverlayColor { get; set; } = "transparent";
     [Range(0, 1)] public decimal HeroOverlayOpacity { get; set; } = 0m;
 
+    [Range(20, 260)] public int HeroTitleFontSize { get; set; } = 110;
+    [Range(-300, 300)] public int HeroTitleVerticalOffset { get; set; } = 0;
+    [StringLength(20)] public string HeroTitleAlignment { get; set; } = "center";
+
     [StringLength(40)] public string? WhatsAppNumber { get; set; } = "201098258326";
     [EmailAddress, StringLength(254)] public string? ContactEmail { get; set; } = "AGHAEG96@GMAIL.COM";
     [StringLength(100)] public string? PhoneNumber { get; set; } = "01098258326 - 01095912877";

@@ -824,6 +824,17 @@ namespace EaglesTeam.Infrastructure.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)");
 
+                    b.Property<string>("HeroTitleAlignment")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("HeroTitleFontSize")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HeroTitleVerticalOffset")
+                        .HasColumnType("int");
+
                     b.Property<string>("HeroVideoUrl")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");

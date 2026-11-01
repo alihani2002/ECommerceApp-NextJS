@@ -304,6 +304,34 @@
                     <div class="form-text">Set 0 for clear/no overlay, higher for darker tint.</div>
                     <span asp-validation-for="HeroOverlayOpacity" class="text-danger small"></span>
                 </div>
+                <div class="col-md-4">
+                    <label asp-for="HeroTitleFontSize" class="form-label fw-bold">Title Font Size: <span id="heroFontSizeVal" class="text-primary">@(Model.HeroTitleFontSize > 0 ? Model.HeroTitleFontSize : 110)px</span></label>
+                    <input asp-for="HeroTitleFontSize" type="range" min="30" max="240" step="2" class="form-range" id="heroFontSizeInput" value="@(Model.HeroTitleFontSize > 0 ? Model.HeroTitleFontSize : 110)" oninput="document.getElementById('heroFontSizeVal').textContent = this.value + 'px'; updateHeroPreview();"/>
+                    <div class="form-text">Adjust the text size of the hero title (e.g. AGHA). Default: 110px.</div>
+                    <span asp-validation-for="HeroTitleFontSize" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="HeroTitleVerticalOffset" class="form-label fw-bold">Title Position (Up / Down): <span id="heroOffsetVal" class="text-primary">@(Model.HeroTitleVerticalOffset > 0 ? "+" + Model.HeroTitleVerticalOffset : Model.HeroTitleVerticalOffset.ToString())px</span></label>
+                    <input asp-for="HeroTitleVerticalOffset" type="range" min="-250" max="250" step="5" class="form-range" id="heroOffsetInput" value="@Model.HeroTitleVerticalOffset" oninput="document.getElementById('heroOffsetVal').textContent = (this.value > 0 ? '+' : '') + this.value + 'px'; updateHeroPreview();"/>
+                    <div class="form-text">Slide to left/negative to rise to top, right/positive to move down. 0 is center.</div>
+                    <span asp-validation-for="HeroTitleVerticalOffset" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="HeroTitleAlignment" class="form-label fw-bold">Title Alignment</label>
+                    <select asp-for="HeroTitleAlignment" class="form-select" id="heroAlignInput" onchange="updateHeroPreview();">
+                        <option value="center">Center</option>
+                        <option value="left">Left</option>
+                        <option value="right">Right</option>
+                    </select>
+                    <div class="form-text">Horizontal alignment of the hero title.</div>
+                    <span asp-validation-for="HeroTitleAlignment" class="text-danger small"></span>
+                </div>
+                <div class="col-12 mt-2">
+                    <label class="form-label fw-bold"><i class="bi bi-eye me-1"></i>Hero Title Live Preview</label>
+                    <div id="heroPreviewBox" class="p-4 rounded border text-center position-relative overflow-hidden" style="min-height: 200px; display: flex; align-items: center; justify-content: center; background: @(string.IsNullOrWhiteSpace(Model.HeroPrimaryColor) ? "#ffffff" : Model.HeroPrimaryColor);">
+                        <h1 id="heroTitlePreview" style="margin: 0; font-family: 'Montserrat', sans-serif; font-weight: 900; letter-spacing: -0.055em; text-transform: uppercase; transition: transform 0.1s ease, font-size 0.1s ease; color: @(string.IsNullOrWhiteSpace(Model.HeroSecondaryColor) ? "#000000" : Model.HeroSecondaryColor); font-size: @(Model.HeroTitleFontSize > 0 ? Model.HeroTitleFontSize : 110)px; transform: translateY(@(Model.HeroTitleVerticalOffset)px);">@(string.IsNullOrWhiteSpace(Model.HeroTitle) ? "AGHA" : Model.HeroTitle)</h1>
+                    </div>
+                </div>
             </div>
         </div></div></div>
         <div class="col-12"><div class="card shadow-sm" id="shipping"><div class="card-body">
@@ -484,6 +512,60 @@
             } finally {
                 btn.disabled = false;
             }
+        });
+        function updateHeroPreview() {
+            const titleInput = document.querySelector('input[name="HeroTitle"]');
+            const fontSizeInput = document.getElementById('heroFontSizeInput');
+            const offsetInput = document.getElementById('heroOffsetInput');
+            const alignInput = document.getElementById('heroAlignInput');
+            const colorInput = document.querySelector('input[name="HeroSecondaryColor"]');
+            const bgInput = document.querySelector('input[name="HeroPrimaryColor"]');
+            
+            const preview = document.getElementById('heroTitlePreview');
+            const previewBox = document.getElementById('heroPreviewBox');
+            
+            if (preview && titleInput) {
+                preview.textContent = titleInput.value.trim() || 'AGHA';
+            }
+            if (preview && fontSizeInput) {
+                preview.style.fontSize = fontSizeInput.value + 'px';
+            }
+            if (preview && offsetInput) {
+                preview.style.transform = 'translateY(' + offsetInput.value + 'px)';
+            }
+            if (previewBox && alignInput) {
+                if (alignInput.value === 'left') {
+                    previewBox.style.justifyContent = 'flex-start';
+                    previewBox.style.textAlign = 'left';
+                } else if (alignInput.value === 'right') {
+                    previewBox.style.justifyContent = 'flex-end';
+                    previewBox.style.textAlign = 'right';
+                } else {
+                    previewBox.style.justifyContent = 'center';
+                    previewBox.style.textAlign = 'center';
+                }
+            }
+            if (preview && colorInput) {
+                preview.style.color = colorInput.value;
+            }
+            if (previewBox && bgInput) {
+                previewBox.style.background = bgInput.value;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const titleInput = document.querySelector('input[name="HeroTitle"]');
+            const colorInput = document.querySelector('input[name="HeroSecondaryColor"]');
+            const bgInput = document.querySelector('input[name="HeroPrimaryColor"]');
+            if (titleInput) titleInput.addEventListener('input', updateHeroPreview);
+            if (colorInput) colorInput.addEventListener('input', updateHeroPreview);
+            if (bgInput) bgInput.addEventListener('input', updateHeroPreview);
+            
+            const alignInput = document.getElementById('heroAlignInput');
+            if (alignInput && '@(Model.HeroTitleAlignment)') {
+                alignInput.value = '@(Model.HeroTitleAlignment)';
+            }
+            updateHeroPreview();
         });
     </script>
 }

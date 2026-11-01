@@ -22,7 +22,7 @@
 }
 
 <!-- Start Hero Section -->
-<div class="hero hero-home agha-hero @fitClass" style="background-color:@heroPrimary !important;--hero-primary:@heroPrimary;--hero-secondary:@heroSecondary;--hero-overlay:@heroOverlay;--hero-overlay-opacity:@heroOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture);">
+<div class="hero hero-home agha-hero @fitClass" style="background-color:@heroPrimary !important;--hero-primary:@heroPrimary;--hero-secondary:@heroSecondary;--hero-overlay:@heroOverlay;--hero-overlay-opacity:@heroOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture);--hero-title-font-size:@(siteSettings.HeroTitleFontSize > 0 ? siteSettings.HeroTitleFontSize : 110)px;--hero-title-offset:@(siteSettings.HeroTitleVerticalOffset)px;--hero-title-align:@(string.IsNullOrWhiteSpace(siteSettings.HeroTitleAlignment) ? "center" : siteSettings.HeroTitleAlignment);">
     @if (isVideo)
     {
         <video class="hero-video-bg" autoplay muted loop playsinline poster="@siteSettings.HeroImageUrl">
