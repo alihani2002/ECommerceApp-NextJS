@@ -522,6 +522,8 @@ namespace EaglesTeam.Web.UI.Controllers
             SiteSettings model,
             IFormFile? logoFile,
             IFormFile? faviconFile,
+            bool removeLogo,
+            bool removeFavicon,
             IFormFile? heroImageFile,
             IFormFileCollection? heroImageFiles,
             IFormFile? heroVideoFile,
@@ -661,6 +663,24 @@ namespace EaglesTeam.Web.UI.Controllers
                     settings.LogoUrl = await _imageStorageService.UpdateImageAsync(logoFile, settings.LogoUrl, "uploads/site-settings");
                 if (faviconFile?.Length > 0)
                     settings.FaviconUrl = await _imageStorageService.UpdateImageAsync(faviconFile, settings.FaviconUrl, "uploads/site-settings");
+
+                void RemoveStoredFile(string? url)
+                {
+                    if (string.IsNullOrEmpty(url) || !url.StartsWith("/")) return;
+                    var path = Path.Combine(webHostEnvironment.WebRootPath, url.TrimStart('/'));
+                    if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+                }
+
+                if (removeLogo && !(logoFile?.Length > 0))
+                {
+                    RemoveStoredFile(settings.LogoUrl);
+                    settings.LogoUrl = null;
+                }
+                if (removeFavicon && !(faviconFile?.Length > 0))
+                {
+                    RemoveStoredFile(settings.FaviconUrl);
+                    settings.FaviconUrl = null;
+                }
 
                 // --- Handle Hero Media (Carousel Images & Video) ---
                 var heroImageList = settings.GetHeroImageList();
