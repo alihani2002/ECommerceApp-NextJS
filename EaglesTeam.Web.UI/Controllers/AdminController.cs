@@ -633,8 +633,12 @@ namespace EaglesTeam.Web.UI.Controllers
                 settings.FacebookUrl = model.FacebookUrl;
                 settings.TikTokUrl = model.TikTokUrl;
                 settings.XUrl = model.XUrl;
-                settings.TelegramBotToken = model.TelegramBotToken;
-                settings.TelegramChatIds = model.TelegramChatIds;
+                // Password inputs are never re-rendered with their value, so a blank
+                // submission means "unchanged" rather than "clear the saved value".
+                if (!string.IsNullOrWhiteSpace(model.TelegramBotToken))
+                    settings.TelegramBotToken = model.TelegramBotToken.Trim();
+                if (!string.IsNullOrWhiteSpace(model.TelegramChatIds))
+                    settings.TelegramChatIds = model.TelegramChatIds.Trim();
                 settings.MetaPixelEnabled = model.MetaPixelEnabled && !string.IsNullOrWhiteSpace(model.MetaPixelId);
                 settings.MetaPixelId = string.IsNullOrWhiteSpace(model.MetaPixelId) ? null : model.MetaPixelId.Trim();
 
