@@ -14,9 +14,11 @@ public class TelegramController : Controller
     private readonly ITelegramService _telegramService;
     private readonly IOrderService _orderService;
     private readonly IHubContext<OrderHub> _hubContext;
+    private readonly IBostaService _bosta;
 
-    public TelegramController(ITelegramService telegramService, IOrderService orderService, IHubContext<OrderHub> hubContext)
+    public TelegramController(ITelegramService telegramService, IOrderService orderService, IHubContext<OrderHub> hubContext, IBostaService bosta)
     {
+        _bosta = bosta;
         _telegramService = telegramService;
         _orderService = orderService;
         _hubContext = hubContext;
@@ -47,6 +49,9 @@ public class TelegramController : Controller
         {
             case EaglesTeam.Core.Entities.OrderStatus.Seen:
                 statusText = $"✅ <b>Order #{parsed.OrderId} Confirmed</b>\nOrder has been confirmed. Tap below when ready to ship.";
+                var (bostaAttempted, bostaOk, bostaMessage) = await _bosta.TryAutoCreateAsync(parsed.OrderId);
+                if (bostaAttempted)
+                    statusText += bostaOk ? $"\n📦 {bostaMessage}" : $"\n⚠️ Bosta: {bostaMessage}";
                 nextKeyboard = await _telegramService.CreateShipKeyboardAsync(parsed.OrderId);
                 hubStatus = "Confirmed";
                 break;

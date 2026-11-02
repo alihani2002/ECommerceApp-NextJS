@@ -138,6 +138,51 @@
             </div>
         </div>
 
+        <!-- Bosta -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 fw-bold text-primary"><i class="bi bi-box-seam me-1"></i>Bosta shipping</h6></div>
+            <div class="card-body">
+                @if (TempData["Error"] is string bostaError)
+                {
+                    <div class="alert alert-danger small">@bostaError</div>
+                }
+                @if (TempData["Success"] is string bostaOk)
+                {
+                    <div class="alert alert-success small">@bostaOk</div>
+                }
+                @if (string.IsNullOrEmpty(Model.BostaDeliveryId))
+                {
+                    <p class="small text-muted">No Bosta shipment yet. COD amount: <strong>@Model.TotalAmount.ToString("0") L.E</strong></p>
+                    @if (Model.Status != EaglesTeam.Core.Entities.OrderStatus.Cancelled && Model.Status != EaglesTeam.Core.Entities.OrderStatus.Delivered)
+                    {
+                        <form asp-action="CreateBostaShipment" asp-route-id="@Model.Id" method="post">
+                            <button type="submit" class="btn btn-dark w-100 fw-bold"><i class="bi bi-send"></i> Send to Bosta</button>
+                        </form>
+                    }
+                }
+                else
+                {
+                    <div class="mb-2"><span class="text-muted small text-uppercase fw-bold">Tracking #</span><div class="fw-bold">@Model.BostaTrackingNumber</div></div>
+                    <div class="mb-2"><span class="text-muted small text-uppercase fw-bold">Bosta state</span><div>@Model.BostaStateName</div></div>
+                    @if (!string.IsNullOrEmpty(Model.BostaExceptionReason))
+                    {
+                        <div class="mb-2 text-danger small">@Model.BostaExceptionReason</div>
+                    }
+                    @if (Model.BostaUpdatedAtUtc.HasValue)
+                    {
+                        <div class="mb-2 text-muted small">Updated @Model.BostaUpdatedAtUtc.Value.ToLocalTime().ToString("MMM dd, HH:mm")</div>
+                    }
+                    <a class="btn btn-outline-secondary w-100 mb-2" target="_blank" rel="noopener" href="https://bosta.co/tracking-shipments?shipment-number=@Model.BostaTrackingNumber"><i class="bi bi-geo-alt"></i> Track on Bosta</a>
+                    @if (Model.Status != EaglesTeam.Core.Entities.OrderStatus.Cancelled && Model.Status != EaglesTeam.Core.Entities.OrderStatus.Delivered)
+                    {
+                        <form asp-action="TerminateBostaShipment" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Terminate this Bosta shipment and cancel the order?');">
+                            <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-x-octagon"></i> Terminate shipment</button>
+                        </form>
+                    }
+                }
+            </div>
+        </div>
+
         <!-- Admin Actions -->
          <div class="card shadow mb-4">
              <div class="card-header py-3">
