@@ -238,6 +238,24 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<string>("AddressLine2")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("BostaDeliveryId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BostaExceptionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BostaStateCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BostaStateName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BostaTrackingNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("BostaUpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("CompanyName")
                         .HasColumnType("nvarchar(max)");
 
@@ -740,6 +758,43 @@ namespace EaglesTeam.Infrastructure.Migrations
                     b.Property<string>("BingVerificationCode")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("BostaAllowOpenPackage")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("BostaApiKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("BostaAutoCreate")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BostaAutoUpdateRates")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BostaEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("BostaPickupGovernorate")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("BostaRateMarkup")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BostaRatesLastResult")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("BostaRatesUpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("BostaUseStaging")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("BostaWebhookSecret")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("BrandName")
                         .IsRequired()

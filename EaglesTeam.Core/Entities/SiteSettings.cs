@@ -72,6 +72,25 @@ public class SiteSettings
     [StringLength(200)] public string? TelegramBotToken { get; set; }
     [StringLength(2000)] public string? TelegramChatIds { get; set; }
 
+    /// <summary>Bosta courier integration. The API key and webhook secret come from the Bosta dashboard.</summary>
+    public bool BostaEnabled { get; set; }
+    [StringLength(200)] public string? BostaApiKey { get; set; }
+    /// <summary>Use Bosta's staging environment (stg-app.bosta.co) instead of production.</summary>
+    public bool BostaUseStaging { get; set; }
+    [StringLength(100)] public string? BostaWebhookSecret { get; set; }
+    /// <summary>Let the customer open the package before paying.</summary>
+    public bool BostaAllowOpenPackage { get; set; }
+    /// <summary>Create the Bosta shipment automatically when an order is confirmed.</summary>
+    public bool BostaAutoCreate { get; set; }
+    /// <summary>Refresh the governorate shipping prices from Bosta every day at 06:00 (Egypt time).</summary>
+    public bool BostaAutoUpdateRates { get; set; }
+    /// <summary>Governorate the parcels are picked up from (used to price each destination).</summary>
+    [StringLength(100)] public string? BostaPickupGovernorate { get; set; }
+    /// <summary>Extra amount (L.E) added on top of Bosta's price for each governorate.</summary>
+    [Range(0, 10000)] public decimal BostaRateMarkup { get; set; }
+    public DateTime? BostaRatesUpdatedAtUtc { get; set; }
+    [StringLength(500)] public string? BostaRatesLastResult { get; set; }
+
     /// <summary>Meta (Facebook) Pixel configuration for storefront analytics.</summary>
     public bool MetaPixelEnabled { get; set; }
     [StringLength(32), RegularExpression("^[0-9]*$", ErrorMessage = "Meta Pixel ID must contain numbers only.")]

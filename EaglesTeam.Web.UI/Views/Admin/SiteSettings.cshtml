@@ -52,6 +52,7 @@
             <a href="#hero"><i class="bi bi-stars"></i>Home hero</a>
             <a href="#shipping"><i class="bi bi-truck"></i>Shipping</a>
             <a href="#notifications"><i class="bi bi-telegram"></i>Notifications</a>
+            <a href="#bosta"><i class="bi bi-box-seam"></i>Bosta shipping</a>
             <a href="#pixel"><i class="bi bi-meta"></i>Meta Pixel</a>
             <a href="#seo"><i class="bi bi-search"></i>SEO &amp; AI Search</a>
         </aside>
@@ -366,6 +367,42 @@
                 <div class="col-12"><div class="form-text">First save the bot token and recipient IDs, then click <strong>Enable confirm / cancel buttons</strong>. Your live site must use HTTPS so Telegram can send button clicks back securely.</div></div>
             </div>
         </div></div></div>
+        <div class="col-12"><div class="card shadow-sm" id="bosta"><div class="card-body">
+            <h2 class="h5 mb-1"><i class="bi bi-box-seam me-2"></i>Bosta shipping</h2>
+            <p class="text-muted small mb-3">Create Bosta deliveries straight from an order and receive status updates automatically. Get your API key from the Bosta dashboard (Settings &gt; API Integration).</p>
+            @{
+                var bostaWebhookBase = $"{Context.Request.Scheme}://{Context.Request.Host}/bosta/webhook";
+                var bostaWebhookFull = string.IsNullOrWhiteSpace(Model.BostaWebhookSecret) ? bostaWebhookBase + "?secret=YOUR_SECRET" : bostaWebhookBase + "?secret=" + Uri.EscapeDataString(Model.BostaWebhookSecret);
+            }
+            <div class="row g-3">
+                <div class="col-12 d-flex flex-wrap gap-4">
+                    <div class="form-check form-switch"><input asp-for="BostaEnabled" class="form-check-input" /><label asp-for="BostaEnabled" class="form-check-label">Enable Bosta</label></div>
+                    <div class="form-check form-switch"><input asp-for="BostaUseStaging" class="form-check-input" /><label asp-for="BostaUseStaging" class="form-check-label">Use staging (test) environment</label></div>
+                    <div class="form-check form-switch"><input asp-for="BostaAllowOpenPackage" class="form-check-input" /><label asp-for="BostaAllowOpenPackage" class="form-check-label">Allow customer to open package</label></div>
+                    <div class="form-check form-switch"><input asp-for="BostaAutoCreate" class="form-check-input" /><label asp-for="BostaAutoCreate" class="form-check-label">Create shipment automatically when an order is confirmed</label></div>
+                </div>
+                <div class="col-lg-6"><label asp-for="BostaApiKey" class="form-label">Bosta API key</label><input asp-for="BostaApiKey" type="password" class="form-control" autocomplete="new-password" placeholder="@(string.IsNullOrWhiteSpace(Model.BostaApiKey) ? "Paste your API key" : "Saved — leave blank to keep the current key")"/><div class="form-text">@if (!string.IsNullOrWhiteSpace(Model.BostaApiKey)) { <span class="text-success">An API key is saved. </span> }Production and staging use different keys.</div></div>
+                <div class="col-lg-6"><label asp-for="BostaWebhookSecret" class="form-label">Webhook secret</label><input asp-for="BostaWebhookSecret" type="password" class="form-control" autocomplete="new-password" placeholder="@(string.IsNullOrWhiteSpace(Model.BostaWebhookSecret) ? "Choose a long random secret" : "Saved — leave blank to keep the current secret")"/><div class="form-text">Any long random text you choose. It protects the webhook URL below from fake requests.</div></div>
+                <div class="col-12">
+                    <label class="form-label">Webhook URL to paste in the Bosta dashboard</label>
+                    <input class="form-control" readonly value="@bostaWebhookFull" onclick="this.select()" />
+                    <div class="form-text">Save your secret first so it appears in this URL. In Bosta: Settings &gt; Webhook, paste the URL and enable the delivery state updates. Your site must use HTTPS.</div>
+                </div>
+                <div class="col-12"><hr class="my-1" /><div class="form-check form-switch"><input asp-for="BostaAutoUpdateRates" class="form-check-input" /><label asp-for="BostaAutoUpdateRates" class="form-check-label">Update governorate shipping prices from Bosta every day at 6:00 AM (Egypt time)</label></div></div>
+                <div class="col-lg-6"><label asp-for="BostaPickupGovernorate" class="form-label">Pickup governorate</label><input asp-for="BostaPickupGovernorate" class="form-control" placeholder="Monufia"/><div class="form-text">Where Bosta picks the parcels up. Use the English name from the shipping list (e.g. Monufia, Cairo).</div></div>
+                <div class="col-lg-6"><label asp-for="BostaRateMarkup" class="form-label">Extra amount added to Bosta's price (L.E)</label><input asp-for="BostaRateMarkup" type="number" min="0" step="1" class="form-control"/><div class="form-text">Optional. Added on top of Bosta's price for every governorate, e.g. for packaging.</div></div>
+                @if (Model.BostaRatesUpdatedAtUtc.HasValue)
+                {
+                    <div class="col-12"><div class="form-text">Last update: @Model.BostaRatesUpdatedAtUtc.Value.ToLocalTime().ToString("MMM dd, HH:mm") — @Model.BostaRatesLastResult</div></div>
+                }
+                <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                    <button type="button" id="bostaTestBtn" class="btn btn-outline-primary"><i class="bi bi-plug me-1"></i>Test connection</button>
+                    <button type="button" id="bostaRatesBtn" class="btn btn-outline-success"><i class="bi bi-arrow-repeat me-1"></i>Update shipping prices now</button>
+                    <span id="bostaTestResult" class="small"></span>
+                </div>
+                <div class="col-12"><div class="form-text">Save your settings first, then use "Update shipping prices now". Prices that Bosta does not return are left unchanged. Reload the page afterwards to see the new prices.</div></div>
+            </div>
+        </div></div></div>
         <div class="col-12"><div class="card shadow-sm" id="pixel"><div class="card-body">
             <h2 class="h5 mb-1"><i class="bi bi-meta me-2"></i>Meta Pixel</h2>
             <p class="text-muted small mb-3">Add your Meta (Facebook) Pixel once. The storefront automatically tracks PageView, product views, add-to-cart, checkout starts, and completed purchases.</p>
@@ -471,6 +508,50 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        document.getElementById('bostaTestBtn').addEventListener('click', async function () {
+            const btn = this, out = document.getElementById('bostaTestResult');
+            const form = btn.closest('form');
+            const body = new URLSearchParams({
+                apiKey: form.querySelector('[name="BostaApiKey"]').value,
+                useStaging: form.querySelector('input[type="checkbox"][name="BostaUseStaging"]').checked,
+                __RequestVerificationToken: form.querySelector('[name="__RequestVerificationToken"]')?.value ?? ''
+            });
+            btn.disabled = true;
+            out.className = 'small text-muted';
+            out.textContent = 'Testing...';
+            try {
+                const res = await fetch('@Url.Action("TestBosta", "Admin")', { method: 'POST', body });
+                const data = await res.json();
+                out.className = 'small ' + (data.success ? 'text-success' : 'text-danger');
+                out.textContent = data.message;
+            } catch (e) {
+                out.className = 'small text-danger';
+                out.textContent = 'Request failed. Please try again.';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        document.getElementById('bostaRatesBtn').addEventListener('click', async function () {
+            const btn = this, out = document.getElementById('bostaTestResult');
+            const form = btn.closest('form');
+            const body = new URLSearchParams({
+                __RequestVerificationToken: form.querySelector('[name="__RequestVerificationToken"]')?.value ?? ''
+            });
+            btn.disabled = true;
+            out.className = 'small text-muted';
+            out.textContent = 'Updating prices...';
+            try {
+                const res = await fetch('@Url.Action("RefreshBostaRates", "Admin")', { method: 'POST', body });
+                const data = await res.json();
+                out.className = 'small ' + (data.success ? 'text-success' : 'text-danger');
+                out.textContent = data.message;
+            } catch (e) {
+                out.className = 'small text-danger';
+                out.textContent = 'Request failed. Please try again.';
+            } finally {
+                btn.disabled = false;
+            }
+        });
         document.getElementById('telegramTestBtn').addEventListener('click', async function () {
             const btn = this, out = document.getElementById('telegramTestResult');
             const form = btn.closest('form');

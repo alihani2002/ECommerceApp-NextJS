@@ -54,6 +54,14 @@ namespace EaglesTeam.Core.Entities
         public DateTime? EstimatedDeliveryTime { get; set; }
         public bool IsDeleted { get; set; } = false;
 
+        // Bosta courier shipment
+        public string? BostaDeliveryId { get; set; }
+        public string? BostaTrackingNumber { get; set; }
+        public int? BostaStateCode { get; set; }
+        public string? BostaStateName { get; set; }
+        public string? BostaExceptionReason { get; set; }
+        public DateTime? BostaUpdatedAtUtc { get; set; }
+
         public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }

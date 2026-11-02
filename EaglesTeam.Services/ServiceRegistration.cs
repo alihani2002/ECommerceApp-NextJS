@@ -15,6 +15,9 @@ namespace EaglesTeam.Services
 
             // Services
             services.AddHttpClient<ITelegramService, TelegramNotificationService>();
+            services.AddHttpClient<IBostaService, BostaService>();
+            services.AddHostedService<BostaRateUpdaterService>();
+            services.AddHostedService<BostaSyncService>();
             services.AddScoped<IEmailService, NullEmailService>();
             services.AddScoped<IImageStorageService, ImageStorageService>();
             services.AddScoped<ICategoryService, CategoryService>();

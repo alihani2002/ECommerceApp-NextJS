@@ -415,10 +415,57 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
 
-        public async Task<IActionResult> MarkAsSeen(int id, DateTime estimatedDeliveryTime)
+        public async Task<IActionResult> MarkAsSeen(int id, DateTime estimatedDeliveryTime, [FromServices] EaglesTeam.Services.Interfaces.IBostaService bostaService)
         {
             await _orderService.MarkOrderAsSeenAsync(id, estimatedDeliveryTime);
+            await AutoCreateBostaAsync(id, bostaService);
             return RedirectToAction(nameof(OrderDetails), new { id });
+        }
+
+        private async Task AutoCreateBostaAsync(int orderId, EaglesTeam.Services.Interfaces.IBostaService bostaService)
+        {
+            var (attempted, success, message) = await bostaService.TryAutoCreateAsync(orderId);
+            if (!attempted) return;
+            if (success) TempData["Success"] = message; else TempData["Error"] = "Bosta: " + message;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateBostaShipment(int id, [FromServices] EaglesTeam.Services.Interfaces.IBostaService bostaService)
+        {
+            var (success, message) = await bostaService.CreateShipmentAsync(id);
+            if (success)
+            {
+                TempData["Success"] = message;
+            }
+            else TempData["Error"] = "Bosta: " + message;
+            return RedirectToAction(nameof(OrderDetails), new { id });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> TerminateBostaShipment(int id, [FromServices] EaglesTeam.Services.Interfaces.IBostaService bostaService)
+        {
+            var (success, message) = await bostaService.TerminateShipmentAsync(id);
+            if (success)
+            {
+                TempData["Success"] = message;
+                await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Cancelled");
+            }
+            else TempData["Error"] = "Bosta: " + message;
+            return RedirectToAction(nameof(OrderDetails), new { id });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RefreshBostaRates([FromServices] EaglesTeam.Services.Interfaces.IBostaService bostaService)
+        {
+            var (success, message) = await bostaService.RefreshShippingRatesAsync();
+            return Json(new { success, message });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> TestBosta(string? apiKey, bool useStaging, [FromServices] EaglesTeam.Services.Interfaces.IBostaService bostaService)
+        {
+            var (success, message) = await bostaService.TestConnectionAsync(apiKey, useStaging);
+            return Json(new { success, message });
         }
 
         public async Task<IActionResult> ManageOrders()
@@ -436,9 +483,10 @@ namespace EaglesTeam.Web.UI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ConfirmOrder(int id, string? returnUrl = null)
+        public async Task<IActionResult> ConfirmOrder(int id, [FromServices] EaglesTeam.Services.Interfaces.IBostaService bostaService, string? returnUrl = null)
         {
             await _orderService.ConfirmOrderAsync(id);
+            await AutoCreateBostaAsync(id, bostaService);
             await _hubContext.Clients.All.SendAsync("ReceiveStatusUpdate", id, "Confirmed");
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
             return RedirectToAction(nameof(ManageOrders));
@@ -639,6 +687,19 @@ namespace EaglesTeam.Web.UI.Controllers
                     settings.TelegramBotToken = model.TelegramBotToken.Trim();
                 if (!string.IsNullOrWhiteSpace(model.TelegramChatIds))
                     settings.TelegramChatIds = model.TelegramChatIds.Trim();
+
+                // Bosta: secrets are password inputs, so blank means "keep the saved value".
+                if (!string.IsNullOrWhiteSpace(model.BostaApiKey))
+                    settings.BostaApiKey = model.BostaApiKey.Trim();
+                if (!string.IsNullOrWhiteSpace(model.BostaWebhookSecret))
+                    settings.BostaWebhookSecret = model.BostaWebhookSecret.Trim();
+                settings.BostaUseStaging = model.BostaUseStaging;
+                settings.BostaAllowOpenPackage = model.BostaAllowOpenPackage;
+                settings.BostaAutoCreate = model.BostaAutoCreate;
+                settings.BostaAutoUpdateRates = model.BostaAutoUpdateRates;
+                settings.BostaPickupGovernorate = string.IsNullOrWhiteSpace(model.BostaPickupGovernorate) ? "Monufia" : model.BostaPickupGovernorate.Trim();
+                settings.BostaRateMarkup = Math.Max(0, model.BostaRateMarkup);
+                settings.BostaEnabled = model.BostaEnabled && !string.IsNullOrWhiteSpace(settings.BostaApiKey);
                 settings.MetaPixelEnabled = model.MetaPixelEnabled && !string.IsNullOrWhiteSpace(model.MetaPixelId);
                 settings.MetaPixelId = string.IsNullOrWhiteSpace(model.MetaPixelId) ? null : model.MetaPixelId.Trim();
 
