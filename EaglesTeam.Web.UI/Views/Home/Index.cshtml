@@ -57,7 +57,7 @@
     }
     else if (heroImages.Count == 1 || !string.IsNullOrWhiteSpace(siteSettings.HeroImageUrl))
     {
-        <img src="@(heroImages.FirstOrDefault() ?? siteSettings.HeroImageUrl)" class="hero-img-bg" alt="" onerror="this.remove();" />
+        <img src="@(heroImages.FirstOrDefault() ?? siteSettings.HeroImageUrl)" class="hero-img-bg" alt="@heroTitle" onerror="this.remove();" />
     }
     @if (heroOpacity > 0 && heroOverlay != "transparent")
     {
@@ -102,7 +102,7 @@
                             <div class="product-thumbnail-wrap position-relative" style="overflow: hidden; cursor: pointer;">
                                  @if(!string.IsNullOrEmpty(category.ImageUrl))
                                 {
-                                    <img src="@category.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 3/4;">
+                                    <img src="@category.ImageUrl" class="img-fluid product-thumbnail w-100" style="object-fit: cover; aspect-ratio: 3/4;" alt="@category.Name" loading="lazy">
                                 }
                                 else
                                 {
@@ -275,7 +275,7 @@
 
             <div class="col-lg-5">
                 <div class="img-wrap">
-                    <img src="~/assets/images/why-choose-us-img.jpg" alt="Image" class="img-fluid">
+                    <img src="~/assets/images/why-choose-us-img.jpg" alt="Why choose @siteSettings.BrandName" class="img-fluid">
                 </div>
             </div>
 
