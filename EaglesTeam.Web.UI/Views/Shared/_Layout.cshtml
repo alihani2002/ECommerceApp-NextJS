@@ -11,10 +11,18 @@
     var pageUrl = $"{siteOrigin}{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
     var faviconUrl = siteSettings.FaviconUrl ?? siteSettings.LogoUrl ?? "/favicon.ico";
     var socialImageUrl = ViewData["MetaImage"]?.ToString() ?? siteSettings.LogoUrl ?? faviconUrl;
+    // Open Graph, Twitter and JSON-LD need absolute image URLs.
+    if (!string.IsNullOrWhiteSpace(socialImageUrl) && !Uri.TryCreate(socialImageUrl, UriKind.Absolute, out _))
+    {
+        socialImageUrl = $"{siteOrigin}{(socialImageUrl.StartsWith('/') ? socialImageUrl : "/" + socialImageUrl)}";
+    }
+    var storePhone = (siteSettings.WhatsAppNumber ?? siteSettings.PhoneNumber ?? string.Empty).Split(new[] { '-', ',', '/' })[0];
+    var storePhoneDigits = new string(storePhone.Where(char.IsDigit).ToArray());
+    var storeTelephone = storePhoneDigits.StartsWith("0") ? "+2" + storePhoneDigits : (storePhoneDigits.Length > 0 ? "+" + storePhoneDigits : string.Empty);
     var ogType = ViewData["OgType"]?.ToString() ?? "website";
     var socialLinks = new List<string?> { siteSettings.InstagramUrl, siteSettings.FacebookUrl, siteSettings.TikTokUrl, siteSettings.XUrl }
         .Where(u => !string.IsNullOrWhiteSpace(u))
-        .Select(u => u!)
+        .Select(u => u!.Split('?')[0])
         .ToList();
     var metaKeywords = string.IsNullOrWhiteSpace(siteSettings.MetaKeywords) ? $"{siteSettings.BrandName}, {siteSettings.Tagline}" : siteSettings.MetaKeywords;
 }
@@ -99,10 +107,17 @@
           "@@type": "ClothingStore",
           "@@id": "@siteOrigin/#organization",
           "name": "@siteSettings.BrandName",
+          "alternateName": ["Agha EG", "agha.eg", "Agha Clothes Egypt", "آغا للملابس"],
+          "slogan": "Egyptian streetwear: oversized t-shirts and hoodies",
           "url": "@siteOrigin/",
           "logo": "@socialImageUrl",
+          "image": "@socialImageUrl",
+          "areaServed": { "@@type": "Country", "name": "Egypt" },
+          "currenciesAccepted": "EGP",
+          "paymentAccepted": "Cash on delivery",
+          "knowsAbout": ["Streetwear", "Oversized t-shirts", "Hoodies", "Men's clothing", "Women's clothing"],
           "description": "@siteDescription",
-          "telephone": "@(siteSettings.WhatsAppNumber ?? siteSettings.PhoneNumber)",
+          "telephone": "@storeTelephone",
           "email": "@siteSettings.ContactEmail",
           "priceRange": "EGP",
           "address": {
