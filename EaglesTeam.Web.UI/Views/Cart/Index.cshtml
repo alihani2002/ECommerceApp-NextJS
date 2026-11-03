@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Cart";
+    ViewData["NoIndex"] = true;
     var subtotal = Model.Sum(i => {
         decimal p = i.Product.BasePrice ?? 0;
         var dp = i.Product.DiscountPercentage;

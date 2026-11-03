@@ -2,6 +2,7 @@
 @inject EaglesTeam.Services.Interfaces.ISiteSettingsService SiteSettingsService
 @{
     ViewData["Title"] = "Home";
+    ViewData["MetaTitle"] = "Oversized T-shirts, Hoodies & Streetwear in Egypt";
     var siteSettings = await SiteSettingsService.GetAsync();
     var heroTitle = !string.IsNullOrWhiteSpace(siteSettings.HeroTitle) ? siteSettings.HeroTitle : (!string.IsNullOrWhiteSpace(siteSettings.BrandName) ? siteSettings.BrandName : "AGHA");
     var heroSubtitle = !string.IsNullOrWhiteSpace(siteSettings.HeroSubtitle) ? siteSettings.HeroSubtitle : "CLOTHES";

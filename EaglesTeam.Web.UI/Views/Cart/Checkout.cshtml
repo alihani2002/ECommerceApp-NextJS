@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Checkout";
+    ViewData["NoIndex"] = true;
 
     // Effective price for a cart item, applying the product discount if active
     Func<EaglesTeam.Core.Entities.CartItem, decimal> effectivePrice = item =>

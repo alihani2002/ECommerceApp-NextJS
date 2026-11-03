@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Checkout";
+    ViewData["NoIndex"] = true;
     int? selectedSizeId = ViewBag.SizeId as int?;
     var selectedSize = (selectedSizeId.HasValue ? Model.Sizes?.FirstOrDefault(x => x.Id == selectedSizeId.Value) : null) ?? Model.Sizes?.FirstOrDefault();
     var shippingRates = ViewBag.ShippingRates as IEnumerable<EaglesTeam.Core.Entities.ShippingRate> ?? Enumerable.Empty<EaglesTeam.Core.Entities.ShippingRate>();

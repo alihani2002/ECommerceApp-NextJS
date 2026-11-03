@@ -591,6 +591,16 @@ namespace EaglesTeam.Web.UI.Controllers
                 }
             }
 
+            // Same culture issue for the Bosta markup (e.g. "0.00" is not a valid decimal in Arabic culture).
+            if (Request.Form.TryGetValue(nameof(model.BostaRateMarkup), out var rawMarkup))
+            {
+                var markupStr = rawMarkup.ToString().Replace(',', '.').Trim();
+                if (string.IsNullOrEmpty(markupStr)) model.BostaRateMarkup = 0;
+                else if (decimal.TryParse(markupStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsedMarkup))
+                    model.BostaRateMarkup = Math.Clamp(parsedMarkup, 0m, 10000m);
+                ModelState.Remove(nameof(model.BostaRateMarkup));
+            }
+
             // Sanitize social URLs so inputs like "instagram.com/aghaclothes" are valid
             string? SanitizeUrl(string? url)
             {
@@ -658,7 +668,10 @@ namespace EaglesTeam.Web.UI.Controllers
                 var settings = await _siteSettingsService.GetAsync();
                 settings.BrandName = !string.IsNullOrWhiteSpace(model.BrandName) ? model.BrandName.Trim() : "Agha Clothes";
                 settings.Tagline = model.Tagline;
-                settings.Description = model.Description;
+                // Collapse line breaks so the meta description and JSON-LD stay on one clean line.
+                settings.Description = string.IsNullOrWhiteSpace(model.Description)
+                    ? null
+                    : System.Text.RegularExpressions.Regex.Replace(model.Description, @"\s+", " ").Trim();
                 settings.HeroTitle = model.HeroTitle;
                 settings.HeroSubtitle = model.HeroSubtitle;
                 settings.HeroDescription = model.HeroDescription;

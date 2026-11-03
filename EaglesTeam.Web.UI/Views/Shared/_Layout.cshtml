@@ -28,7 +28,7 @@
     <title>@siteTitle</title>
 
     <!-- Search Engine & AI Indexing Directives -->
-    @if (siteSettings.EnableSearchEngineIndexing)
+    @if (siteSettings.EnableSearchEngineIndexing && ViewData["NoIndex"] as bool? != true)
     {
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />

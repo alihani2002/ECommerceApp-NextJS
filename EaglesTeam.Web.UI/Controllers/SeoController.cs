@@ -95,6 +95,68 @@ namespace EaglesTeam.Web.UI.Controllers
             return Content(sb.ToString(), "text/plain; charset=utf-8", Encoding.UTF8);
         }
 
+        /// <summary>
+        /// llms.txt: a plain-text summary of the store that AI assistants can read quickly
+        /// (what the brand sells, where, how to buy, and its main pages and products).
+        /// </summary>
+        [HttpGet("llms.txt")]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
+        public async Task<IActionResult> LlmsTxt()
+        {
+            var settings = await _siteSettingsService.GetAsync();
+            var baseUrl = GetBaseUrl(settings.CanonicalDomain);
+            var sb = new StringBuilder();
+
+            sb.AppendLine($"# {settings.BrandName}");
+            sb.AppendLine();
+            var summary = !string.IsNullOrWhiteSpace(settings.Description) ? settings.Description : settings.Tagline;
+            if (!string.IsNullOrWhiteSpace(summary)) sb.AppendLine($"> {summary}");
+            sb.AppendLine();
+            sb.AppendLine("## About");
+            sb.AppendLine($"- {settings.BrandName} is an online clothing store based in Egypt.");
+            sb.AppendLine("- Currency: Egyptian pound (EGP). Payment: cash on delivery.");
+            sb.AppendLine("- Delivery: all governorates in Egypt via courier. Shipping price depends on the governorate and is shown at checkout.");
+            sb.AppendLine("- Language: Arabic and English.");
+            if (!string.IsNullOrWhiteSpace(settings.WhatsAppNumber)) sb.AppendLine($"- WhatsApp: +{settings.WhatsAppNumber.Trim().TrimStart('+')}");
+            if (!string.IsNullOrWhiteSpace(settings.ContactEmail)) sb.AppendLine($"- Email: {settings.ContactEmail}");
+            if (!string.IsNullOrWhiteSpace(settings.Address)) sb.AppendLine($"- Location: {settings.Address}");
+            sb.AppendLine();
+            sb.AppendLine("## Main pages");
+            sb.AppendLine($"- [Home]({baseUrl}/)");
+            sb.AppendLine($"- [Shop all products]({baseUrl}/Shop)");
+
+            try
+            {
+                var categories = (await _categoryService.GetAllCategoriesAsync()).ToList();
+                if (categories.Count > 0)
+                {
+                    sb.AppendLine();
+                    sb.AppendLine("## Categories");
+                    foreach (var cat in categories)
+                        sb.AppendLine($"- [{cat.Name}]({baseUrl}/Shop?category={cat.Id})" + (string.IsNullOrWhiteSpace(cat.Description) ? "" : $": {cat.Description.Trim()}"));
+                }
+            }
+            catch { }
+
+            try
+            {
+                var products = (await _productService.GetAllProductsAsync()).Take(100).ToList();
+                if (products.Count > 0)
+                {
+                    sb.AppendLine();
+                    sb.AppendLine("## Products");
+                    foreach (var p in products)
+                    {
+                        var price = p.BasePrice.HasValue ? $" - from {p.BasePrice.Value:0} EGP" : string.Empty;
+                        sb.AppendLine($"- [{p.Name}]({baseUrl}/Shop/Details/{p.Id}){price}");
+                    }
+                }
+            }
+            catch { }
+
+            return Content(sb.ToString(), "text/plain; charset=utf-8", Encoding.UTF8);
+        }
+
         [HttpGet("sitemap.xml")]
         [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
         public async Task<IActionResult> SitemapXml()

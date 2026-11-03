@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Thank You";
+    ViewData["NoIndex"] = true;
     var siteSettings = await SiteSettingsService.GetAsync();
     var whatsappNumber = new string((siteSettings.WhatsAppNumber ?? string.Empty).Where(char.IsDigit).ToArray());
     var orderItemsSummary = string.Join("%0A", Model.OrderItems.Select(item => $"• {item.ProductName} ({item.SizeName ?? "Default"}) × {item.Quantity}"));
