@@ -82,6 +82,13 @@ namespace EaglesTeam.Web.UI.Controllers
                 sb.AppendLine("User-agent: Bingbot");
                 sb.AppendLine("Allow: /");
                 sb.AppendLine();
+                sb.AppendLine("User-agent: Googlebot-Image");
+                sb.AppendLine("Allow: /uploads/");
+                sb.AppendLine("Allow: /assets/");
+                sb.AppendLine("Allow: /favicon.ico");
+                sb.AppendLine("Allow: /favicon.png");
+                sb.AppendLine("Allow: /apple-touch-icon.png");
+                sb.AppendLine();
                 sb.AppendLine($"Sitemap: {baseUrl}/sitemap.xml");
 
                 if (!string.IsNullOrWhiteSpace(settings.RobotsCustomContent))
