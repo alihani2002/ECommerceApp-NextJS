@@ -751,12 +751,14 @@ namespace EaglesTeam.Web.UI.Controllers
 
                 if (removeLogo && !(logoFile?.Length > 0))
                 {
-                    RemoveStoredFile(settings.LogoUrl);
+                    if (settings.LogoUrl != settings.FaviconUrl)
+                        RemoveStoredFile(settings.LogoUrl);
                     settings.LogoUrl = null;
                 }
                 if (removeFavicon && !(faviconFile?.Length > 0))
                 {
-                    RemoveStoredFile(settings.FaviconUrl);
+                    if (settings.LogoUrl != settings.FaviconUrl)
+                        RemoveStoredFile(settings.FaviconUrl);
                     settings.FaviconUrl = null;
                 }
 

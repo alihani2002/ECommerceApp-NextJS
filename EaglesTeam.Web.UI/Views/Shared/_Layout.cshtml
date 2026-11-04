@@ -91,7 +91,8 @@
           "@@type": "WebSite",
           "@@id": "@siteOrigin/#website",
           "url": "@siteOrigin/",
-          "name": "@siteSettings.BrandName",
+          "name": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(siteSettings.BrandName)),
+          "alternateName": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new[] { siteSettings.BrandName.Replace(" ", "").ToLowerInvariant(), new Uri(siteOrigin).Host })),
           "description": "@siteDescription",
           "publisher": {
             "@@id": "@siteOrigin/#organization"
@@ -144,10 +145,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
 
     <!-- Favicons for Google Search, Bing, Mobile & Browsers -->
-    <link rel="icon" type="image/png" sizes="192x192" href="@faviconUrl">
-    <link rel="icon" type="image/png" sizes="32x32" href="@faviconUrl">
-    <link rel="icon" type="image/png" sizes="16x16" href="@faviconUrl">
-    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
     <meta name="msapplication-TileColor" content="#111111">

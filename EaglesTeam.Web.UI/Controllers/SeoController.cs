@@ -87,6 +87,8 @@ namespace EaglesTeam.Web.UI.Controllers
                 sb.AppendLine("Allow: /assets/");
                 sb.AppendLine("Allow: /favicon.ico");
                 sb.AppendLine("Allow: /favicon.png");
+                sb.AppendLine("Allow: /favicon-48.png");
+                sb.AppendLine("Allow: /favicon-96.png");
                 sb.AppendLine("Allow: /apple-touch-icon.png");
                 sb.AppendLine();
                 sb.AppendLine($"Sitemap: {baseUrl}/sitemap.xml");

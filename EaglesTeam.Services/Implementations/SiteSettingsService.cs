@@ -47,11 +47,6 @@ public class SiteSettingsService : ISiteSettingsService
                 settings.FaviconUrl = "/uploads/site-settings/agha-favicon.png";
                 hasChanges = true;
             }
-            if (string.IsNullOrWhiteSpace(settings.LogoUrl))
-            {
-                settings.LogoUrl = "/uploads/site-settings/agha-favicon.png";
-                hasChanges = true;
-            }
             if (!settings.EnableSearchEngineIndexing && settings.UpdatedAtUtc < DateTime.UtcNow.AddMinutes(-2))
             {
                 settings.EnableSearchEngineIndexing = true;
