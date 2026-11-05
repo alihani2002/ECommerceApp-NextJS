@@ -33,56 +33,64 @@ namespace EaglesTeam.Services.Implementations
             var start = from.Date;
             var end = to.Date.AddDays(1);
 
-            var views = await _context.PageViews.AsNoTracking()
-                .Where(v => v.ViewDate >= start && v.ViewDate < end)
-                .Select(v => new { v.VisitorId, v.PageType, v.ProductId, v.ViewDate })
-                .ToListAsync();
+            var inRange = _context.PageViews.AsNoTracking().Where(v => v.ViewDate >= start && v.ViewDate < end);
 
-            PageStat Stat(PageViewType t)
-            {
-                var q = views.Where(v => v.PageType == t).ToList();
-                return new PageStat { Views = q.Count, UniqueVisitors = q.Select(v => v.VisitorId).Distinct().Count() };
-            }
+            // Aggregate in SQL so large date ranges don't load every row into memory.
+            var byType = (await inRange
+                .GroupBy(v => v.PageType)
+                .Select(g => new { Type = g.Key, Views = g.Count(), Unique = g.Select(v => v.VisitorId).Distinct().Count() })
+                .ToListAsync())
+                .ToDictionary(x => x.Type);
 
-            int Unique(PageViewType t) => views.Where(v => v.PageType == t).Select(v => v.VisitorId).Distinct().Count();
+            PageStat Stat(PageViewType t) =>
+                byType.TryGetValue(t, out var x) ? new PageStat { Views = x.Views, UniqueVisitors = x.Unique } : new PageStat();
 
             var report = new AnalyticsReport
             {
                 From = start,
                 To = end.AddDays(-1),
-                TotalUniqueVisitors = views.Select(v => v.VisitorId).Distinct().Count(),
+                TotalUniqueVisitors = await inRange.Select(v => v.VisitorId).Distinct().CountAsync(),
                 Home = Stat(PageViewType.Home),
                 Shop = Stat(PageViewType.Shop),
                 Cart = Stat(PageViewType.Cart),
-                ProductViewers = Unique(PageViewType.Product),
-                AddToCartVisitors = Unique(PageViewType.AddToCart),
-                CheckoutVisitors = Unique(PageViewType.Checkout),
-                OrderPlacedVisitors = Unique(PageViewType.OrderPlaced),
+                ProductViewers = Stat(PageViewType.Product).UniqueVisitors,
+                AddToCartVisitors = Stat(PageViewType.AddToCart).UniqueVisitors,
+                CheckoutVisitors = Stat(PageViewType.Checkout).UniqueVisitors,
+                OrderPlacedVisitors = Stat(PageViewType.OrderPlaced).UniqueVisitors,
                 OrdersCreated = await _context.Orders.CountAsync(o => o.OrderDate >= start && o.OrderDate < end)
             };
+
+            var productRows = await inRange
+                .Where(v => v.ProductId != null && (v.PageType == PageViewType.Product || v.PageType == PageViewType.AddToCart))
+                .GroupBy(v => new { ProductId = v.ProductId!.Value, v.PageType })
+                .Select(g => new { g.Key.ProductId, g.Key.PageType, Views = g.Count(), Unique = g.Select(v => v.VisitorId).Distinct().Count() })
+                .ToListAsync();
 
             var names = await _context.Products.IgnoreQueryFilters().AsNoTracking()
                 .ToDictionaryAsync(p => p.Id, p => p.Name);
 
-            report.Products = views
-                .Where(v => v.ProductId != null && (v.PageType == PageViewType.Product || v.PageType == PageViewType.AddToCart))
-                .GroupBy(v => v.ProductId!.Value)
+            report.Products = productRows.GroupBy(r => r.ProductId)
                 .Select(g => new ProductStat
                 {
                     ProductId = g.Key,
                     ProductName = names.TryGetValue(g.Key, out var n) ? n : $"Product #{g.Key}",
-                    Views = g.Count(v => v.PageType == PageViewType.Product),
-                    UniqueVisitors = g.Where(v => v.PageType == PageViewType.Product).Select(v => v.VisitorId).Distinct().Count(),
-                    AddToCartVisitors = g.Where(v => v.PageType == PageViewType.AddToCart).Select(v => v.VisitorId).Distinct().Count()
+                    Views = g.Where(r => r.PageType == PageViewType.Product).Sum(r => r.Views),
+                    UniqueVisitors = g.Where(r => r.PageType == PageViewType.Product).Sum(r => r.Unique),
+                    AddToCartVisitors = g.Where(r => r.PageType == PageViewType.AddToCart).Sum(r => r.Unique)
                 })
                 .OrderByDescending(p => p.UniqueVisitors).ThenByDescending(p => p.Views)
                 .ToList();
 
-            report.Days = views.GroupBy(v => v.ViewDate.Date)
+            var dayRows = await inRange
+                .GroupBy(v => new { Day = v.ViewDate.Date, v.PageType })
+                .Select(g => new { g.Key.Day, g.Key.PageType, Unique = g.Select(v => v.VisitorId).Distinct().Count() })
+                .ToListAsync();
+
+            report.Days = dayRows.GroupBy(r => r.Day)
                 .OrderByDescending(g => g.Key)
                 .Select(g =>
                 {
-                    int U(PageViewType t) => g.Where(v => v.PageType == t).Select(v => v.VisitorId).Distinct().Count();
+                    int U(PageViewType t) => g.Where(r => r.PageType == t).Sum(r => r.Unique);
                     return new DailyStat
                     {
                         Date = g.Key,

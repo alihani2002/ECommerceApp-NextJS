@@ -85,6 +85,10 @@ namespace EaglesTeam.Web.UI.Filters
                 if (type != PageViewType.AddToCart &&
                     executed.Result is RedirectResult or RedirectToActionResult or RedirectToRouteResult) return;
 
+                // AddToCartJson reports failures (e.g. out of stock) as { success = false }.
+                if (executed.Result is JsonResult { Value: { } json } &&
+                    json.GetType().GetProperty("success")?.GetValue(json) is false) return;
+
                 var referrer = http.Request.Headers.Referer.ToString();
                 await _analytics.TrackAsync(visitorId, type.Value, productId, string.IsNullOrEmpty(referrer) ? null : referrer);
             }
