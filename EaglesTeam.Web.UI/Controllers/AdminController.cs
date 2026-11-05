@@ -47,6 +47,18 @@ namespace EaglesTeam.Web.UI.Controllers
             _siteSettingsService = siteSettingsService;
         }
 
+        // Traffic report: visitors per page, per product and the checkout funnel.
+        // Defaults to today; pass from/to (yyyy-MM-dd) for a range.
+        public async Task<IActionResult> Traffic([FromServices] IAnalyticsService analytics, DateTime? from, DateTime? to)
+        {
+            var end = (to ?? DateTime.Today).Date;
+            var start = (from ?? end).Date;
+            if (start > end) (start, end) = (end, start);
+            if ((end - start).TotalDays > 366) start = end.AddDays(-366);
+
+            return View(await analytics.GetReportAsync(start, end));
+        }
+
         public async Task<IActionResult> Index()
         {
             var orders = await _orderService.GetAllOrdersAsync();

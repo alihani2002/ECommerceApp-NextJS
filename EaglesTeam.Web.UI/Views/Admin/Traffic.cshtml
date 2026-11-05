@@ -1,0 +1,143 @@
+@model EaglesTeam.Services.DTOs.AnalyticsReport
+@{
+    ViewData["Title"] = "Traffic";
+    Layout = "_AdminLayout";
+
+    string Pct(int part, int whole) => whole == 0 ? "-" : $"{part * 100.0 / whole:0.#}%";
+    var isToday = Model.From == DateTime.Today && Model.To == DateTime.Today;
+    var funnel = new[]
+    {
+        ("Viewed a product", Model.ProductViewers),
+        ("Added to cart", Model.AddToCartVisitors),
+        ("Opened checkout", Model.CheckoutVisitors),
+        ("Order placed", Model.OrderPlacedVisitors)
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <h4 class="fw-bold mb-0">Traffic @(isToday ? "- Today" : $"- {Model.From:dd MMM yyyy} to {Model.To:dd MMM yyyy}")</h4>
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+        <a class="btn btn-sm btn-outline-dark" asp-action="Traffic" asp-route-from="@DateTime.Today.ToString("yyyy-MM-dd")" asp-route-to="@DateTime.Today.ToString("yyyy-MM-dd")">Today</a>
+        <a class="btn btn-sm btn-outline-dark" asp-action="Traffic" asp-route-from="@DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd")" asp-route-to="@DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd")">Yesterday</a>
+        <a class="btn btn-sm btn-outline-dark" asp-action="Traffic" asp-route-from="@DateTime.Today.AddDays(-6).ToString("yyyy-MM-dd")" asp-route-to="@DateTime.Today.ToString("yyyy-MM-dd")">Last 7 days</a>
+        <a class="btn btn-sm btn-outline-dark" asp-action="Traffic" asp-route-from="@DateTime.Today.AddDays(-29).ToString("yyyy-MM-dd")" asp-route-to="@DateTime.Today.ToString("yyyy-MM-dd")">Last 30 days</a>
+        <input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm w-auto" />
+        <input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control form-control-sm w-auto" />
+        <button class="btn btn-sm btn-dark">Show</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small">Unique visitors</div>
+            <div class="fs-3 fw-bold">@Model.TotalUniqueVisitors</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small">Home page</div>
+            <div class="fs-3 fw-bold">@Model.Home.UniqueVisitors <span class="fs-6 text-muted fw-normal">visitors</span></div>
+            <div class="text-muted small">@Model.Home.Views page views</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small">Shop page</div>
+            <div class="fs-3 fw-bold">@Model.Shop.UniqueVisitors <span class="fs-6 text-muted fw-normal">visitors</span></div>
+            <div class="text-muted small">@Model.Shop.Views page views</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+            <div class="text-muted small">Cart page</div>
+            <div class="fs-3 fw-bold">@Model.Cart.UniqueVisitors <span class="fs-6 text-muted fw-normal">visitors</span></div>
+            <div class="text-muted small">@Model.Cart.Views page views</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent border-0 py-3">
+        <h5 class="mb-0 fw-bold">Checkout funnel (unique visitors)</h5>
+    </div>
+    <div class="card-body">
+        <table class="table align-middle mb-2">
+            <thead class="bg-light"><tr><th>Step</th><th>Visitors</th><th>% of product viewers</th><th>% of previous step</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < funnel.Length; i++)
+            {
+                var (label, count) = funnel[i];
+                <tr>
+                    <td>@label</td>
+                    <td class="fw-bold">@count</td>
+                    <td>@Pct(count, Model.ProductViewers)</td>
+                    <td>@(i == 0 ? "-" : Pct(count, funnel[i - 1].Item2))</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <div class="small text-muted">
+            Opened checkout but did not order: <strong>@Math.Max(0, Model.CheckoutVisitors - Model.OrderPlacedVisitors)</strong> visitors.
+            Orders actually created in this period: <strong>@Model.OrdersCreated</strong>.
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent border-0 py-3">
+        <h5 class="mb-0 fw-bold">Visitors per product</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive p-3">
+            <table class="table table-hover align-middle">
+                <thead class="bg-light"><tr><th>Product</th><th>Visitors</th><th>Page views</th><th>Added to cart</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Products)
+                {
+                    <tr>
+                        <td><a asp-controller="Shop" asp-action="Details" asp-route-id="@p.ProductId" target="_blank">@p.ProductName</a></td>
+                        <td class="fw-bold">@p.UniqueVisitors</td>
+                        <td>@p.Views</td>
+                        <td>@p.AddToCartVisitors</td>
+                    </tr>
+                }
+                @if (!Model.Products.Any())
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-4">No product views in this period.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-0 py-3">
+        <h5 class="mb-0 fw-bold">Day by day (unique visitors)</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive p-3">
+            <table class="table table-hover align-middle">
+                <thead class="bg-light"><tr><th>Date</th><th>Home</th><th>Shop</th><th>Products</th><th>Checkout</th><th>Order placed</th></tr></thead>
+                <tbody>
+                @foreach (var d in Model.Days)
+                {
+                    <tr>
+                        <td>@d.Date.ToString("ddd dd MMM yyyy")</td>
+                        <td>@d.HomeVisitors</td>
+                        <td>@d.ShopVisitors</td>
+                        <td>@d.ProductVisitors</td>
+                        <td>@d.CheckoutVisitors</td>
+                        <td>@d.OrderPlacedVisitors</td>
+                    </tr>
+                }
+                @if (!Model.Days.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No data yet. Tracking starts from the first visit after this update.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

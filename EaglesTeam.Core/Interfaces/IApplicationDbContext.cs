@@ -18,6 +18,7 @@ namespace EaglesTeam.Core.Interfaces
         DbSet<SiteSettings> SiteSettings { get; }
         DbSet<ShippingRate> ShippingRates { get; }
         DbSet<TelegramOrderMessage> TelegramOrderMessages { get; }
+        DbSet<PageView> PageViews { get; }
 
         int SaveChanges();
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

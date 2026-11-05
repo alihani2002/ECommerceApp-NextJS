@@ -30,6 +30,9 @@ namespace EaglesTeam.Web.UI.Middlewares
                 });
             }
 
+            // Lets downstream filters see the id even on a visitor's very first request.
+            context.Items[VisitorCookieName] = visitorId;
+
             try
             {
                 var ipAddress = context.Connection.RemoteIpAddress?.ToString();

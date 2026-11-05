@@ -205,6 +205,9 @@
                 <a asp-controller="Admin" asp-action="ProductAnalysis" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ProductAnalysis" ? "active" : "")">
                     <i class="bi bi-graph-up-arrow me-2"></i><span class="nav-label">Analytics</span>
                 </a>
+                <a asp-controller="Admin" asp-action="Traffic" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "Traffic" ? "active" : "")">
+                    <i class="bi bi-people me-2"></i><span class="nav-label">Traffic</span>
+                </a>
                 <div class="sidebar-section">Orders</div>
                 <a asp-controller="Admin" asp-action="ManageOrders" class="list-group-item list-group-item-action @(ViewContext.RouteData.Values["Action"]?.ToString() == "ManageOrders" ? "active" : "")">
                     <i class="bi bi-cart me-2"></i><span class="nav-label">Open orders</span>

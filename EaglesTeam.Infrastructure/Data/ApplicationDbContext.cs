@@ -25,6 +25,7 @@ namespace EaglesTeam.Infrastructure.Data
         public DbSet<SiteSettings> SiteSettings { get; set; }
         public DbSet<ShippingRate> ShippingRates { get; set; }
         public DbSet<TelegramOrderMessage> TelegramOrderMessages { get; set; }
+        public DbSet<PageView> PageViews { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -45,6 +46,12 @@ namespace EaglesTeam.Infrastructure.Data
             modelBuilder.Entity<SiteSettings>()
                 .Property(s => s.HeroOverlayOpacity)
                 .HasColumnType("decimal(18,2)");
+
+            modelBuilder.Entity<PageView>(e =>
+            {
+                e.HasIndex(v => new { v.ViewDate, v.PageType });
+                e.HasIndex(v => new { v.ProductId, v.ViewDate });
+            });
 
             modelBuilder.Entity<TelegramOrderMessage>(e =>
             {

@@ -65,6 +65,7 @@ namespace EaglesTeam.Web.UI
             services.AddControllersWithViews(options =>
             {
                 options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+                options.Filters.Add<EaglesTeam.Web.UI.Filters.PageViewTrackingFilter>();
             })
             .AddViewLocalization()
             .AddDataAnnotationsLocalization();
