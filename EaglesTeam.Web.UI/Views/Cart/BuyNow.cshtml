@@ -46,6 +46,10 @@
                             <div>
                                 <p class="bn-product-name">@Model.Name</p>
                                 <span class="bn-muted">Qty: 1@(selectedSize != null ? " · Size: " + selectedSize.SizeName : "")</span>
+                                @if (Model.HasFreeShipping)
+                                {
+                                    <div><partial name="_FreeShippingBadge" /></div>
+                                }
                             </div>
                         </div>
                         <div class="bn-row">
@@ -63,8 +67,15 @@
                             </span>
                         </div>
                         <div class="bn-row">
-                            <span>Shipping <span class="bn-muted d-block">By Governorate</span></span>
-                            <span id="shipping-cell" class="bn-muted">Select Governorate</span>
+                            <span>Shipping <span class="bn-muted d-block">@(Model.HasFreeShipping ? "Free shipping on this order" : "By Governorate")</span></span>
+                            @if (Model.HasFreeShipping)
+                            {
+                                <span id="shipping-cell" class="text-success fw-bold">Free · شحن مجاني</span>
+                            }
+                            else
+                            {
+                                <span id="shipping-cell" class="bn-muted">Select Governorate</span>
+                            }
                         </div>
                         <div class="bn-row text-success" id="discount-row" style="display:none;">
                             <span>Coupon Discount <button type="button" id="remove-coupon-btn" class="btn btn-sm btn-link text-danger p-0" style="font-size:.8em;">(Remove)</button></span>
@@ -157,10 +168,11 @@
             var stateSelect = document.getElementById('State');
             var basePrice = @price.ToString(System.Globalization.CultureInfo.InvariantCulture);
             var discount = 0;
+            var freeShipping = @(Model.HasFreeShipping ? "true" : "false");
             function updateTotals() {
                 var hasState = !!stateSelect.value;
-                var ship = hasState ? parseFloat(stateSelect.selectedOptions[0].dataset.price || '0') : 0;
-                document.getElementById('shipping-cell').textContent = hasState ? ship.toFixed(0) + ' L.E' : 'Select Governorate';
+                var ship = (hasState && !freeShipping) ? parseFloat(stateSelect.selectedOptions[0].dataset.price || '0') : 0;
+                if (!freeShipping) document.getElementById('shipping-cell').textContent = hasState ? ship.toFixed(0) + ' L.E' : 'Select Governorate';
                 document.getElementById('order-total').textContent = Math.max(basePrice - discount, 0) + ship + ' L.E';
             }
             stateSelect.addEventListener('change', updateTotals);

@@ -68,7 +68,7 @@
                             </div>
                              <div class="col-4">
                                 <small class="text-muted d-block text-uppercase" style="font-size: 10px;">Shipping</small>
-                                <strong>@Model.OrderItems.Sum(i => i.ShippingPrice).ToString("N0") L.E</strong>
+                                <strong>@(Model.OrderItems.Sum(i => i.ShippingPrice) == 0 ? "Free · شحن مجاني" : Model.OrderItems.Sum(i => i.ShippingPrice).ToString("N0") + " L.E")</strong>
                             </div>
                              <div class="col-4">
                                 <small class="text-muted d-block text-uppercase" style="font-size: 10px;">Total</small>

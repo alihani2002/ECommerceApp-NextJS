@@ -390,6 +390,14 @@
             Currency = "L.E"
         })
 
+        @if (Model.HasFreeShipping)
+        {
+            <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-3 fw-bold" role="status">
+                <i class="bi bi-truck fs-5"></i>
+                <span>Free Shipping on this product · شحن مجاني</span>
+            </div>
+        }
+
         <div class="product-description" dir="auto">
             @Html.Raw(EaglesTeam.Web.UI.Helpers.DescriptionFormatter.ToHtml(Model.Description))
         </div>
@@ -672,6 +680,13 @@
                         return 0;
                     };
 
+                    // Gap between a value and the center of a range (open-ended ranges use the one known bound)
+                    const centerGap = (value, minimum, maximum) => {
+                        const low = isNaN(minimum) ? maximum : minimum;
+                        const high = isNaN(maximum) ? minimum : maximum;
+                        return Math.abs(value - (low + high) / 2);
+                    };
+
                     let chosenSize = matchingSize;
                     let isApproximate = false;
 
@@ -689,16 +704,19 @@
                                     hasWeight: !isNaN(minWeight) || !isNaN(maxWeight),
                                     hasHeight: !isNaN(minHeight) || !isNaN(maxHeight),
                                     weightDistance: rangeDistance(weight, minWeight, maxWeight),
-                                    heightDistance: rangeDistance(height, minHeight, maxHeight)
+                                    heightDistance: rangeDistance(height, minHeight, maxHeight),
+                                    weightCenterGap: centerGap(weight, minWeight, maxWeight),
+                                    heightCenterGap: centerGap(height, minHeight, maxHeight)
                                 };
                             });
 
-                        // Best size by one measurement; ties go to the larger size.
-                        const bestBy = (pool, key) => pool.slice().sort((a, b) =>
-                            (a[key] - b[key]) || (b.index - a.index))[0];
+                        // Best size by one measurement: nearest range first; if ranges overlap,
+                        // the size whose range center is closest; still tied -> larger size.
+                        const bestBy = (pool, key, centerKey) => pool.slice().sort((a, b) =>
+                            (a[key] - b[key]) || (a[centerKey] - b[centerKey]) || (b.index - a.index))[0];
 
-                        const bySizeWeight = bestBy(candidates.filter(c => c.hasWeight), 'weightDistance');
-                        const bySizeHeight = bestBy(candidates.filter(c => c.hasHeight), 'heightDistance');
+                        const bySizeWeight = bestBy(candidates.filter(c => c.hasWeight), 'weightDistance', 'weightCenterGap');
+                        const bySizeHeight = bestBy(candidates.filter(c => c.hasHeight), 'heightDistance', 'heightCenterGap');
                         const picks = [bySizeWeight, bySizeHeight].filter(Boolean);
 
                         if (picks.length) {

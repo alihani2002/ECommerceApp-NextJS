@@ -84,6 +84,7 @@ namespace EaglesTeam.Services.Implementations
             dbProduct.Description = product.Description;
             dbProduct.Stock = product.Stock;
             dbProduct.ShippingPrice = product.ShippingPrice;
+            dbProduct.HasFreeShipping = product.HasFreeShipping;
             dbProduct.BasePrice = product.BasePrice;
             dbProduct.CategoryId = product.CategoryId;
             dbProduct.DisplayOrder = product.DisplayOrder;

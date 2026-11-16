@@ -30,6 +30,9 @@ namespace EaglesTeam.Core.Entities
         [Column(TypeName = "decimal(18,2)")]
         public decimal ShippingPrice { get; set; }
 
+        /// <summary>When true the order ships free if it contains this product.</summary>
+        public bool HasFreeShipping { get; set; } = false;
+
         public int? CategoryId { get; set; }
         [ForeignKey("CategoryId")]
         public virtual Category? Category { get; set; }

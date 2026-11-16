@@ -81,7 +81,8 @@ namespace EaglesTeam.Services.Implementations
                 throw new InvalidOperationException("Cart is empty");
             }
 
-            var orderShipping = await GetShippingForStateAsync(state);
+            // Any product flagged as free shipping makes the whole order ship free.
+            var orderShipping = cartItems.Any(c => c.Product.HasFreeShipping) ? 0 : await GetShippingForStateAsync(state);
             decimal totalAmount = 0;
             foreach (var item in cartItems)
             {
@@ -399,7 +400,7 @@ namespace EaglesTeam.Services.Implementations
             {
                 price = price * (1m - discPct.Value / 100m);
             }
-            decimal shipping = await GetShippingForStateAsync(state);
+            decimal shipping = product.HasFreeShipping ? 0 : await GetShippingForStateAsync(state);
             var (appliedCoupon, couponDiscount) = await ComputeProductCouponAsync(couponCode, product.Id, price, quantity);
 
             var order = new Order

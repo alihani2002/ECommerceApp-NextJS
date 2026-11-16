@@ -51,6 +51,10 @@
                                         {
                                             <img src="~/assets/images/couch.png" class="img-fluid product-thumbnail w-100 h-100" style="object-fit: cover;">
                                         }
+                                        @if (product.HasFreeShipping)
+                                        {
+                                            <span class="position-absolute" style="bottom:8px;left:8px;"><partial name="_FreeShippingBadge" /></span>
+                                        }
                                         @if (discountActive)
                                         {
                                             <span class="shop-discount-badge">-@discPct!.Value.ToString("0")%</span>

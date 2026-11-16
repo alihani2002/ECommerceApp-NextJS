@@ -210,6 +210,10 @@
                         {
                             <strong class="product-price">@displayPriceValue.ToString("0") L.E</strong>
                         }
+                        @if (product.HasFreeShipping)
+                        {
+                            <div class="mt-1"><partial name="_FreeShippingBadge" /></div>
+                        }
                     </div>
                 </div>
             }

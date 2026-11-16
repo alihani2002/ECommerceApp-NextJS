@@ -76,6 +76,10 @@
                                             {
                                                 <small class="text-muted">Size: @item.ProductSize.SizeName</small>
                                             }
+                                            @if (item.Product.HasFreeShipping)
+                                            {
+                                                <div class="mt-1"><partial name="_FreeShippingBadge" /></div>
+                                            }
                                         </td>
                                         <td>@price.ToString("0") L.E</td>
                                         <td>
@@ -125,6 +129,21 @@
                                 </div>
                                 <div class="col-md-6 text-right">
                                     <strong class="text-black">@subtotal.ToString("0") L.E</strong>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <span class="text-black">Shipping</span>
+                                </div>
+                                <div class="col-md-6 text-right">
+                                    @if (Model.Any(i => i.Product.HasFreeShipping))
+                                    {
+                                        <strong class="text-success">Free · مجاني</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Calculated at checkout</span>
+                                    }
                                 </div>
                             </div>
                             <div class="row mb-5">
