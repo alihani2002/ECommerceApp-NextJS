@@ -516,6 +516,39 @@
     </div>
 </div>
 
+<!-- Size Recommendation Modal / نافذة المقاس المقترح -->
+<div class="modal fade" id="fitRecommendationModal" tabindex="-1" aria-labelledby="fitRecommendationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4 position-relative">
+                <button type="button" class="btn-close position-absolute" style="top: 16px; right: 16px;" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center px-4 pt-2 pb-4">
+                <div class="mb-3">
+                    <span class="d-inline-flex align-items-center justify-content-center bg-dark text-white rounded-circle shadow-sm" style="width: 60px; height: 60px;">
+                        <i class="bi bi-person-check fs-2"></i>
+                    </span>
+                </div>
+                <h5 class="modal-title fw-bold mb-1" id="fitRecommendationModalLabel">مقاسك المناسب / Recommended Fit</h5>
+                <p class="text-muted small mb-3" id="fitModalUserStats">بناءً على قياساتك المدخلة</p>
+                
+                <div class="my-3 py-3 px-4 bg-light rounded-3 border d-inline-block w-100">
+                    <span class="text-muted d-block small mb-1 text-uppercase fw-semibold" style="letter-spacing: 1px;">المقاس المقترح / Recommended Size</span>
+                    <span id="fitModalSizeBadge" class="display-5 fw-bold text-dark d-block">M</span>
+                </div>
+                
+                <p id="fitModalExplanation" class="small text-muted mt-2 mb-4 px-2"></p>
+                
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-dark btn-lg fw-semibold" data-bs-dismiss="modal" style="border-radius: 10px;">
+                        <i class="bi bi-check2 me-1"></i> اختر هذا المقاس واغلق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     @if (siteSettings.MetaPixelEnabled && !string.IsNullOrWhiteSpace(siteSettings.MetaPixelId))
     {
@@ -632,16 +665,84 @@
                         return hasFitData && withinRange(height, minHeight, maxHeight) && withinRange(weight, minWeight, maxWeight);
                     });
 
-                    if (!matchingSize) {
-                        recommendation.textContent = 'No exact match—please check the size guide or contact us.';
+                    // Distance from a value to a [min,max] range (0 when inside, missing bound = open-ended)
+                    const rangeDistance = (value, minimum, maximum) => {
+                        if (!isNaN(minimum) && value < minimum) return minimum - value;
+                        if (!isNaN(maximum) && value > maximum) return value - maximum;
+                        return 0;
+                    };
+
+                    let chosenSize = matchingSize;
+                    let isApproximate = false;
+
+                    if (!chosenSize) {
+                        // Fallback: weight drives fit, height only breaks ties. Uses this product's own ranges.
+                        const candidates = Array.from(sizeInputs)
+                            .map((input, index) => {
+                                const minWeight = parseInt(input.dataset.minWeight);
+                                const maxWeight = parseInt(input.dataset.maxWeight);
+                                const minHeight = parseInt(input.dataset.minHeight);
+                                const maxHeight = parseInt(input.dataset.maxHeight);
+                                return {
+                                    input,
+                                    index,
+                                    hasWeight: !isNaN(minWeight) || !isNaN(maxWeight),
+                                    hasHeight: !isNaN(minHeight) || !isNaN(maxHeight),
+                                    weightDistance: rangeDistance(weight, minWeight, maxWeight),
+                                    heightDistance: rangeDistance(height, minHeight, maxHeight)
+                                };
+                            });
+
+                        // Best size by one measurement; ties go to the larger size.
+                        const bestBy = (pool, key) => pool.slice().sort((a, b) =>
+                            (a[key] - b[key]) || (b.index - a.index))[0];
+
+                        const bySizeWeight = bestBy(candidates.filter(c => c.hasWeight), 'weightDistance');
+                        const bySizeHeight = bestBy(candidates.filter(c => c.hasHeight), 'heightDistance');
+                        const picks = [bySizeWeight, bySizeHeight].filter(Boolean);
+
+                        if (picks.length) {
+                            // Heavy & short -> weight size is bigger; tall & light -> height size is bigger.
+                            // Take the larger of the two so the customer is never under-sized.
+                            chosenSize = picks.reduce((a, b) => (b.index > a.index ? b : a)).input;
+                            isApproximate = true;
+                        }
+                    }
+
+                    if (!chosenSize) {
+                        recommendation.textContent = 'No size data for this product—please check the size guide or contact us.';
                         recommendation.className = 'small fw-semibold text-muted';
                         return;
                     }
 
-                    matchingSize.checked = true;
-                    matchingSize.dispatchEvent(new Event('change'));
-                    recommendation.textContent = `Recommended size: ${matchingSize.nextElementSibling.textContent}`;
-                    recommendation.className = 'small fw-semibold text-success';
+                    chosenSize.checked = true;
+                    chosenSize.dispatchEvent(new Event('change'));
+                    const sizeLabel = chosenSize.nextElementSibling ? chosenSize.nextElementSibling.textContent.trim() : 'Matched Size';
+                    recommendation.textContent = isApproximate
+                        ? `Closest size for your height and weight: ${sizeLabel}. Please double-check the size guide.`
+                        : `Recommended size: ${sizeLabel}`;
+                    recommendation.className = isApproximate
+                        ? 'small fw-semibold text-warning'
+                        : 'small fw-semibold text-success';
+
+                    // Show Popup Modal with the recommended size
+                    const fitModalEl = document.getElementById('fitRecommendationModal');
+                    if (fitModalEl && window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+                        const fitModalBadge = document.getElementById('fitModalSizeBadge');
+                        const fitModalStats = document.getElementById('fitModalUserStats');
+                        const fitModalExp = document.getElementById('fitModalExplanation');
+
+                        if (fitModalBadge) fitModalBadge.textContent = sizeLabel;
+                        if (fitModalStats) fitModalStats.textContent = `الطول: ${height} سم | الوزن: ${weight} كجم`;
+                        if (fitModalExp) {
+                            fitModalExp.textContent = isApproximate
+                                ? `تم اختيار أقرب مقاس (${sizeLabel}) بناءً على وزنك (${weight} كجم). تم تحديد المقاس لك تلقائياً!`
+                                : `مقاسك المثالي هو (${sizeLabel}) وتم اختياره وتحديده لك تلقائياً!`;
+                        }
+
+                        const modalInstance = bootstrap.Modal.getOrCreateInstance(fitModalEl);
+                        modalInstance.show();
+                    }
                 });
             }
 
