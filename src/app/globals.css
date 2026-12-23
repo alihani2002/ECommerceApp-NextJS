@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Checkout & Buy Now Shared Styles (from _CheckoutStyles.cshtml) */
+.bn-page { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; font-family: "Montserrat", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.bn-title { font-size: 1.6rem; font-weight: 700; margin: 0 0 4px; color: #111; }
+.bn-sub { color: #6b7280; margin: 0 0 24px; font-size: .95rem; }
+.bn-card { background: #fff; border: 1px solid #e9eaec; border-radius: 16px; padding: 24px; }
+.bn-card + .bn-card { margin-top: 16px; }
+.bn-card h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 16px; display: flex; align-items: center; gap: 8px; color: #111; }
+.bn-page .form-label { font-size: .85rem; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.bn-page .form-control, .bn-page .form-select { border-radius: 10px; border-color: #d9dce1; padding: 11px 14px; font-size: .95rem; }
+.bn-page .form-control:focus, .bn-page .form-select:focus { border-color: #2f2f2f; box-shadow: 0 0 0 3px rgba(47,47,47,.1); }
+.bn-ltr { direction: ltr; text-align: left; }
+.bn-summary { position: sticky; top: 16px; }
+.bn-product { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #eef0f2; }
+.bn-product:first-of-type { padding-top: 0; }
+.bn-product img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid #eef0f2; background: #f5f6f8; flex: none; }
+.bn-product-name { font-weight: 600; font-size: .95rem; line-height: 1.35; margin: 0 0 2px; }
+.bn-product-price { margin-inline-start: auto; font-weight: 600; white-space: nowrap; }
+.bn-muted { color: #6b7280; font-size: .82rem; }
+.bn-row { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; font-size: .95rem; }
+.bn-row + .bn-row { border-top: 1px solid #f1f2f4; }
+.bn-total { font-size: 1.15rem; font-weight: 700; }
+.bn-old { text-decoration: line-through; color: #9ca3af; font-size: .85rem; margin-inline-end: 6px; }
+.bn-badge { background: #dc3545; color: #fff; border-radius: 6px; font-size: .7rem; padding: 2px 6px; margin-inline-start: 6px; }
+.bn-submit { width: 100%; border: 0; border-radius: 999px; background: #2f2f2f; color: #fff; font-weight: 700; padding: 14px 20px; font-size: 1rem; margin-top: 8px; transition: background .2s; cursor: pointer; }
+.bn-submit:hover { background: #000; }
+.bn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+.bn-cod { display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid #2f2f2f; border-radius: 12px; padding: 14px 16px; background: #fafafa; }
+.bn-cod input { margin-top: 4px; }
+.bn-coupon { display: flex; gap: 8px; margin-top: 8px; }
+.bn-coupon .btn-apply { border: 0; border-radius: 10px; background: #2f2f2f; color: #fff; padding: 0 18px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 991.98px) { .bn-summary { position: static; } }
+@media (max-width: 575.98px) {
+  .bn-page { padding: 20px 12px 48px; }
+  .bn-title { font-size: 1.35rem; }
+  .bn-card { padding: 18px 16px; border-radius: 14px; }
+}
+
+/* RTL Support for Arabic */
+[dir="rtl"] {
+  font-family: "Cairo", "Montserrat", sans-serif;
+}

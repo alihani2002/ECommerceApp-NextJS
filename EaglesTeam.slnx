@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="EaglesTeam.Web.UI/EaglesTeam.Web.UI.csproj" />
-  <Project Path="EaglesTeam.Core/EaglesTeam.Core.csproj" />
-  <Project Path="EaglesTeam.Infrastructure/EaglesTeam.Infrastructure.csproj" />
-  <Project Path="EaglesTeam.Services/EaglesTeam.Services.csproj" />
-</Solution>
