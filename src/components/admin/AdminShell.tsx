@@ -78,11 +78,11 @@ export function AdminShell({
 
   return (
     <div
-      className="d-flex w-100"
+      className="d-flex w-100 po-admin"
       style={{
         minHeight: "100vh",
-        background: dark ? "#0d0f12" : "#f5f6f8",
-        color: dark ? "#edf0f5" : "#15171a",
+        background: dark ? "#1a1110" : "#F7E1E3",
+        color: dark ? "#f1e3e0" : "#3A2620",
       }}
     >
       {/* Mobile Backdrop */}
@@ -101,23 +101,23 @@ export function AdminShell({
         }`}
         style={{
           width: collapsed ? 76 : 255,
-          background: dark ? "#15181d" : "#ffffff",
-          borderColor: dark ? "#2b3038" : "#e9eaec",
+          background: dark ? "#241816" : "#ffffff",
+          borderColor: dark ? "#3b2a26" : "#EBCFCF",
           zIndex: 1040,
           transition: "width 0.2s ease",
         }}
       >
-        <div className="p-3 border-bottom" style={{ borderColor: dark ? "#2b3038" : "#e9eaec" }}>
+        <div className="p-3 border-bottom" style={{ borderColor: dark ? "#3b2a26" : "#EBCFCF" }}>
           <div className="d-flex align-items-center gap-2">
             <span
               className="d-inline-flex align-items-center justify-content-center fw-bold text-white rounded-3 flex-shrink-0"
-              style={{ width: 34, height: 34, background: "#17191d", fontSize: "0.85rem" }}
+              style={{ width: 38, height: 38, background: "#8A5236", fontSize: "0.9rem", fontFamily: "'Cormorant Garamond', serif" }}
             >
               {initials}
             </span>
             {!collapsed && (
               <div className="overflow-hidden">
-                <div className="fw-bold text-truncate" style={{ fontSize: "0.95rem" }}>
+                <div className="text-truncate" style={{ fontSize: "1.25rem", fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, color: "#8A5236", letterSpacing: 1 }}>
                   {brandName}
                 </div>
                 <small className="text-muted text-uppercase" style={{ fontSize: "0.65rem", letterSpacing: "0.08em" }}>
@@ -148,14 +148,14 @@ export function AdminShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`d-flex align-items-center gap-2 text-decoration-none rounded-3 px-3 py-2 mb-1 fw-medium ${
+                className={`po-admin-nav-link d-flex align-items-center gap-2 text-decoration-none px-3 py-2 mb-1 fw-medium ${
                   active
-                    ? "bg-dark text-white shadow-sm"
+                    ? "active"
                     : dark
                     ? "text-light opacity-75"
                     : "text-secondary"
                 }`}
-                style={{ fontSize: "0.9rem" }}
+                style={{ fontSize: "0.9rem", borderRadius: 999 }}
                 title={collapsed ? item.label : undefined}
               >
                 <i className={`bi ${item.icon}`} style={{ width: 20, textAlign: "center" }}></i>
@@ -165,7 +165,7 @@ export function AdminShell({
           })}
         </div>
 
-        <div className="p-3 border-top" style={{ borderColor: dark ? "#2b3038" : "#e9eaec" }}>
+        <div className="p-3 border-top" style={{ borderColor: dark ? "#3b2a26" : "#EBCFCF" }}>
           <Link href="/" className="btn btn-dark btn-sm w-100 d-flex align-items-center justify-content-center gap-1">
             <i className="bi bi-box-arrow-up-right"></i>
             {!collapsed && <span>View storefront</span>}
@@ -179,8 +179,8 @@ export function AdminShell({
           className="d-flex align-items-center justify-content-between px-4 border-bottom"
           style={{
             height: 64,
-            background: dark ? "#15181d" : "#ffffff",
-            borderColor: dark ? "#2b3038" : "#e9eaec",
+            background: dark ? "#241816" : "#ffffff",
+            borderColor: dark ? "#3b2a26" : "#EBCFCF",
           }}
         >
           <div className="d-flex align-items-center gap-2">
