@@ -178,17 +178,11 @@ export function StorefrontShell({
                   </Link>
                 </li>
               )}
-              {session ? (
+              {session && (
                 <li className="nav-item">
                   <button type="button" onClick={handleLogout} className="nav-link nav-logout-btn bg-transparent border-0">
                     {t("logout")}
                   </button>
-                </li>
-              ) : (
-                <li className="nav-item">
-                  <Link className={`nav-link ${pathname === "/login" ? "active" : ""}`} href="/login">
-                    {t("login")}
-                  </Link>
                 </li>
               )}
           </ul>
@@ -300,7 +294,7 @@ export function StorefrontShell({
                   </Link>
                 </li>
               )}
-              {session ? (
+              {session && (
                 <li className="mobile-nav-item">
                   <button
                     type="button"
@@ -312,16 +306,6 @@ export function StorefrontShell({
                       <span className="mobile-nav-title text-danger">{t("logout")}</span>
                     </span>
                   </button>
-                </li>
-              ) : (
-                <li className="mobile-nav-item">
-                  <Link className="mobile-nav-link" href="/login">
-                    <span className="mobile-nav-link-content">
-                      <i className="bi bi-person mobile-nav-icon"></i>
-                      <span className="mobile-nav-title">{t("login")}</span>
-                    </span>
-                    <i className="bi bi-chevron-right mobile-nav-arrow"></i>
-                  </Link>
                 </li>
               )}
             </ul>
