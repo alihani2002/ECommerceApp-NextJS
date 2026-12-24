@@ -9,17 +9,17 @@ import { StorefrontShell } from "@/components/StorefrontShell";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const title = settings.BrandName || "Agha-Clothes.eg";
-  const description = settings.Description || `Shop ${title} - Oversized T-shirts, Hoodies & Streetwear in Egypt.`;
+  const title = settings.BrandName || "PasOra";
+  const description = settings.Description || `Shop ${title} - Women's Luxury Watches & Accessories in Egypt.`;
   const favicon = settings.FaviconUrl || settings.LogoUrl || "/favicon.ico";
 
   return {
     title: {
-      default: `${title} - Oversized T-shirts, Hoodies & Streetwear in Egypt`,
+      default: `${title} - Women's Luxury Watches`,
       template: `%s - ${title}`,
     },
     description,
-    keywords: settings.MetaKeywords || `${title}, streetwear, hoodies, oversized t-shirts`,
+    keywords: settings.MetaKeywords || `${title}, women watches, luxury watches, ساعات حريمي, ساعات بناتي`,
     icons: {
       icon: favicon,
       apple: "/apple-touch-icon.png",

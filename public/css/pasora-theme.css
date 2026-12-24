@@ -447,14 +447,46 @@ footer a, .footer-section a { color: var(--po-rose-dark) !important; }
   border-bottom: 1px solid #F3CBD6;
 }
 .po-admin-hero {
-  background: linear-gradient(135deg, #6E1D37 0%, #B83B62 55%, #E87A9A 100%);
-  background-size: 200% 200%;
+  background: linear-gradient(135deg, #6E1D37 0%, #B83B62 55%, #E87A9A 100%) !important;
+  background-size: 200% 200% !important;
   animation: poGradientShift 10s ease infinite, poFadeUp 0.55s ease both;
   border-radius: 24px;
-  color: #fff;
+  color: #ffffff !important;
   box-shadow: 0 16px 36px rgba(184, 59, 98, 0.26);
 }
-.po-admin-hero h1, .po-admin-hero p { color: #fff !important; }
+.po-admin-hero h1, .po-admin-hero h2, .po-admin-hero p, .po-admin-hero span {
+  color: #ffffff !important;
+}
+.po-admin-hero .btn-light {
+  background: #ffffff !important;
+  color: #7A233E !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12) !important;
+}
+.po-admin-hero .btn-light:hover {
+  background: #FFF0F4 !important;
+  color: #6E1D37 !important;
+}
+.po-admin .btn-outline-danger {
+  border: 1.5px solid #DC3545 !important;
+  color: #DC3545 !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+}
+.po-admin .btn-outline-danger:hover {
+  background: #DC3545 !important;
+  color: #ffffff !important;
+}
+.po-admin .btn-outline-secondary {
+  border: 1.5px solid #F3CBD6 !important;
+  color: #7A233E !important;
+  background: #FFF5F7 !important;
+}
+.po-admin .btn-outline-secondary:hover {
+  background: #C84B70 !important;
+  border-color: #C84B70 !important;
+  color: #ffffff !important;
+}
 
 .po-kpi-card {
   background: #ffffff;
