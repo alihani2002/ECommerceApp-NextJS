@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -23,6 +23,8 @@ export interface ChartSeriesPoint {
   label: string;
   value: number;
 }
+
+type PeriodKey = "daily" | "weekly" | "monthly" | "yearly";
 
 export function AdminDashboardClient({
   brandName,
@@ -55,6 +57,8 @@ export function AdminDashboardClient({
 }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [period, setPeriod] = useState<PeriodKey>("daily");
+  const [orderSearch, setOrderSearch] = useState("");
 
   async function handleOrderAction(id: number, action: string) {
     if (action === "cancel" && !confirm("Cancel this order?")) return;
@@ -73,298 +77,357 @@ export function AdminDashboardClient({
     }
   }
 
+  const filteredOrders = useMemo(() => {
+    const q = orderSearch.trim().toLowerCase();
+    if (!q) return activeOrders;
+    return activeOrders.filter((o) => {
+      const name = `${o.FirstName || ""} ${o.LastName || ""} ${o.UserName || ""}`.toLowerCase();
+      return (
+        String(o.Id).includes(q) ||
+        name.includes(q) ||
+        (o.RequiredPhoneNumber || "").toLowerCase().includes(q)
+      );
+    });
+  }, [activeOrders, orderSearch]);
+
+  const activeSeries =
+    period === "daily"
+      ? dailyData
+      : period === "weekly"
+      ? weeklyData
+      : period === "monthly"
+      ? monthlyData
+      : yearlyData;
+
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: "#4A1C2B",
+        padding: 10,
+        cornerRadius: 10,
+      },
+    },
     scales: {
-      y: { beginAtZero: true, ticks: { precision: 0 } },
+      x: { grid: { display: false } },
+      y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(200,75,112,0.08)" } },
     },
   };
 
+  const avgOrderValue = totalOrders > 0 ? Math.round(totalSales / totalOrders) : 0;
+
   return (
-    <>
-      <div className="row g-4 mb-4">
-        <div className="col-12">
-          <div className="card border-0 shadow-sm bg-dark text-white">
-            <div className="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 py-3">
+    <div className="d-flex flex-column gap-4">
+      {/* Luxury Rose Hero Banner */}
+      <div className="po-admin-hero p-4 p-md-5">
+        <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+          <div>
+            <span
+              className="badge rounded-pill mb-2 px-3 py-2"
+              style={{ background: "rgba(255,255,255,0.18)", fontSize: "0.75rem", letterSpacing: "0.08em" }}
+            >
+              <i className="bi bi-stars me-1"></i> LIVE STORE OVERVIEW
+            </span>
+            <h1 className="display-6 mb-1 fw-bold">{brandName} Control Center</h1>
+            <p className="mb-0 opacity-75" style={{ maxWidth: 560 }}>
+              Monitor sales, fulfill customer orders, manage your watch collection, and track storefront performance in real time.
+            </p>
+          </div>
+          <div className="d-flex flex-wrap gap-2">
+            <Link href="/admin/CreateProduct" className="btn btn-light px-4 py-2 fw-semibold" style={{ color: "#7A233E" }}>
+              <i className="bi bi-plus-circle me-2"></i>Add Watch
+            </Link>
+            <Link
+              href="/admin/SiteSettings"
+              className="btn px-4 py-2 fw-semibold"
+              style={{ background: "rgba(255,255,255,0.16)", color: "#fff", border: "1px solid rgba(255,255,255,0.35)" }}
+            >
+              <i className="bi bi-sliders me-2"></i>Store Settings
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* KPI Metrics Grid */}
+      <div className="row g-3 g-md-4">
+        <div className="col-sm-6 col-xl-3">
+          <div className="po-kpi-card p-4 h-100">
+            <div className="d-flex align-items-start justify-content-between gap-2">
               <div>
-                <h1 className="h4 mb-1">{brandName} control center</h1>
-                <p className="mb-0 text-white-50">
-                  Manage your clothing catalog, inventory, orders, sales and brand settings.
-                </p>
-              </div>
-              <div className="d-flex gap-2">
-                <Link href="/admin/CreateProduct" className="btn btn-light">
-                  <i className="bi bi-plus-lg me-1"></i>Add product
-                </Link>
-                <Link href="/admin/SiteSettings" className="btn btn-outline-light">
-                  <i className="bi bi-gear me-1"></i>Store settings
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* KPI Cards */}
-        <div className="col-xl-3 col-md-6">
-          <div className="card h-100 border-0 shadow-sm border-start border-success border-5">
-            <div className="card-body">
-              <div className="d-flex align-items-center justify-content-between">
-                <div>
-                  <h6 className="text-muted text-uppercase small fw-bold mb-2">Total Sales</h6>
-                  <h3 className="mb-0 fw-bold text-success">
-                    {Math.round(totalSales).toLocaleString()}{" "}
-                    <span className="fs-6 fw-normal text-muted">L.E</span>
-                  </h3>
+                <div className="text-muted text-uppercase fw-bold small mb-2" style={{ fontSize: "0.72rem", letterSpacing: "0.08em" }}>
+                  Total Revenue
                 </div>
-                <div className="bg-success bg-opacity-10 text-success rounded-3 p-3">
-                  <i className="bi bi-cash-stack fs-3"></i>
+                <h3 className="mb-1 fw-bold" style={{ fontSize: "1.85rem", color: "#C84B70" }}>
+                  {Math.round(totalSales).toLocaleString()} <span className="fs-6 fw-normal text-muted">EGP</span>
+                </h3>
+                <small className="text-muted">Avg order: {avgOrderValue.toLocaleString()} EGP</small>
+              </div>
+              <div className="po-kpi-icon" style={{ background: "#FDE8EC", color: "#C84B70" }}>
+                <i className="bi bi-cash-coin"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-sm-6 col-xl-3">
+          <div className="po-kpi-card p-4 h-100" style={{ animationDelay: "0.06s" }}>
+            <div className="d-flex align-items-start justify-content-between gap-2">
+              <div>
+                <div className="text-muted text-uppercase fw-bold small mb-2" style={{ fontSize: "0.72rem", letterSpacing: "0.08em" }}>
+                  Total Orders
                 </div>
+                <h3 className="mb-1 fw-bold" style={{ fontSize: "1.85rem" }}>{totalOrders}</h3>
+                <small className="text-muted">
+                  <span className="fw-semibold" style={{ color: "#C84B70" }}>{activeOrders.length}</span> active right now
+                </small>
               </div>
-              <div className="mt-3 text-muted small">
-                <i className="bi bi-check-circle-fill text-success me-1"></i>Excluding cancelled orders
+              <div className="po-kpi-icon" style={{ background: "#F3E8FF", color: "#7E22CE" }}>
+                <i className="bi bi-bag-heart-fill"></i>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="col-xl-3 col-md-6">
-          <div className="card h-100 border-0 shadow-sm border-start border-primary border-5">
-            <div className="card-body">
-              <div className="d-flex align-items-center justify-content-between">
-                <div>
-                  <h6 className="text-muted text-uppercase small fw-bold mb-2">Total Orders</h6>
-                  <h3 className="mb-0 fw-bold">{totalOrders}</h3>
+        <div className="col-sm-6 col-xl-3">
+          <div className="po-kpi-card p-4 h-100" style={{ animationDelay: "0.12s" }}>
+            <div className="d-flex align-items-start justify-content-between gap-2">
+              <div>
+                <div className="text-muted text-uppercase fw-bold small mb-2" style={{ fontSize: "0.72rem", letterSpacing: "0.08em" }}>
+                  Watch Catalog
                 </div>
-                <div className="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
-                  <i className="bi bi-cart-check fs-3"></i>
+                <h3 className="mb-1 fw-bold" style={{ fontSize: "1.85rem" }}>{totalProducts}</h3>
+                <small className="text-muted">Across {totalCategories} categories</small>
+              </div>
+              <div className="po-kpi-icon" style={{ background: "#FEF3C7", color: "#B45309" }}>
+                <i className="bi bi-watch"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-sm-6 col-xl-3">
+          <div className="po-kpi-card p-4 h-100" style={{ animationDelay: "0.18s" }}>
+            <div className="d-flex align-items-start justify-content-between gap-2">
+              <div>
+                <div className="text-muted text-uppercase fw-bold small mb-2" style={{ fontSize: "0.72rem", letterSpacing: "0.08em" }}>
+                  Store Traffic
                 </div>
+                <h3 className="mb-1 fw-bold" style={{ fontSize: "1.85rem" }}>{visitorsToday}</h3>
+                <small className="text-muted">
+                  All-time: <strong>{visitorsAllTime.toLocaleString()}</strong> · {totalUsers} users
+                </small>
               </div>
-              <div className="mt-3 text-muted small">Active: {activeOrders.length} orders</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-xl-2 col-md-4 col-sm-6">
-          <div className="card h-100 border-0 shadow-sm">
-            <div className="card-body">
-              <h6 className="text-muted text-uppercase small fw-bold mb-2">Products</h6>
-              <h3 className="mb-0 fw-bold">{totalProducts}</h3>
-              <div className="mt-3 text-muted small">Categories: {totalCategories}</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-xl-2 col-md-4 col-sm-6">
-          <div className="card h-100 border-0 shadow-sm">
-            <div className="card-body">
-              <h6 className="text-muted text-uppercase small fw-bold mb-2">Customers</h6>
-              <h3 className="mb-0 fw-bold">{totalUsers}</h3>
-              <div className="mt-3 text-muted small">Registered users</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-xl-2 col-md-4 col-sm-12">
-          <div className="card h-100 border-0 shadow-sm">
-            <div className="card-body">
-              <h6 className="text-muted text-uppercase small fw-bold mb-2">Traffic</h6>
-              <div className="d-flex justify-content-between border-bottom pb-1 mb-1">
-                <span className="small text-muted">Today</span>
-                <strong>{visitorsToday}</strong>
-              </div>
-              <div className="d-flex justify-content-between">
-                <span className="small text-muted">All Time</span>
-                <strong>{visitorsAllTime}</strong>
+              <div className="po-kpi-icon" style={{ background: "#DCFCE7", color: "#15803D" }}>
+                <i className="bi bi-people-fill"></i>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Quick Workspace Links */}
-      <div className="row g-3 mb-4">
-        <div className="col-sm-6 col-xl-3">
-          <Link href="/admin/ManageOrders" className="card border-0 shadow-sm text-decoration-none text-reset p-3 h-100">
-            <div className="d-flex align-items-center gap-3">
-              <span className="bg-primary bg-opacity-10 text-primary rounded-3 p-2">
-                <i className="bi bi-bag-check fs-5"></i>
-              </span>
+      {/* Main Analytics Chart + Quick Actions */}
+      <div className="row g-4">
+        <div className="col-lg-8">
+          <div className="card h-100 p-3 p-md-4">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
               <div>
-                <strong>Orders</strong>
-                <small className="d-block text-muted">Review and fulfill orders</small>
+                <h5 className="mb-0">Orders Performance</h5>
+                <small className="text-muted">Order volume trend over selected period</small>
+              </div>
+              <div className="d-flex flex-wrap gap-1">
+                {(
+                  [
+                    ["daily", "30 Days"],
+                    ["weekly", "12 Weeks"],
+                    ["monthly", "12 Months"],
+                    ["yearly", "5 Years"],
+                  ] as [PeriodKey, string][]
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setPeriod(key)}
+                    className={`po-chart-tab ${period === key ? "active" : ""}`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
-          </Link>
-        </div>
-        <div className="col-sm-6 col-xl-3">
-          <Link href="/admin/ManageProducts" className="card border-0 shadow-sm text-decoration-none text-reset p-3 h-100">
-            <div className="d-flex align-items-center gap-3">
-              <span className="bg-success bg-opacity-10 text-success rounded-3 p-2">
-                <i className="bi bi-box-seam fs-5"></i>
-              </span>
-              <div>
-                <strong>Products</strong>
-                <small className="d-block text-muted">Catalog and inventory</small>
-              </div>
+            <div style={{ height: 290 }}>
+              {period === "daily" ? (
+                <Line
+                  options={chartOptions}
+                  data={{
+                    labels: activeSeries.map((d) => d.label),
+                    datasets: [
+                      {
+                        data: activeSeries.map((d) => d.value),
+                        borderColor: "#C84B70",
+                        backgroundColor: "rgba(232, 122, 154, 0.22)",
+                        pointBackgroundColor: "#7A233E",
+                        pointRadius: 3,
+                        fill: true,
+                        tension: 0.35,
+                      },
+                    ],
+                  }}
+                />
+              ) : (
+                <Bar
+                  options={chartOptions}
+                  data={{
+                    labels: activeSeries.map((d) => d.label),
+                    datasets: [
+                      {
+                        data: activeSeries.map((d) => d.value),
+                        backgroundColor: "#E87A9A",
+                        hoverBackgroundColor: "#C84B70",
+                        borderRadius: 8,
+                      },
+                    ],
+                  }}
+                />
+              )}
             </div>
-          </Link>
+          </div>
         </div>
-        <div className="col-sm-6 col-xl-3">
-          <Link href="/admin/ManageCoupons" className="card border-0 shadow-sm text-decoration-none text-reset p-3 h-100">
-            <div className="d-flex align-items-center gap-3">
-              <span className="bg-warning bg-opacity-10 text-warning rounded-3 p-2">
-                <i className="bi bi-ticket-perforated fs-5"></i>
-              </span>
-              <div>
-                <strong>Discounts</strong>
-                <small className="d-block text-muted">Offers and coupon codes</small>
-              </div>
-            </div>
-          </Link>
-        </div>
-        <div className="col-sm-6 col-xl-3">
-          <Link href="/admin/MetaCommerce" className="card border-0 shadow-sm text-decoration-none text-reset p-3 h-100">
-            <div className="d-flex align-items-center gap-3">
-              <span className="bg-info bg-opacity-10 text-info rounded-3 p-2">
-                <i className="bi bi-meta fs-5"></i>
-              </span>
-              <div>
-                <strong>Marketing</strong>
-                <small className="d-block text-muted">Meta catalog and ad links</small>
-              </div>
-            </div>
-          </Link>
-        </div>
-      </div>
 
-      {/* Charts */}
-      <div className="row g-4 mb-4">
-        <div className="col-md-6 col-lg-3">
-          <div className="card h-100 border-0 shadow-sm">
-            <div className="card-header bg-transparent border-0 fw-bold">Daily Orders (30d)</div>
-            <div className="card-body" style={{ height: 220 }}>
-              <Line
-                options={chartOptions}
-                data={{
-                  labels: dailyData.map((d) => d.label),
-                  datasets: [
-                    {
-                      data: dailyData.map((d) => d.value),
-                      borderColor: "#0d6efd",
-                      backgroundColor: "rgba(13,110,253,0.15)",
-                      fill: true,
-                      tension: 0.3,
-                    },
-                  ],
-                }}
-              />
-            </div>
-          </div>
-        </div>
-        <div className="col-md-6 col-lg-3">
-          <div className="card h-100 border-0 shadow-sm">
-            <div className="card-header bg-transparent border-0 fw-bold">Weekly Orders (12w)</div>
-            <div className="card-body" style={{ height: 220 }}>
-              <Bar
-                options={chartOptions}
-                data={{
-                  labels: weeklyData.map((d) => d.label),
-                  datasets: [{ data: weeklyData.map((d) => d.value), backgroundColor: "#198754" }],
-                }}
-              />
-            </div>
-          </div>
-        </div>
-        <div className="col-md-6 col-lg-3">
-          <div className="card h-100 border-0 shadow-sm">
-            <div className="card-header bg-transparent border-0 fw-bold">Monthly Orders (12m)</div>
-            <div className="card-body" style={{ height: 220 }}>
-              <Bar
-                options={chartOptions}
-                data={{
-                  labels: monthlyData.map((d) => d.label),
-                  datasets: [{ data: monthlyData.map((d) => d.value), backgroundColor: "#ffc107" }],
-                }}
-              />
-            </div>
-          </div>
-        </div>
-        <div className="col-md-6 col-lg-3">
-          <div className="card h-100 border-0 shadow-sm">
-            <div className="card-header bg-transparent border-0 fw-bold">Yearly Orders (5y)</div>
-            <div className="card-body" style={{ height: 220 }}>
-              <Bar
-                options={chartOptions}
-                data={{
-                  labels: yearlyData.map((d) => d.label),
-                  datasets: [{ data: yearlyData.map((d) => d.value), backgroundColor: "#0dcaf0" }],
-                }}
-              />
-            </div>
+        <div className="col-lg-4">
+          <div className="d-flex flex-column gap-3 h-100">
+            <Link href="/admin/ManageOrders" className="po-quick-card text-decoration-none text-reset p-3 d-flex align-items-center justify-content-between">
+              <div className="d-flex align-items-center gap-3">
+                <span className="po-kpi-icon" style={{ width: 44, height: 44, background: "#FDE8EC", color: "#C84B70", fontSize: "1.1rem" }}>
+                  <i className="bi bi-bag-check"></i>
+                </span>
+                <div>
+                  <div className="fw-bold">Manage Orders</div>
+                  <small className="text-muted">Confirm, ship & track orders</small>
+                </div>
+              </div>
+              <i className="bi bi-arrow-right po-quick-arrow text-muted"></i>
+            </Link>
+
+            <Link href="/admin/ManageProducts" className="po-quick-card text-decoration-none text-reset p-3 d-flex align-items-center justify-content-between">
+              <div className="d-flex align-items-center gap-3">
+                <span className="po-kpi-icon" style={{ width: 44, height: 44, background: "#FEF3C7", color: "#B45309", fontSize: "1.1rem" }}>
+                  <i className="bi bi-watch"></i>
+                </span>
+                <div>
+                  <div className="fw-bold">Watch Inventory</div>
+                  <small className="text-muted">Edit prices, photos & stock</small>
+                </div>
+              </div>
+              <i className="bi bi-arrow-right po-quick-arrow text-muted"></i>
+            </Link>
+
+            <Link href="/admin/ManageCoupons" className="po-quick-card text-decoration-none text-reset p-3 d-flex align-items-center justify-content-between">
+              <div className="d-flex align-items-center gap-3">
+                <span className="po-kpi-icon" style={{ width: 44, height: 44, background: "#F3E8FF", color: "#7E22CE", fontSize: "1.1rem" }}>
+                  <i className="bi bi-ticket-perforated"></i>
+                </span>
+                <div>
+                  <div className="fw-bold">Discount Codes</div>
+                  <small className="text-muted">Create promos & seasonal sales</small>
+                </div>
+              </div>
+              <i className="bi bi-arrow-right po-quick-arrow text-muted"></i>
+            </Link>
+
+            <Link href="/admin/MetaCommerce" className="po-quick-card text-decoration-none text-reset p-3 d-flex align-items-center justify-content-between">
+              <div className="d-flex align-items-center gap-3">
+                <span className="po-kpi-icon" style={{ width: 44, height: 44, background: "#DCFCE7", color: "#15803D", fontSize: "1.1rem" }}>
+                  <i className="bi bi-meta"></i>
+                </span>
+                <div>
+                  <div className="fw-bold">Meta & Marketing</div>
+                  <small className="text-muted">Catalog feed & Pixel events</small>
+                </div>
+              </div>
+              <i className="bi bi-arrow-right po-quick-arrow text-muted"></i>
+            </Link>
           </div>
         </div>
       </div>
 
       {/* Active Orders Table */}
-      <div className="card border-0 shadow-sm">
-        <div className="card-header bg-transparent border-0 py-3 d-flex justify-content-between align-items-center">
-          <h5 className="mb-0 fw-bold">Active Orders ({activeOrders.length})</h5>
-          <button type="button" onClick={() => router.refresh()} className="btn btn-sm btn-outline-secondary">
-            <i className="bi bi-arrow-clockwise me-1"></i>Refresh
-          </button>
+      <div className="card overflow-hidden">
+        <div className="p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom" style={{ borderColor: "#F5D5DF" }}>
+          <div>
+            <h5 className="mb-0">Active Orders ({filteredOrders.length})</h5>
+            <small className="text-muted">Orders awaiting confirmation, shipping, or delivery</small>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <input
+              type="search"
+              value={orderSearch}
+              onChange={(e) => setOrderSearch(e.target.value)}
+              placeholder="Search ID, name, phone..."
+              className="form-control form-control-sm"
+              style={{ width: 220 }}
+            />
+            <button type="button" onClick={() => router.refresh()} className="btn btn-sm btn-outline-secondary px-3">
+              <i className="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+          </div>
         </div>
-        <div className="table-responsive p-3 pt-0">
-          <table className="table table-hover align-middle mb-0">
-            <thead className="table-light">
+
+        <div className="table-responsive">
+          <table className="table align-middle mb-0">
+            <thead>
               <tr>
-                <th>ID</th>
+                <th className="ps-4">Order</th>
                 <th>Customer</th>
                 <th>Date</th>
                 <th>Total</th>
                 <th>Status</th>
                 <th>Seen</th>
-                <th>Actions</th>
+                <th className="pe-4 text-end">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {activeOrders.map((order) => {
+              {filteredOrders.map((order) => {
                 const custName =
                   `${order.FirstName || ""} ${order.LastName || ""}`.trim() || order.UserName || "Guest";
-                const badgeClass =
+                const badgeStyle =
                   order.Status === OrderStatus.Pending
-                    ? "bg-warning text-dark"
+                    ? { background: "#FEF3C7", color: "#92400E" }
                     : order.Status === OrderStatus.Shipped
-                    ? "bg-primary"
+                    ? { background: "#E0E7FF", color: "#3730A3" }
                     : order.Status === OrderStatus.Delivered
-                    ? "bg-success"
+                    ? { background: "#DCFCE7", color: "#166534" }
                     : order.Status === OrderStatus.Cancelled
-                    ? "bg-danger"
-                    : "bg-info";
+                    ? { background: "#FEE2E2", color: "#991B1B" }
+                    : { background: "#FDE8EC", color: "#9D174D" };
 
                 return (
                   <tr key={order.Id}>
-                    <td className="fw-bold">#{order.Id}</td>
+                    <td className="ps-4 fw-bold" style={{ color: "#C84B70" }}>#{order.Id}</td>
                     <td>
-                      <div>{custName}</div>
+                      <div className="fw-semibold">{custName}</div>
                       <small className="text-muted">{order.RequiredPhoneNumber}</small>
                     </td>
-                    <td>{new Date(order.OrderDate).toISOString().slice(0, 16).replace("T", " ")}</td>
-                    <td className="fw-bold">{Math.round(order.TotalAmount)} L.E</td>
+                    <td className="text-muted small">
+                      {new Date(order.OrderDate).toISOString().slice(0, 16).replace("T", " ")}
+                    </td>
+                    <td className="fw-bold">{Math.round(order.TotalAmount).toLocaleString()} EGP</td>
                     <td>
-                      <span className={`badge ${badgeClass}`}>{OrderStatusLabels[order.Status]}</span>
+                      <span className="badge rounded-pill px-3 py-2 fw-semibold" style={badgeStyle}>
+                        {OrderStatusLabels[order.Status]}
+                      </span>
                     </td>
                     <td>
                       {order.IsSeenByAdmin ? (
-                        <i className="bi bi-check-circle-fill text-success"></i>
+                        <i className="bi bi-check-circle-fill text-success" title="Seen"></i>
                       ) : (
-                        <i className="bi bi-exclamation-circle-fill text-warning"></i>
+                        <span className="badge rounded-pill" style={{ background: "#C84B70" }}>New</span>
                       )}
                     </td>
-                    <td>
-                      <div className="d-flex flex-wrap gap-1">
-                        <Link href={`/admin/OrderDetails/${order.Id}`} className="btn btn-sm btn-outline-dark">
+                    <td className="pe-4">
+                      <div className="d-flex flex-wrap justify-content-end gap-1">
+                        <Link href={`/admin/OrderDetails/${order.Id}`} className="btn btn-sm btn-outline-secondary">
                           Details
                         </Link>
                         {order.Status === OrderStatus.Pending && (
@@ -372,7 +435,7 @@ export function AdminDashboardClient({
                             type="button"
                             disabled={busyId === order.Id}
                             onClick={() => handleOrderAction(order.Id, "confirm")}
-                            className="btn btn-sm btn-success"
+                            className="btn btn-sm btn-primary"
                           >
                             Confirm
                           </button>
@@ -382,7 +445,7 @@ export function AdminDashboardClient({
                             type="button"
                             disabled={busyId === order.Id}
                             onClick={() => handleOrderAction(order.Id, "ship")}
-                            className="btn btn-sm btn-primary"
+                            className="btn btn-sm btn-outline-primary"
                           >
                             Ship
                           </button>
@@ -392,7 +455,7 @@ export function AdminDashboardClient({
                             type="button"
                             disabled={busyId === order.Id}
                             onClick={() => handleOrderAction(order.Id, "deliver")}
-                            className="btn btn-sm btn-success"
+                            className="btn btn-sm btn-primary"
                           >
                             Deliver
                           </button>
@@ -411,17 +474,18 @@ export function AdminDashboardClient({
                           onClick={() => handleOrderAction(order.Id, "delete")}
                           className="btn btn-sm btn-outline-danger"
                         >
-                          Delete
+                          <i className="bi bi-trash"></i>
                         </button>
                       </div>
                     </td>
                   </tr>
                 );
               })}
-              {activeOrders.length === 0 && (
+              {filteredOrders.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-center text-muted py-4">
-                    No active orders found.
+                  <td colSpan={7} className="text-center text-muted py-5">
+                    <i className="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+                    No active orders match your filter.
                   </td>
                 </tr>
               )}
@@ -429,6 +493,6 @@ export function AdminDashboardClient({
           </table>
         </div>
       </div>
-    </>
+    </div>
   );
 }

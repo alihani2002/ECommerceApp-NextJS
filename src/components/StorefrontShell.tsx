@@ -120,70 +120,35 @@ export function StorefrontShell({
 
       {/* Main Navbar */}
       <nav
-        className={`custom-navbar navbar navbar-expand-md ${navbarClass}`}
+        className={`custom-navbar navbar navbar-expand-lg ${navbarClass}`}
         aria-label={`${settings.BrandName} navigation bar`}
       >
-        <div className="container">
-          {/* Mobile Sidebar Toggler */}
-          <button
-            className="navbar-toggler mobile-sidebar-toggler d-md-none"
-            type="button"
-            onClick={() => setMobileNavOpen(true)}
-            aria-label="Toggle navigation"
-          >
-            <span className="bi bi-list"></span>
-          </button>
+        <div className="container po-nav-container">
+          {/* Left: Mobile Toggler + Brand on Desktop */}
+          <div className="po-nav-left">
+            <button
+              className="po-nav-icon-btn d-lg-none"
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Toggle navigation"
+            >
+              <i className="bi bi-list fs-5"></i>
+            </button>
 
-          {/* Desktop Navigation */}
-          <div className="collapse navbar-collapse d-none d-md-flex" id="navbarsAttiika">
-            <ul className="navbar-nav me-auto">
-              <li className="nav-item">
-                <Link className="nav-link" href="/">
-                  {t("home")}
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link" href="/shop">
-                  {t("shop")}
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link" href={session ? "/orders" : "/orders/guest"}>
-                  {t("orders")}
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link" href="/orders/track">
-                  <i className="bi bi-truck me-1"></i>
-                  {t("trackOrder")}
-                </Link>
-              </li>
-              {isAdminUser && (
-                <li className="nav-item">
-                  <Link className="nav-link text-warning fw-bold" href="/admin">
-                    <i className="bi bi-speedometer2 me-1"></i>
-                    {t("dashboard")}
-                  </Link>
-                </li>
-              )}
-              {session ? (
-                <li className="nav-item me-3">
-                  <button type="button" onClick={handleLogout} className="nav-link nav-logout-btn bg-transparent border-0">
-                    {t("logout")}
-                  </button>
-                </li>
+            <Link className="navbar-brand-centered d-none d-lg-inline-flex" href="/">
+              {settings.LogoUrl ? (
+                <>
+                  <img src={settings.LogoUrl} alt="" className="site-nav-logo" />
+                  <span className="site-nav-brand-text">{settings.BrandName}</span>
+                </>
               ) : (
-                <li className="nav-item">
-                  <Link className="nav-link" href="/login">
-                    {t("login")}
-                  </Link>
-                </li>
+                settings.BrandName
               )}
-            </ul>
+            </Link>
           </div>
 
-          {/* Center Brand */}
-          <Link className="navbar-brand-centered" href="/">
+          {/* Center Brand on Mobile */}
+          <Link className="navbar-brand-centered po-nav-brand-center-mobile d-lg-none" href="/">
             {settings.LogoUrl ? (
               <>
                 <img src={settings.LogoUrl} alt="" className="site-nav-logo" />
@@ -194,39 +159,83 @@ export function StorefrontShell({
             )}
           </Link>
 
+          {/* Center Desktop Navigation */}
+          <div className="collapse navbar-collapse d-none d-lg-flex justify-content-center" id="navbarsAttiika">
+            <ul className="navbar-nav align-items-center gap-1">
+              <li className="nav-item">
+                <Link className={`nav-link ${pathname === "/" ? "active" : ""}`} href="/">
+                  {t("home")}
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link className={`nav-link ${pathname?.startsWith("/shop") ? "active" : ""}`} href="/shop">
+                  {t("shop")}
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link className={`nav-link ${pathname === "/orders" || pathname === "/orders/guest" ? "active" : ""}`} href={session ? "/orders" : "/orders/guest"}>
+                  {t("orders")}
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link className={`nav-link ${pathname === "/orders/track" ? "active" : ""}`} href="/orders/track">
+                  <i className="bi bi-truck me-1"></i>
+                  {t("trackOrder")}
+                </Link>
+              </li>
+              {isAdminUser && (
+                <li className="nav-item">
+                  <Link className="nav-link fw-bold" style={{ color: "#C84B70" }} href="/admin">
+                    <i className="bi bi-speedometer2 me-1"></i>
+                    {t("dashboard")}
+                  </Link>
+                </li>
+              )}
+              {session ? (
+                <li className="nav-item">
+                  <button type="button" onClick={handleLogout} className="nav-link nav-logout-btn bg-transparent border-0">
+                    {t("logout")}
+                  </button>
+                </li>
+              ) : (
+                <li className="nav-item">
+                  <Link className={`nav-link ${pathname === "/login" ? "active" : ""}`} href="/login">
+                    {t("login")}
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </div>
+
           {/* Right Icons (Language switcher + Cart Bag) */}
-          <ul className="navbar-nav align-items-center ms-auto flex-row gap-3">
-            <li className="nav-item">
-              <button
-                type="button"
-                onClick={() => setLocale(locale === "en" ? "ar" : "en")}
-                className="btn btn-sm btn-outline-secondary px-2 py-1 fw-bold"
-                style={{ fontSize: "0.75rem", borderRadius: "8px" }}
-                title="Switch Language / تغيير اللغة"
-              >
-                {locale === "en" ? "عربي" : "EN"}
-              </button>
-            </li>
-            <li className="nav-item position-relative">
-              <button
-                type="button"
-                className="nav-link p-0 bg-transparent border-0 position-relative"
-                onClick={() => setCartOpen(true)}
-                title="Shopping Cart"
-                aria-label="Shopping Cart"
-              >
-                <i className="bi bi-bag"></i>
-                {cartCount > 0 && (
-                  <span
-                    className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark"
-                    style={{ fontSize: "0.65rem" }}
-                  >
-                    {cartCount}
-                  </span>
-                )}
-              </button>
-            </li>
-          </ul>
+          <div className="po-nav-right">
+            <button
+              type="button"
+              onClick={() => setLocale(locale === "en" ? "ar" : "en")}
+              className="btn btn-sm btn-outline-secondary px-3 py-1 fw-semibold"
+              style={{ fontSize: "0.78rem", height: 38 }}
+              title="Switch Language / تغيير اللغة"
+            >
+              {locale === "en" ? "عربي" : "EN"}
+            </button>
+            <button
+              type="button"
+              className="po-nav-icon-btn po-cart-btn position-relative"
+              onClick={() => setCartOpen(true)}
+              title="Shopping Cart"
+              aria-label="Shopping Cart"
+            >
+              <i className="bi bi-bag"></i>
+              {cartCount > 0 && (
+                <span
+                  className="position-absolute top-0 start-100 translate-middle badge rounded-pill po-cart-badge"
+                  style={{ fontSize: "0.65rem" }}
+                >
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </nav>
 
