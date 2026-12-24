@@ -235,7 +235,7 @@ h1, h2, h3, h4, .section-title, .hero-brand, .custom-navbar .navbar-brand-center
 }
 
 @media (max-width: 991.98px) {
-  .po-nav-brand-center-mobile {
+  .po-nav-brand {
     position: absolute !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
@@ -243,7 +243,7 @@ h1, h2, h3, h4, .section-title, .hero-brand, .custom-navbar .navbar-brand-center
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .po-nav-brand-center-mobile:hover {
+  .po-nav-brand:hover {
     transform: translateX(-50%) scale(1.03) !important;
   }
 }

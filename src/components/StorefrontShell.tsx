@@ -124,7 +124,7 @@ export function StorefrontShell({
         aria-label={`${settings.BrandName} navigation bar`}
       >
         <div className="container po-nav-container">
-          {/* Left: Mobile Toggler + Brand on Desktop */}
+          {/* Left: Mobile Toggler + Single Brand */}
           <div className="po-nav-left">
             <button
               className="po-nav-icon-btn d-lg-none"
@@ -135,7 +135,7 @@ export function StorefrontShell({
               <i className="bi bi-list fs-5"></i>
             </button>
 
-            <Link className="navbar-brand-centered d-none d-lg-inline-flex" href="/">
+            <Link className="navbar-brand-centered po-nav-brand" href="/">
               {settings.LogoUrl ? (
                 <>
                   <img src={settings.LogoUrl} alt="" className="site-nav-logo" />
@@ -147,21 +147,8 @@ export function StorefrontShell({
             </Link>
           </div>
 
-          {/* Center Brand on Mobile */}
-          <Link className="navbar-brand-centered po-nav-brand-center-mobile d-lg-none" href="/">
-            {settings.LogoUrl ? (
-              <>
-                <img src={settings.LogoUrl} alt="" className="site-nav-logo" />
-                <span className="site-nav-brand-text">{settings.BrandName}</span>
-              </>
-            ) : (
-              settings.BrandName
-            )}
-          </Link>
-
           {/* Center Desktop Navigation */}
-          <div className="collapse navbar-collapse d-none d-lg-flex justify-content-center" id="navbarsAttiika">
-            <ul className="navbar-nav align-items-center gap-1">
+          <ul className="navbar-nav d-none d-lg-flex flex-row align-items-center justify-content-center gap-2 mb-0">
               <li className="nav-item">
                 <Link className={`nav-link ${pathname === "/" ? "active" : ""}`} href="/">
                   {t("home")}
@@ -204,8 +191,7 @@ export function StorefrontShell({
                   </Link>
                 </li>
               )}
-            </ul>
-          </div>
+          </ul>
 
           {/* Right Icons (Language switcher + Cart Bag) */}
           <div className="po-nav-right">
