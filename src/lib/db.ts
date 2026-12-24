@@ -74,7 +74,35 @@ async function createConnectedPool(): Promise<Pool> {
   }
 }
 
+const isWorkers =
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
+// Cloudflare Workers cannot reuse I/O objects (sockets) across requests, so each
+// getDb() call there returns a fresh pool bound to the current request.
+let workersSsl: boolean | undefined;
+
+async function getWorkersPool(): Promise<Pool> {
+  if (workersSsl === undefined) {
+    const p = await createConnectedPool();
+    workersSsl = !!(p.options as { ssl?: unknown }).ssl;
+    return p;
+  }
+  const cfg = buildPgConfig(workersSsl);
+  return new Pool({ ...cfg, max: 3, idleTimeoutMillis: 1000 });
+}
+
 export async function getDb(): Promise<Pool> {
+  if (isWorkers) {
+    const pool = await getWorkersPool();
+    if (!global.__pgSchemaInitialized) {
+      global.__pgSchemaInitialized = true;
+      await ensureSchema(pool).catch((err) => {
+        global.__pgSchemaInitialized = false;
+        console.error("PostgreSQL schema initialization warning:", err);
+      });
+    }
+    return pool;
+  }
   if (!global.__pgPoolPromise) {
     global.__pgPoolPromise = createConnectedPool().catch((err) => {
       global.__pgPoolPromise = undefined;
