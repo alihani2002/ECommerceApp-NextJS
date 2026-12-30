@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
-import { getSiteSettings } from "@/lib/services/settings";
-import { getActiveOfferBanner } from "@/lib/services/catalog";
+import { getStorefrontSettings } from "@/lib/services/settings";
+import { getStorefrontOffer } from "@/lib/services/catalog";
 import { getSession } from "@/lib/auth";
 import { StoreProvider } from "@/components/StoreProvider";
 import { StorefrontShell } from "@/components/StorefrontShell";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const settings = await getStorefrontSettings();
   const title = settings.BrandName || "PasOra";
   const description = settings.Description || `Shop ${title} - Women's Luxury Watches & Accessories in Egypt.`;
   const favicon = settings.FaviconUrl || settings.LogoUrl || "/favicon.ico";
@@ -36,8 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [settings, offer, session] = await Promise.all([
-    getSiteSettings(),
-    getActiveOfferBanner(),
+    getStorefrontSettings(),
+    getStorefrontOffer(),
     getSession(),
   ]);
 

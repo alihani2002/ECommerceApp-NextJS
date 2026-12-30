@@ -1,9 +1,13 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductById } from "@/lib/services/catalog";
 import { ProductDetailsClient } from "@/components/ProductDetailsClient";
 
 export const dynamic = "force-dynamic";
+
+// Shared by generateMetadata and the page, so the product is loaded once.
+const loadProduct = cache(getProductById);
 
 export async function generateMetadata({
   params,
@@ -13,7 +17,7 @@ export async function generateMetadata({
   const { id } = await params;
   const numId = Number(id);
   if (isNaN(numId)) return { title: "Product Not Found" };
-  const product = await getProductById(numId);
+  const product = await loadProduct(numId);
   if (!product) return { title: "Product Not Found" };
 
   return {
@@ -36,7 +40,7 @@ export default async function ProductDetailsPage({
   const numId = Number(id);
   if (isNaN(numId)) notFound();
 
-  const product = await getProductById(numId);
+  const product = await loadProduct(numId);
   if (!product) notFound();
 
   return <ProductDetailsClient product={product} />;

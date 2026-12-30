@@ -1,7 +1,7 @@
 import { query } from "../db";
 import type { CartItem, Coupon } from "@/types";
 import { DiscountType } from "@/types";
-import { getProductById } from "./catalog";
+import { getProductsByIds } from "./catalog";
 
 export async function getCartItems(cartIdentifier: string): Promise<CartItem[]> {
   if (!cartIdentifier) return [];
@@ -15,9 +15,12 @@ export async function getCartItems(cartIdentifier: string): Promise<CartItem[]> 
     [cartIdentifier]
   );
 
+  const products = await getProductsByIds([...new Set(res.rows.map((r) => Number(r.ProductId)))]);
+  const productsById = new Map(products.map((p) => [p.Id, p]));
+
   const items: CartItem[] = [];
   for (const row of res.rows) {
-    const product = await getProductById(Number(row.ProductId));
+    const product = productsById.get(Number(row.ProductId));
     if (!product) continue;
     const size = row.ProductSizeId
       ? product.Sizes.find((s) => s.Id === Number(row.ProductSizeId)) ||

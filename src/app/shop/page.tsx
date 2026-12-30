@@ -1,4 +1,4 @@
-import { getAllCategories, getAllProducts } from "@/lib/services/catalog";
+import { getStorefrontCategories, getStorefrontProducts } from "@/lib/services/catalog";
 import { ShopClient } from "@/components/ShopClient";
 import type { Metadata } from "next";
 
@@ -16,7 +16,7 @@ export default async function ShopPage({
   searchParams: Promise<{ category?: string; categoryIds?: string; search?: string }>;
 }) {
   const sp = await searchParams;
-  const [products, categories] = await Promise.all([getAllProducts(true), getAllCategories(false)]);
+  const [products, categories] = await Promise.all([getStorefrontProducts(), getStorefrontCategories()]);
   const catParam = sp.category || sp.categoryIds;
   const initialCat = catParam && !isNaN(Number(catParam)) ? Number(catParam) : null;
 

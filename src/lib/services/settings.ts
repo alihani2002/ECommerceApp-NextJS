@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { query } from "../db";
+import { cached, clearDataCache } from "../data-cache";
 import type { SiteSettings, ShippingRate } from "@/types";
 import { UNSERVED_GOVERNORATES } from "@/types";
 
@@ -79,6 +81,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     UpdatedAtUtc: new Date(),
   };
 }
+
+/** Cached read for the public storefront. Admin and integrations read fresh. */
+export const getStorefrontSettings = cache(() => cached("settings", getSiteSettings));
 
 export async function saveSiteSettings(settings: Partial<SiteSettings>): Promise<void> {
   const current = await getSiteSettings();
@@ -192,6 +197,7 @@ export async function saveSiteSettings(settings: Partial<SiteSettings>): Promise
       m.Id,
     ]
   );
+  clearDataCache();
 }
 
 export async function getShippingRates(includeUnserved = false): Promise<ShippingRate[]> {

@@ -153,6 +153,7 @@ export function ShopClient({
                           <img
                             src={mainImage}
                             alt={product.Name}
+                            loading="lazy"
                             className="img-fluid product-thumbnail w-100 h-100"
                             style={{ objectFit: "cover" }}
                           />

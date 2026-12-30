@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { query } from "../db";
+import { cached, clearDataCache } from "../data-cache";
 import type { Category, Product, ProductImage, ProductSize } from "@/types";
 
 export async function getAllCategories(includeDeleted = false): Promise<Category[]> {
@@ -31,7 +33,7 @@ export async function getCategoryById(id: number): Promise<Category | null> {
   };
 }
 
-export async function createCategory(data: {
+async function createCategoryQuery(data: {
   Name: string;
   Description?: string | null;
   ImageUrl?: string | null;
@@ -45,7 +47,7 @@ export async function createCategory(data: {
   return Number(res.rows[0].Id);
 }
 
-export async function updateCategory(
+async function updateCategoryQuery(
   id: number,
   data: { Name: string; Description?: string | null; ImageUrl?: string | null }
 ): Promise<void> {
@@ -60,7 +62,7 @@ export async function updateCategory(
   );
 }
 
-export async function toggleCategoryStatus(id: number): Promise<void> {
+async function toggleCategoryStatusQuery(id: number): Promise<void> {
   await query(`UPDATE "Categories" SET "IsDeleted" = NOT "IsDeleted" WHERE "Id" = $1`, [id]);
 }
 
@@ -189,6 +191,28 @@ export async function getProductById(id: number): Promise<Product | null> {
   return hydrateProducts(prodRes.rows, imgRes.rows, sizeRes.rows)[0] || null;
 }
 
+export async function getProductsByIds(ids: number[]): Promise<Product[]> {
+  if (ids.length === 0) return [];
+  const [prodRes, imgRes, sizeRes] = await Promise.all([
+    query(
+      `SELECT p.*, c."Name" AS "CategoryName"
+       FROM "Products" p
+       LEFT JOIN "Categories" c ON c."Id" = p."CategoryId"
+       WHERE p."Id" = ANY($1::int[]) AND p."IsDeleted" = FALSE`,
+      [ids]
+    ),
+    query(
+      `SELECT * FROM "ProductImages" WHERE "ProductId" = ANY($1::int[]) AND "IsDeleted" = FALSE ORDER BY "DisplayOrder" ASC, "Id" ASC`,
+      [ids]
+    ),
+    query(
+      `SELECT * FROM "ProductSizes" WHERE "ProductId" = ANY($1::int[]) AND "IsDeleted" = FALSE ORDER BY "Id" ASC`,
+      [ids]
+    ),
+  ]);
+  return hydrateProducts(prodRes.rows, imgRes.rows, sizeRes.rows);
+}
+
 export async function getActiveOfferBanner(): Promise<{
   DiscountPercentage: number;
   DiscountExpiryDate: Date | null;
@@ -224,7 +248,7 @@ export interface ProductSizeInput {
   MaxWeightKg?: number | null;
 }
 
-export async function createProduct(data: {
+async function createProductQuery(data: {
   Name: string;
   Description?: string | null;
   BasePrice?: number | null;
@@ -302,7 +326,7 @@ export async function createProduct(data: {
   return productId;
 }
 
-export async function updateProduct(
+async function updateProductQuery(
   id: number,
   data: {
     Name: string;
@@ -458,6 +482,29 @@ export async function updateProduct(
   }
 }
 
-export async function deleteProduct(id: number): Promise<void> {
+async function deleteProductQuery(id: number): Promise<void> {
   await query(`UPDATE "Products" SET "IsDeleted" = TRUE, "LastUpdatedOn" = NOW() WHERE "Id" = $1`, [id]);
 }
+
+/** Cached reads for the public storefront. Admin pages use the uncached versions. */
+export const getStorefrontProducts = cache(() => cached("products", () => getAllProducts(true)));
+export const getStorefrontCategories = cache(() => cached("categories", () => getAllCategories(false)));
+export const getStorefrontOffer = cache(() => cached("offer", getActiveOfferBanner));
+
+/** Runs a write and drops cached data afterwards, even if it failed half way. */
+function invalidating<A extends unknown[], R>(write: (...args: A) => Promise<R>) {
+  return async (...args: A): Promise<R> => {
+    try {
+      return await write(...args);
+    } finally {
+      clearDataCache();
+    }
+  };
+}
+
+export const createCategory = invalidating(createCategoryQuery);
+export const updateCategory = invalidating(updateCategoryQuery);
+export const toggleCategoryStatus = invalidating(toggleCategoryStatusQuery);
+export const createProduct = invalidating(createProductQuery);
+export const updateProduct = invalidating(updateProductQuery);
+export const deleteProduct = invalidating(deleteProductQuery);

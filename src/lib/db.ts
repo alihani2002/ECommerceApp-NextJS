@@ -1,4 +1,5 @@
 import { Pool, PoolConfig } from "pg";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import crypto from "crypto";
 
 function parseAdoPostgresString(connStr?: string): Partial<PoolConfig> {
@@ -77,42 +78,62 @@ async function createConnectedPool(): Promise<Pool> {
 const isWorkers =
   typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 
-// Cloudflare Workers cannot reuse I/O objects (sockets) across requests, so each
-// getDb() call there returns a fresh pool bound to the current request.
+// Cloudflare Workers cannot reuse I/O objects (sockets) across requests, so the
+// pool is scoped to one request: every query in that request shares its
+// connections instead of paying a new TCP + TLS + auth handshake each time.
 let workersSsl: boolean | undefined;
+const requestPools = new WeakMap<object, Promise<Pool>>();
 
-async function getWorkersPool(): Promise<Pool> {
+async function createWorkersPool(): Promise<Pool> {
   if (workersSsl === undefined) {
     const p = await createConnectedPool();
     workersSsl = !!(p.options as { ssl?: unknown }).ssl;
+    p.options.max = 3;
+    p.options.idleTimeoutMillis = 1000;
     return p;
   }
-  const cfg = buildPgConfig(workersSsl);
-  return new Pool({ ...cfg, max: 3, idleTimeoutMillis: 1000 });
+  return new Pool({ ...buildPgConfig(workersSsl), max: 3, idleTimeoutMillis: 1000 });
+}
+
+function getWorkersPool(): Promise<Pool> {
+  const { ctx } = getCloudflareContext();
+  let pool = requestPools.get(ctx);
+  if (!pool) {
+    pool = createWorkersPool();
+    requestPools.set(ctx, pool);
+    pool.catch(() => requestPools.delete(ctx));
+  }
+  return pool;
+}
+
+// Skips the DDL + seed round trips when the database is already set up.
+// Add any new table to this check, otherwise it will never be created.
+async function ensureSchemaIfMissing(pool: Pool): Promise<void> {
+  const res = await pool.query(
+    `SELECT to_regclass('"SiteSettings"') IS NOT NULL
+        AND to_regclass('"UploadedMedia"') IS NOT NULL
+        AND to_regclass('"PageViews"') IS NOT NULL AS ready`
+  );
+  if (!res.rows[0]?.ready) await ensureSchema(pool);
 }
 
 export async function getDb(): Promise<Pool> {
+  let pool: Pool;
   if (isWorkers) {
-    const pool = await getWorkersPool();
-    if (!global.__pgSchemaInitialized) {
-      global.__pgSchemaInitialized = true;
-      await ensureSchema(pool).catch((err) => {
-        global.__pgSchemaInitialized = false;
-        console.error("PostgreSQL schema initialization warning:", err);
+    pool = await getWorkersPool();
+  } else {
+    if (!global.__pgPoolPromise) {
+      global.__pgPoolPromise = createConnectedPool().catch((err) => {
+        global.__pgPoolPromise = undefined;
+        throw err;
       });
     }
-    return pool;
+    pool = await global.__pgPoolPromise;
   }
-  if (!global.__pgPoolPromise) {
-    global.__pgPoolPromise = createConnectedPool().catch((err) => {
-      global.__pgPoolPromise = undefined;
-      throw err;
-    });
-  }
-  const pool = await global.__pgPoolPromise;
   if (!global.__pgSchemaInitialized) {
     global.__pgSchemaInitialized = true;
-    await ensureSchema(pool).catch((err) => {
+    await ensureSchemaIfMissing(pool).catch((err) => {
+      global.__pgSchemaInitialized = false;
       console.error("PostgreSQL schema initialization warning:", err);
     });
   }
